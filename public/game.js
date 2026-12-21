@@ -1,5 +1,5 @@
 import { beat, Music } from './music.js'
-import { load, arrange, draw, boardPoint, cookingStage, art } from './scene.js'
+import { load, arrange, draw, boardPoint, cookingStage, drawLineup, art } from './scene.js'
 import { batch, duration, minimum, meatUsed, leafPlan, sizeOf, sizeMark, zone, uniformity, rank,
   blade, cutMargin, foldSpan, foldTolerance, rise, stitchY, stitchRadius, pushLength, squeezeLimit, projection, flight } from './recipe.js'
 import { shareMoment } from './moment.js'
@@ -24,9 +24,16 @@ const text = (selector,value) => { $(selector).textContent=value }
 const label = (selector,value) => $(selector).setAttribute('aria-label',value)
 const sarmale = n => n===1 ? tr('o sarma','1 sarma') : n+tr(n%100>=20 || n%100===0 && n ? ' de sarmale':' sarmale',' sarmale')
 
+function beacon(k,fields) {
+  try {
+    navigator.sendBeacon('/api/e',JSON.stringify({k,lang:tr('ro','en'),...fields}))
+  } catch { /* Counters are optional, including in private browsers. */ }
+}
+
 const ending=$('#ending-link')
 if(ENDING_LINK) {
   ending.href=ENDING_LINK.href
+  ending.addEventListener('click',()=>beacon('ebbfall'))
   for(const lang of ['ro','en']) {
     ending.querySelector('span').dataset[lang]=ENDING_LINK[lang][0]
     ending.querySelector('b').dataset[lang]=ENDING_LINK[lang][1]
@@ -58,8 +65,8 @@ function translate() {
   subtitle()
   if(state.view==='game') guide()
   text('#challenge',challenge
-    ? tr('Poți face peste ','Can you make more than ')+sarmale(challenge)+tr(' dintr-un kil de carne?', ' from a kilo of meat?')
-    : tr('Câte sarmale faci dintr-un kil de carne?', 'How many sarmale can you make from a kilo of meat?'))
+    ? tr('Poți face peste ','Can you make more than ')+sarmale(challenge)+tr(' din 1 kg de carne?', ' from 1 kg of meat?')
+    : tr('Câte sarmale faci din 1 kg de carne?', 'How many sarmale can you make from 1 kg of meat?'))
   if(state.view==='reveal') {
     text('#pot-count',sarmale(state.pot.length)+tr(' în oală',' in the pot'))
     state.faultLabels=names()
@@ -71,30 +78,49 @@ function translate() {
     const n=state.projected
     text('#end h2',lines.titles[state.rank][+english])
     text('#total',tr('Ai rulat ','You rolled ')+sarmale(state.pot.length)+' · '+(batch-state.remaining)+tr(' g folosite',' g used'))
-    text('#kilo',n ? tr('La mărimea ta, dintr-un kil ți-ar ieși ~','At your size, a kilo would make ~')+sarmale(n)+'!' :
-      tr('Fă o sarma bună ca să aflăm câte ies dintr-un kil.', 'Finish a good roll to estimate your yield per kilo.'))
+    text('#kilo',n ? tr('Din 1 kg ți-ar ieși vreo ','With 1 kg you could make about ')+sarmale(n)+'!' :
+      tr('Fă o sarma bună ca să aflăm câte ies din 1 kg.', 'Finish a good roll to see how many you could make from 1 kg.'))
     text('#score',state.score+tr(' puncte',' points'))
     text('time',clock(state.elapsed))
     label('time',tr('Timp de joc','Time played'))
-    text('#quality',tr('La fel: ','Same size: ')+state.uniformity+'% · '+state.perfect+tr(state.perfect===1?' perfectă':' perfecte',' perfect'))
-    const faults=state.pot.flatMap(item=>item.faults)
-    text('#quirks',[...new Set(faults)].map(f=>names()[f]+' ×'+faults.filter(a=>a===f).length).join(' · '))
+    sizeCard()
     text('#best',(state.score>state.best ? tr('Record nou! ','New best! ') : tr('Record personal: ','Personal best: '))+Math.max(state.best,state.score))
     text('#versus',!challenge ? '' : n>challenge ? tr('Ai depășit ','You beat ')+challenge+'!' :
-      tr('De întrecut dintr-un kil: ','To beat per kilo: ')+challenge)
+      tr('De întrecut din 1 kg: ','To beat from 1 kg: ')+challenge)
     label('textarea',tr('Copiază rezultatul','Copy your result'))
     if(!$('textarea').hidden) $('textarea').value=shareText()+'\n'+shareURL()
   }
+}
+function sizeCard() {
+  const pot=state.pot
+  $('#sizes').hidden=!pot.length
+  if(!pot.length) return
+  text('#quality',tr('Toate la fel: ','Same size: ')+state.uniformity+'% · '+state.perfect+tr(state.perfect===1?' perfectă':' perfecte',' perfect'))
+  // Include every finished roll, subtracting any filling squeezed out.
+  const weight=item=>item.grams-item.lost
+  const sorted=[...pot].sort((a,b)=>weight(a)-weight(b) || a.size-b.size)
+  const grams=sorted.map(weight)
+  const average=grams.reduce((sum,g)=>sum+g,0)/grams.length
+  text('#smallest',grams[0]+' g')
+  text('#largest',grams.at(-1)+' g')
+  text('#average',average.toLocaleString(tr('ro','en'),{maximumFractionDigits:1})+' g')
+  label('#lineup',tr('Carne în fiecare sarma, în grame: ','Meat in each roll, in grams: ')+grams.join(', '))
+  drawLineup($('#lineup'),sorted,grams)
+  const counts=new Map()
+  for(const item of pot) for(const fault of item.faults) counts.set(fault,(counts.get(fault)||0)+1)
+  const labels=names()
+  text('#quirks',[...counts].map(([fault,count])=>labels[fault]+'\u00a0×'+count).join(' · '))
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const clock=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
 const query=new URLSearchParams(location.search).get('r')
 const challenge=/^-?\d+$/.test(query) ? Math.min(100,Math.max(1,Number(query))) : null
+if(challenge && Number(query)===challenge) beacon('challenge',{l:'open'})
 const symbols={perfect:'🟩',good:'🟨',flat:'🟫',burst:'💥',thin:'🥬',hole:'🕳️',split:'🥬'}
 function shareURL() { return 'https://sarmalerulez.ro/'+(state.projected ? '?r='+state.projected : '') }
 function shareText() {
   const n=state.projected
-  const estimate=n ? tr('Dintr-un kil de carne mi-ar ieși ','One kilo of meat would make me ')+sarmale(n)+'! ' : ''
+  const estimate=n ? tr('Din 1 kg de carne mi-ar ieși vreo ','With 1 kg of meat I could make about ')+sarmale(n)+'! ' : ''
   const icons=state.history.map(item=>symbols[item.kind])
   const rows=[estimate+tr('Am rulat ','I rolled ')+state.pot.length+tr(' în ',' in ')+clock(state.elapsed)+'.']
   for(let i=0;i<icons.length;i+=10) rows.push(icons.slice(i,i+10).join(''))
@@ -180,7 +206,7 @@ function updateClock(t) {
 function guide() {
   status()
   state.matchLabel=state.matched ? tr('La fel! +25','Same size! +25') : ''
-  state.sizeLabel=tr('Măsura','Size')
+  $('#guide').classList.toggle('timed',state.phase===1 || state.phase===2)
   const labels=names()
   state.result=labels[state.kind==='flat' ? state.faults.at(-1) : state.kind]
   const side=state.folds[0] ? tr('Trage dreapta peste carne','Drag the right over the filling') :
@@ -237,6 +263,7 @@ function start() {
   deal(0)
   updateClock(0)
   screen('game')
+  beacon('start')
   $('textarea').hidden=true
   document.activeElement.blur()
 }
@@ -329,6 +356,7 @@ function reveal(t) {
   state.rank=rank(state.pot,state.uniformity)
   state.elapsed=Math.min(duration,Math.floor(t))
   state.projected=projection(state.pot)
+  beacon('end',{n:state.pot.length,kg:state.projected ?? 0,u:state.uniformity,s:state.elapsed})
   state.quick=reduced.matches
   state.stage=cookingStage(0,state)
   state.best=0
@@ -570,6 +598,7 @@ $('#manual').onclose=()=>{
   }
 }
 $('#share').onclick=async()=>{
+  beacon('share',{l:'result'})
   const url=shareURL(), message=shareText()
   if(navigator.share) {
     try { await navigator.share({text:message,url}); return }
@@ -599,7 +628,10 @@ function makeCards() {
     quote.dataset.ro=moment.line[0]
     quote.dataset.en=moment.line[1]
     button.append(face,quote,$('#moment svg').cloneNode(true))
-    button.onclick=()=>shareMoment(art,moment,pictureHeight)
+    button.onclick=()=>{
+      beacon('share',{l:'picture'})
+      shareMoment(art,moment,pictureHeight)
+    }
     cards.append(button)
   }
 }
@@ -616,6 +648,7 @@ $('#moment').onclick=()=>{
   const show=height=>{
     text('#other-format span',height===1080 ? tr('Distribuie și ca poveste','Share as a story too') : tr('Distribuie și ca pătrat','Share as a square too'))
     $('#other-format').onclick=()=>show(height===1080 ? 1920 : 1080)
+    beacon('share',{l:'moment'})
     shareMoment(art,state.moment,height,$('#postcard img'))
   }
   show(pictureHeight)

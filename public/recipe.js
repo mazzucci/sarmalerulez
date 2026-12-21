@@ -2,7 +2,7 @@ export const batch = 1000
 export const duration = 150
 export const finale = duration-25
 export const minimum = 10
-// Grams at the two edges and center of green. Only filling uses a meter.
+// Grams at the two edges and center of the green fill zone.
 const huge = {portions:[30,32,34], name:'huge', scale:1.13, center:.72, margin:.14, beats:2}
 const normal = {portions:[18,20,22], name:'normal', scale:1, center:.54, margin:.16, beats:1}
 const torn = {portions:[15,17,19], name:'torn', scale:.97, center:.46, margin:.105, beats:1}

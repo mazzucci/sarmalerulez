@@ -59,8 +59,7 @@ function render(art,{face,line},height) {
   print(en,font*.62+'px Arial,sans-serif','#744026',font*.78)
   g.font='bold 37px Georgia,serif'
   g.fillStyle='#ffe3a2'
-  // Stelian’s requested postcard strapline is distinct from the live round.
-  g.fillText('sarmalerulez.ro · Câte sarmale faci din ½ kg de carne?',540,height-47,1010)
+  g.fillText('sarmalerulez.ro · Câte sarmale faci din 1 kg de carne?',540,height-47,1010)
   return canvas
 }
 

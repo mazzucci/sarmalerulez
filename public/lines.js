@@ -149,7 +149,7 @@ export const tips = [
   ['Rulează ferm, maică, dar lasă loc să se umfle orezul.', 'Roll firmly, dear, but leave room for the rice to swell.'],
   ['Subțiază nervura groasă cu un cuțit. O să rulezi foaia mai ușor.', 'Trim the thick rib with a knife so the leaf rolls more easily.'],
   ['Pune la fel de multă umplutură în fiecare. Dacă-s de-o mărime, fierb deodată.', 'Use the same spoonful each time. Equal-sized rolls cook evenly.'],
-  ['La un kil de carne pun cam 100 g de orez. Îl cântăresc crud.', 'I use about 100 g of rice per kilo of meat. Weigh it raw.'],
+  ['La 1 kg de carne pun cam 100 g de orez. Îl cântăresc crud.', 'I use about 100 g of rice for 1 kg of meat. Weigh it raw.'],
   ['Gustă varza murată. Dacă-i prea sărată, ține foile în apă rece și schimbă apa.', 'Taste the sour cabbage. If it’s too salty, soak the leaves in cold water and change the water.'],
   ['Nu arunca foile rupte! Toacă-le și așază-le pe fundul oalei.', 'Save the torn leaves! Chop them up and line the bottom of the pot.'],
   ['Fierbe sarmalele până când tai ușor varza cu furculița.', 'Simmer the rolls until you can cut the cabbage easily with a fork.'],
