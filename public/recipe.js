@@ -45,10 +45,12 @@ export function timing(offsets,t,beat) {
   const offset=t-Math.round(t/beat)*beat
   const mean=offsets.reduce((sum,n)=>sum+n,0)/(offsets.length || 1)
   // Grade against prior taps only. Ignore off-beat gestures for calibration.
-  if(Math.abs(offset)>.17) return 0
-  offsets.push(offset)
-  if(offsets.length>8) offsets.shift()
-  return Math.abs(offset-mean)<=.08 ? 2 : 1
+  const onBeat=Math.abs(offset)<=.17
+  if(onBeat) {
+    offsets.push(offset)
+    if(offsets.length>8) offsets.shift()
+  }
+  return Math.abs(offset-mean)<=.08 ? 2 : onBeat ? 1 : 0
 }
 
 export function uniformity(history,target) {

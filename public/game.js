@@ -54,7 +54,8 @@ function translate() {
     text('#quality',matchText()+' · '+state.perfect+tr(state.perfect===1?' perfectă':' perfecte',' perfect'))
     text('#best',(state.score>state.best ? tr('Record nou! ','New best! ') : tr('Record personal: ','Personal best: '))+Math.max(state.best,state.score))
     text('#versus',!challenge ? '' : state.count>challenge ? tr('Ai câștigat provocarea!','You won the challenge!') :
-      tr('Mai trebuiau ','Still needed ')+sarmale(challenge+1-state.count)+'!')
+      (state.count===challenge ? tr('Încă una și câștigai!','One more and you’d have won!') :
+        tr('Mai trebuiau ','Still needed ')+sarmale(challenge+1-state.count)+'!'))
     label('textarea',tr('Copiază rezultatul','Copy your result'))
     if(!$('textarea').hidden) $('textarea').value=shareText()+'\n'+shareURL()
   }
@@ -80,7 +81,7 @@ function teach(group,face='happy') {
 function status() {
   text('#serie',state.streak>1 ? tr('Serie ','Streak ')+state.streak+' · ×'+(state.multiplier/100).toFixed(2) : '')
   text('#event',state.order ? tr('♪ O sarma pentru colindători!','♪ One for the carolers!') :
-    state.gift ? tr('♪ Mulțumim! +50','♪ Thank you! +50') :
+    state.gift ? tr('♪ Mulțumim! +','♪ Thank you! +')+state.giftBonus :
     state.rush ? tr('Ultima tavă! ×2','Last tray! ×2') : '')
   $('time').classList.toggle('rush',state.rush)
 }
@@ -111,7 +112,7 @@ function land() {
 }
 function guide() {
   status()
-  state.matchLabel=tr('La fel ca celelalte!','Same size!')+' +25'
+  state.matchLabel=state.matched ? tr('La fel ca celelalte!','Same size!')+' +'+state.matchBonus : ''
   state.beatLabel=tr('Pe ritm!','On beat!')
   state.sizeLabel=tr('Măsura','Size')
   const step=state.phase
@@ -131,14 +132,17 @@ function guide() {
   const folding=state.left!==null ? tr('Acum dreapta!','Now the right!') :
     state.right!==null ? tr('Acum stânga!','Now the left!') :
     tr('Atinge marginile sau glisează spre centru','Tap the sides or swipe inward')
+  const tuckHint=state.hold===null && state.touch ? tr('Ține ambele capete. Dă drumul pe verde!','Hold both ends. Release in the green!') :
+    state.hold!==null && !state.both ? tr('Un deget · Dă drumul pe verde!','One finger · Release in the green!') : hold
   const points='+'+state.award+tr(' puncte',' points')
+  const half=tr('Jumătate de punctaj','Half points')
   const instructions=[
     [tr('Pune umplutura','Add filling'),aim],
     [tr('Îndoaie marginile','Fold the sides'),folding],
     [tr('Rulează sarmaua','Roll it up'),aim],
     [tr('Taie cotorul','Trim the rib'),tr('Atinge o dată ca să tai cu cuțitul', 'Tap once to cut with the knife')],
-    [tr('Îndeasă capetele','Tuck both ends'),state.touch ? tr('Ține ambele capete. Dă drumul pe verde!','Hold both ends. Release in the green!') : hold],
-    [state.result,tips[state.kind] ?? (state.fault ? tips[state.fault]+' · ' : '')+points]
+    [tr('Îndeasă capetele','Tuck both ends'),tuckHint],
+    [state.result,tips[state.kind] ?? (state.fault ? tips[state.fault]+' · '+half+' · ' : '')+points]
   ]
   text('#instruction',instructions[step][0])
   text('#hint',instructions[step][1])
@@ -164,13 +168,14 @@ function cancelHold() {
 }
 function resetLeaf(now) {
   const leaf=state.leaves.next().value
-  Object.assign(state,{leaf,phase:0,gift:false,fill:0,tension:roll.center,left:null,right:null,
+  Object.assign(state,{leaf,phase:0,gift:false,matched:false,fill:0,tension:roll.center,left:null,right:null,
     since:now,hits:0,precise:0,flash:-10,kind:null,award:0,fault:null,cutAt:null})
   setMeter(leaf)
   guide()
   if(leaf.name!=='normal') speak(leaf.name,'happy')
   else if(!now) teach('fill')
-  else if(state.target) teach('match')
+  else if(state.target && !state.taught.has('match')) teach('match')
+  else if(state.target && state.streak>1) teach('rhythm')
   else speak('hello','happy')
 }
 function start() {
@@ -244,8 +249,7 @@ function advance(t) {
   if(state.phase===2) teach('roll')
   if(state.phase===3) {
     state.rolled=t
-    if(state.fault) speak(state.fault,'shocked')
-    else teach('trim')
+    teach('trim')
   }
   if(state.phase===4) {
     vibrate(9)
@@ -272,9 +276,12 @@ function resolveRoll(t,kind) {
   state.streak=good ? state.streak+1 : 0
   state.multiplier=100+Math.min(5,Math.max(0,state.streak-1))*5
   const base=100+state.hits*6+(kind==='perfect' ? 20 : 0)
-  const earned=good ? Math.round(base*state.multiplier/100)+(state.matched ? 25 : 0)+(state.gift ? 50 : 0) :
+  const rate=state.rush ? 2 : 1
+  state.matchBonus=state.matched ? 25*rate : 0
+  state.giftBonus=state.gift ? 50*rate : 0
+  const earned=good ? Math.round(base*state.multiplier/100) :
     kind==='flat' ? base/2 : 0
-  state.award=earned*(state.rush ? 2 : 1)
+  state.award=earned*rate+state.matchBonus+state.giftBonus
   state.show=good ? 1.05 : 1.36
   const item={kind,size,fault:state.fault,gift:state.gift}
   state.history.push(item)
@@ -289,18 +296,21 @@ function resolveRoll(t,kind) {
   }
   text('#count',state.count)
   text('#points',state.score)
-  status()
   let reaction=kind
   if(state.fault) reaction=state.fault
   else if(first) reaction='first'
+  else if(good && !state.matched) reaction=size>state.target ? 'big' : 'tiny'
   else if([3,5,10].includes(state.streak)) reaction='streak'+state.streak
   else if(state.gift) reaction='thanks'
-  else if(good && !state.matched) reaction=size>state.target ? 'big' : 'tiny'
   else if(state.streak===2 && !state.taught.has('serie')) {
     reaction='serie'
     state.taught.add('serie')
   }
   speak(reaction,kind==='burst' ? 'shocked' : !good ? 'laughing' : kind==='perfect' ? 'proud' : 'happy')
+  if((reaction==='big' || reaction==='tiny') && [3,5,10].includes(state.streak)) {
+    state.line=state.line.map((line,i)=>lines['streak'+state.streak][0][i].split('!')[0]+'! '+line)
+    subtitle()
+  }
   if(kind==='burst') {
     vibrate(40)
     if(!reduced.matches) board.animate([0,-5,4,-3,2,0].map(dx=>({transform:'translateX('+dx+'px)'})),{duration:190})
@@ -332,6 +342,7 @@ function begin(id,x,y,touch=false) {
     state.both=!touch
   }
   fingers.set(id,{x,y,phase:state.phase})
+  if(state.phase===4) guide()
 }
 function fold(side,t) {
   if(state.phase!==1 || state[side]!==null) return
@@ -378,7 +389,10 @@ board.addEventListener('pointerdown',event=>{
 })
 board.addEventListener('pointerup',e=>release(e.pointerId,e.clientX,e.clientY))
 board.addEventListener('pointercancel',e=>{
-  if(fingers.has(e.pointerId)) cancelHold()
+  if(fingers.has(e.pointerId)) {
+    cancelHold()
+    guide()
+  }
 })
 board.addEventListener('contextmenu',event=>event.preventDefault())
 document.addEventListener('keydown',event=>{

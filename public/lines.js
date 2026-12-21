@@ -14,7 +14,8 @@ export const lines = {
   fill: [['Ține apăsat, maică! Dă drumul pe verde.', 'Hold, dear! Let go in the green.']],
   fold: [['Atinge fiecare margine, pe rând.', 'Tap each side in turn.']],
   roll: [['Ține apăsat să rulezi. Pe verde, gata!', 'Hold to roll. Let go in the green!']],
-  tuck: [['Ține ambele capete până la verde!', 'Hold both ends until green!']],
+  tuck: [['Ține ambele capete! Merge și cu un deget.', 'Hold both ends! One finger works too.']],
+  rhythm: [['Când se aprinde steaua, ai bonus de ritm!', 'Time it to the flashing star for bonus points!']],
   mouse: [['Ține apăsat până la verde. Eu țin oala!', 'Hold until green. I’ll hold the pot!']],
   fallback: [['Cu ambele degete merge mai repede!', 'Two fingers are faster!']],
   small: [
@@ -87,7 +88,7 @@ export const lines = {
     ['Un bob de orez și ditamai plapuma!', 'One grain of rice under a great big quilt!']
   ],
   good: [
-    ['Mai strânge-o, maică!', 'A little tighter, dear!'],
+    ['La fel ca celelalte! Parcă-s surori!', 'Same size! They could be sisters!'], // Fun pass
     ['Straja a mai furat una!', 'The guards snuck another one!'],
     ['Așa se îndeasă! Niciun bob n-a scăpat.', 'Snug! Not a single grain escaped.'],
     ['Bună! Pe asta o ținem la control.', 'Lovely! We’ll keep this one for testing.'],

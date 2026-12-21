@@ -126,8 +126,8 @@ function outside(t,s) {
   ctx.restore()
   if(playing) {
     const visit=(t+28)%46
-    if(visit<9) {
-      const enter=ease(Math.min(visit,9-visit)/1.2)
+    if(visit<9 || s.order || s.gift) {
+      const enter=ease((s.order || s.gift ? visit : Math.min(visit,9-visit))/1.2)
       const width=Math.min(roomWidth*.213,roomHeight*.57)*(.72+.28*enter)
       ctx.save()
       ctx.globalAlpha=enter
@@ -468,10 +468,9 @@ function result(t,s,land) {
   if(s.award && land===0) {
     trim(t,s,0)
   } else {
-    const rise=ease(dt/.22)
     const destX=thin ? x+size*.36 : s.gift ? w/2 : px
     const destY=thin ? y+size*.31 : s.gift ? roomHeight*(wide ? .65 : .5) : py
-    if(thin) sidePlate(destX,destY,size*.29*rise)
+    if(thin && land>0) sidePlate(destX,destY,size*.29*ease(land*2))
     const width=size*(burst ? .87 : thin ? .62 : .71*s.size)*(1-land)+(thin ? size*.43 : dish*.22)*land
     const height=width*(burst ? .63 : thin ? .235 : s.fault ? .26 : .42)
     const cx=x+(destX-x)*land
