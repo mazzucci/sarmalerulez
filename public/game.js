@@ -1,5 +1,6 @@
 import { beat, duration, Music } from './music.js'
 import { load, arrange, draw, endAt } from './scene.js'
+import { leafSequence, roll, tuck, sizeOf, sizeMark, timing, zone } from './recipe.js'
 import { lines } from './lines.js'
 
 // Set to null to omit the entire results link.
@@ -60,33 +61,44 @@ function speak(group,face) {
   $('#face').src='art/'+face+'.webp'
   subtitle()
 }
+function teach(group,face='happy') {
+  if(state.taught.has(group)) return
+  state.taught.add(group)
+  speak(group,face)
+}
 function guide() {
+  state.matchLabel=tr('La fel ca celelalte!','Same size!')+' +25'
+  state.beatLabel=tr('Pe ritm!','On beat!')
+  state.sizeLabel=tr('Măsura','Size')
   const step=state.phase
-  const folding = state.left===null ? tr('Din stânga spre centru','From the left toward the middle') : tr('Din dreapta spre centru','From the right toward the middle')
   const results={
     burst:tr('Poc!','Pop!'), thin:tr('Numai varză!', 'Just cabbage!'),
-    good:tr('Bună!','Tasty!'), perfect:'Perfect!', undone:tr('S-a desfăcut!','It unraveled!')
+    good:tr('Bună!','Tasty!'), perfect:'Perfect!', flat:tr('Sarma turtită','Squashed sarma')
   }
   state.result=results[state.kind]
   const tips={
     burst:tr('Mai puțină umplutură!', 'A little less filling!'),
-    thin:tr('Nu se pune. Mai adaugă umplutură!', 'No points. Add more filling!'),
-    undone:tr('Îndeasă ambele capete!', 'Remember to tuck both ends!')
+    thin:tr('Ține apăsat mai mult!', 'Hold a little longer!'),
+    loose:tr('Prea lejeră','Too loose'), pancake:tr('Prea strânsă','Too tight'),
+    open:tr('S-a desfăcut','It opened up'), squeeze:tr('A ieșit orezul','Rice squeezed out')
   }
-  let tuckHint=tr('Atinge fiecare capăt o dată. Verde = bonus!', 'Tap each end once. Green = bonus!')
-  if(state.tucked.left!==null) tuckHint=tr('Acum atinge capătul drept!', 'Now tap the right end!')
-  if(state.tucked.right!==null) tuckHint=tr('Acum atinge capătul stâng!', 'Now tap the left end!')
+  const hold=tr('Ține apăsat și dă drumul pe verde','Hold and release in the green')
+  const aim=state.target ? tr('Ține apăsat până la semnul auriu','Hold to the gold mark in the green') : hold
+  const folding=state.left!==null ? tr('Acum dreapta!','Now the right!') :
+    state.right!==null ? tr('Acum stânga!','Now the left!') :
+    tr('Atinge marginile sau glisează spre centru','Tap the sides or swipe inward')
+  const points='+'+state.award+tr(' puncte',' points')
   const instructions=[
-    [tr('Pune umplutura','Add filling'),tr('Atinge foaia sau ține apăsat până la verde','Tap the leaf or hold until green')],
-    [tr('Îndoaie marginile','Fold the sides'),state.left===null && state.right===null ? tr('Glisează din ambele părți spre centru','Swipe both sides toward the middle') : folding],
-    [tr('Rulează sarmaua','Roll it up'),tr('Glisează în sus pe ritm','Swipe up on the beat')],
+    [tr('Pune umplutura','Add filling'),aim],
+    [tr('Îndoaie marginile','Fold the sides'),folding],
+    [tr('Rulează sarmaua','Roll it up'),aim],
     [tr('Taie cotorul','Trim the rib'),tr('Atinge o dată ca să tai cu cuțitul', 'Tap once to cut with the knife')],
-    [tr('Îndeasă capetele','Tuck both ends'),tuckHint],
-    [state.result,tips[state.kind] ?? '+'+state.award+tr(' puncte',' points')]
+    [tr('Îndeasă capetele','Tuck both ends'),state.touch ? tr('Ține ambele capete. Dă drumul pe verde!','Hold both ends. Release in the green!') : hold],
+    [state.result,tips[state.kind] ?? (state.fault ? tips[state.fault]+' · ' : '')+points]
   ]
   text('#instruction',instructions[step][0])
   text('#hint',instructions[step][1])
-  const completed=state.kind==='burst' || state.kind==='thin' ? 3 : state.kind==='undone' ? 4 : step
+  const completed=state.kind==='burst' || state.kind==='thin' ? 1 : step
   document.querySelectorAll('.steps i').forEach((el,i)=>el.className=i===step ? 'current' : i<completed ? 'done':'')
 }
 function screen(view) {
@@ -94,18 +106,36 @@ function screen(view) {
   arrange(view==='game')
   translate()
 }
-function resetLeaf(now) {
-  Object.assign(state,{phase:0,amount:0,left:null,right:null,hold:null,since:now,hits:0,flash:-10,kind:null,trimHint:false,cutAt:null,tucked:{left:null,right:null}})
+function setMeter(meter) {
+  state.meter=meter
+  state.mark=meter && sizeMark(meter,state.leaf,state.fill,state.target)
+  cancelHold()
+}
+function cancelHold() {
   fingers.clear()
+  state.hold=null
+  state.amount=0
+  state.both=false
+  state.side=null
+}
+function resetLeaf(now) {
+  const leaf=state.leaves.next().value
+  Object.assign(state,{leaf,phase:0,fill:0,tension:roll.center,left:null,right:null,
+    since:now,hits:0,precise:0,flash:-10,kind:null,award:0,fault:null,cutAt:null})
+  setMeter(leaf)
   guide()
+  if(leaf.name!=='normal') speak(leaf.name,'happy')
+  else if(!now) teach('fill')
+  else if(state.target) teach('match')
+  else speak('hello','happy')
 }
 function start() {
   if(!ready) return
   music.start()
-  Object.assign(state,{paused:false,count:0,score:0,perfect:0,pot:[]})
+  Object.assign(state,{paused:false,count:0,score:0,perfect:0,pot:[],history:[],target:null,
+    leaves:leafSequence(),offsets:[],taught:new Set(),touch:matchMedia('(pointer: coarse)').matches})
   resetLeaf(0)
   screen('game')
-  speak('hello','happy')
   $('textarea').hidden=true
   $('time').textContent='2:20'
   text('#points',0)
@@ -119,96 +149,99 @@ function finish() {
   screen('end')
 }
 function pause() {
-  if(state.view!=='game' || state.paused) return
+  if(!active()) return
   state.paused=true
   music.pause()
-  fingers.clear()
-  if(state.hold!==null) { state.hold=null; state.amount=0 }
+  cancelHold()
   translate()
   $('#manual').showModal()
 }
 function active() { return state.view==='game' && !state.paused && music.time()<duration }
-// Taps are heard late on phones (audio and touch latency), so the timing window is generous.
-function timing(t) {
-  return Math.abs(t/beat-Math.round(t/beat))*beat <= .17
-}
-function advance(t,hit) {
-  if(hit) {
+function grade(t) {
+  state.grade=timing(state.offsets,t,beat)
+  if(state.grade) {
     state.hits++
     state.flash=t
+    if(state.grade===2) state.precise++
   }
+}
+function advance(t) {
   state.phase++
   state.since=t
+  setMeter([null,null,roll,null,tuck][state.phase])
+  if(state.phase===1) teach('fold')
+  if(state.phase===2) teach('roll')
   if(state.phase===3) {
     state.rolled=t
-    if(state.amount<.4) return resolveRoll(t,'thin')
-    if(state.amount>.68) return resolveRoll(t,'burst')
+    if(state.fault) speak(state.fault,'shocked')
+    else teach('trim')
   }
   if(state.phase===4) {
-    // Keep rapid taps, even while the roll and knife animations finish.
-    state.cutAt=Math.max(t,state.rolled+.42)
-    state.nextGreen=null
-    state.tuckAt=Math.ceil(state.cutAt/beat+.61)*beat
-    state.deadline=state.tuckAt+2.5*beat
-    state.window=beat*.35
-    if(state.trimHint || !state.pot.length) speak('tuck','happy')
+    state.cutAt=t
+    teach(state.touch ? 'tuck' : 'mouse')
   }
-  music.effect(state.phase===1 ? 'plop' : state.phase===4 ? 'snip' : hit ? 'perfect' : 'fold')
+  music.effect(state.phase===1 ? 'plop' : state.phase===4 ? 'snip' : state.grade===2 ? 'perfect' : 'fold')
   guide()
 }
-// The green ring only affects the bonus. Each distinct end accepts an immediate tap.
-function tuck(side,t) {
-  if(!side || state.tucked[side]!==null) return
-  state.tucked[side]=Math.max(t,state.cutAt+.18)
-  const green=Math.abs(t-state.tuckAt)<=state.window
-  if(green) state.hits++
-  if(state.tucked.left!==null && state.tucked.right!==null) {
-    resolveRoll(t,state.hits>=4 ? 'perfect' : 'good')
-  } else {
-    state.deadline=t+2.5*beat
-    // A second quick tap can share this green beat or catch the next one.
-    state.nextGreen=green ? state.tuckAt+beat : null
-    if(t>state.tuckAt+state.window) state.tuckAt=Math.ceil(t/beat+.61)*beat
-    music.effect(green ? 'perfect' : 'fold')
-    guide()
-  }
-}
 function resolveRoll(t,kind) {
+  setMeter(null)
   state.phase=5
   state.since=t
   state.kind=kind
-  const base={good:60,perfect:85}[kind]
-  state.award=base ? base+state.hits*10 : 0
-  state.show={burst:1.44,thin:.77,undone:1.1}[kind] ?? .67
+  const good=kind==='perfect' || kind==='good'
+  const size=sizeOf(state.leaf,state.fill,state.tension)
+  state.size=size
+  state.matched=good && state.target!==null && Math.abs(size-state.target)<=.085
+  const first=good && state.target===null
+  if(first) state.target=size
+  const base=100+state.hits*6+(kind==='perfect' ? 20 : 0)
+  state.award=good ? base+(state.matched ? 25 : 0) : kind==='flat' ? base/2 : 0
+  state.show=good ? 1.05 : 1.36
+  const item={kind,size,fault:state.fault}
+  state.history.push(item)
   if(state.award) {
-    state.show+=Math.max(state.tucked.left,state.tucked.right)-t
     state.count++
     state.score+=state.award
     if(kind==='perfect') state.perfect++
+    state.pot.push(item)
   }
-  if(state.award || kind==='burst') state.pot.push(kind)
   text('#count',state.count)
   text('#points',state.score)
-  speak(kind,kind==='burst' || kind==='undone' ? 'shocked' : kind==='thin' ? 'laughing' : kind==='perfect' ? 'proud' : 'happy')
+  const reaction=state.fault || (first ? 'first' : good && !state.matched ? size>state.target ? 'big' : 'tiny' : kind)
+  speak(reaction,kind==='burst' ? 'shocked' : !good ? 'laughing' : kind==='perfect' ? 'proud' : 'happy')
   music.effect(kind)
   guide()
 }
-function scoop(t) {
-  return Math.min(1,.1+(t-state.hold)*.72)
+function amountAt(t) {
+  const speed=state.meter.center/(state.meter.beats*beat)
+  return Math.min(1,(t-state.hold)*speed*(state.phase===4 && !state.both ? .5 : 1))
 }
-function begin(id,x,y) {
-  if(!active()) return
+function begin(id,x,y,touch=false) {
+  if(!active() || state.phase===5) return
   const t=music.time()
-  if(state.phase===5 || state.hold!==null) return
+  if(state.phase===3) {
+    grade(t)
+    return advance(t)
+  }
+  const side=touch && state.phase===4 ? endAt(x,y) : null
+  if(state.phase===4 && touch && !side) return
+  if(state.hold!==null) {
+    if(!side || state.both || side==='middle' || state.side==='middle' || side===state.side) return
+    // Preserve the pressure already applied before the second thumb joined.
+    state.hold=t-(t-state.hold)/2
+    state.both=true
+  } else if(state.meter) {
+    state.hold=t
+    state.side=side
+    state.both=!touch
+  }
   fingers.set(id,{x,y,phase:state.phase})
-  if(state.phase===0) state.hold=t
-  else if(state.phase===3) advance(t,timing(t))
-  else if(state.phase===4 && id!=='key') tuck(endAt(x,y),t)
 }
 function fold(side,t) {
   if(state.phase!==1 || state[side]!==null) return
+  grade(t)
   state[side]=t
-  if(state.left!==null && state.right!==null) advance(t,timing(t))
+  if(state.left!==null && state.right!==null) advance(t)
   else { music.effect('fold'); guide() }
 }
 function release(id,x,y) {
@@ -217,40 +250,48 @@ function release(id,x,y) {
   if(!start || !active() || start.phase!==state.phase) return
   const t=music.time(), dx=x-start.x, dy=y-start.y
   const min=Math.min(innerWidth*.075,36)
-  if(state.phase===0 && state.hold!==null) {
-    state.metered=t-state.hold>=.19
-    state.amount=state.metered ? scoop(t) : .54
-    state.hold=null
-    advance(t,timing(t))
-  } else if(state.phase===1 && Math.abs(dx)>min && Math.abs(dx)>Math.abs(dy)*.7) {
-    if(dx>0 && start.x<=innerWidth*.56) fold('left',t)
-    if(dx<0 && start.x>=innerWidth*.44) fold('right',t)
-  } else if(state.phase===2 && dy < -min && -dy>Math.abs(dx)*.75) advance(t,timing(t))
+  if(state.phase===1) {
+    if(Math.hypot(dx,dy)<=min) fold(start.x<innerWidth/2 ? 'left' : 'right',t)
+    else if(Math.abs(dx)>Math.abs(dy)*.7) {
+      if(dx>0 && start.x<=innerWidth*.56) fold('left',t)
+      if(dx<0 && start.x>=innerWidth*.44) fold('right',t)
+    }
+    return
+  }
+  if(state.hold===null) return
+  const value=amountAt(t), miss=zone(state.meter,value)
+  grade(t)
+  if(state.phase===0) {
+    state.fill=value
+    if(miss) return resolveRoll(t,miss<0 ? 'thin' : 'burst')
+  } else if(state.phase===2) {
+    state.tension=value
+    state.size=sizeOf(state.leaf,state.fill,value)
+    if(miss) state.fault=miss<0 ? 'loose' : 'pancake'
+  } else if(state.phase===4) {
+    if(miss) state.fault=miss<0 ? 'open' : 'squeeze'
+    return resolveRoll(t,state.fault ? 'flat' : state.precise>=4 ? 'perfect' : 'good')
+  }
+  advance(t)
 }
 const board=$('#scene')
 board.addEventListener('pointerdown',event=>{
   if(event.button!==0 || !active()) return
   board.setPointerCapture(event.pointerId)
-  begin(event.pointerId,event.clientX,event.clientY)
+  begin(event.pointerId,event.clientX,event.clientY,event.pointerType==='touch')
 })
 board.addEventListener('pointerup',e=>release(e.pointerId,e.clientX,e.clientY))
 board.addEventListener('pointercancel',e=>{
-  if(fingers.get(e.pointerId)?.phase===0) {state.hold=null;state.amount=0}
-  fingers.delete(e.pointerId)
+  if(fingers.has(e.pointerId)) cancelHold()
 })
 board.addEventListener('contextmenu',event=>event.preventDefault())
 document.addEventListener('keydown',event=>{
   if(event.repeat || !active() || event.target.closest('button')) return
   const t=music.time()
-  if (event.code==='Escape') pause()
-  if (event.code==='Space') { event.preventDefault(); begin('key',0,0) }
-  if (state.phase===4 && (event.code==='ArrowLeft' || event.code==='ArrowRight')) {
-    tuck(event.code==='ArrowLeft' ? 'left' : 'right',t)
-    return
-  }
-  if (event.code==='ArrowRight') fold('left',t)
-  if (event.code==='ArrowLeft') fold('right',t)
-  if (event.code==='ArrowUp' && state.phase===2) advance(t,timing(t))
+  if(event.code==='Escape') pause()
+  if(event.code==='Space') { event.preventDefault(); begin('key',0,0) }
+  if(event.code==='ArrowRight') fold('left',t)
+  if(event.code==='ArrowLeft') fold('right',t)
 })
 document.addEventListener('keyup',e=>{if(e.code==='Space')release('key',0,0)})
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
@@ -297,22 +338,11 @@ function frame() {
     if(state.view==='game') {
       t=music.time()
       music.schedule()
-      if(state.hold!==null) state.amount=scoop(t)
-      if(state.phase===3 && !state.trimHint && t-state.rolled>(state.pot.length%4===0 ? .45 : 1.5)) {
-        state.trimHint=true
-        speak('trim','happy')
+      if(state.hold!==null) {
+        state.amount=amountAt(t)
+        if(state.phase===4 && !state.both && t-state.hold>.24) teach('fallback')
       }
-      if(state.phase===4) {
-        if(state.nextGreen && t>state.tuckAt+state.window) {
-          state.tuckAt=state.nextGreen
-          state.nextGreen=null
-        }
-        if(t>state.deadline) resolveRoll(t,'undone')
-      }
-      if(state.phase===5) {
-        const linger=state.kind==='thin' ? .85 : 0
-        if(t-state.since>state.show+.37+linger) resetLeaf(t)
-      }
+      if(state.phase===5 && t-state.since>state.show+.37) resetLeaf(t)
       const remaining=Math.max(0,Math.ceil(duration-t))
       const clock=Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0')
       if($('time').textContent!==clock) text('time',clock)

@@ -10,17 +10,52 @@ export const lines = {
     ['Doar vârful, că nu-i tunsoare!', 'Just the tip, it’s not a haircut!'],
     ['Puțin la capăt, ca la croitor!', 'A little off the end, like a tailor!']
   ],
-  tuck: [
-    ['Câte o apăsare la fiecare capăt!', 'One tap on each end!'],
-    ['Și la stânga, și la dreapta, maică!', 'Both left and right, dear!'],
-    ['Două capete, două apăsări!', 'Two ends, two taps!']
+  // Fun pass — new Romanian lines for Stelian's review.
+  fill: [['Ține apăsat, maică! Dă drumul pe verde.', 'Hold, dear! Let go in the green.']],
+  fold: [['Atinge fiecare margine, pe rând.', 'Tap each side in turn.']],
+  roll: [['Ține apăsat să rulezi. Pe verde, gata!', 'Hold to roll. Let go in the green!']],
+  tuck: [['Ține ambele capete până la verde!', 'Hold both ends until green!']],
+  mouse: [['Ține apăsat până la verde. Eu țin oala!', 'Hold until green. I’ll hold the pot!']],
+  fallback: [['Cu ambele degete merge mai repede!', 'Two fingers are faster!']],
+  small: [
+    ['Foaie mică, maică! Se umple repede.', 'Small leaf, dear! It fills up fast.'],
+    ['Foaie mică! Numai un pic de orez.', 'Little leaf! Just a bit of rice.']
   ],
-  undone: [
-    ['I-a ieșit cămașa din pantaloni!', 'Its shirt came untucked!'],
-    ['Îndeasă capătul, fuge orezul!', 'Tuck that end in, the rice is escaping!'],
-    ['Fuga după orez, maică!', 'Quick, catch that rice, dear!'],
-    ['Un deget la timp face cât zece scuturi!', 'One timely poke is worth ten shields!']
+  huge: [
+    ['Ditamai foaia! Ține apăsat mai mult.', 'What a big leaf! Hold longer.'],
+    ['E cât fața de masă! Mai pune, mai pune!', 'It’s a tablecloth! Keep filling!']
   ],
+  torn: [
+    ['Foaia-i ruptă! Ai grijă, verdele-i îngust.', 'Torn leaf! Watch the narrow green zone.'],
+    ['Foaie ruptă! Încet, să nu fugă orezul.', 'Torn leaf! Don’t let the rice escape.']
+  ],
+  first: [['Asta-i măsura! Fă-le pe toate la fel.', 'That’s our size! Make them all match.']],
+  match: [['Vezi semnul auriu? Acolo ies la fel!', 'Aim for the gold mark to match the size!']],
+  big: [
+    ['Asta-i dovleac, celelalte-s cât degetul!', 'A pumpkin among finger-sized rolls!'],
+    ['Pe asta o împărțim la trei!', 'We’ll share this one three ways!']
+  ],
+  tiny: [
+    ['În Moldova le fac cât degetul mic, maică!', 'In Moldova they’re as tiny as a pinky, dear!'],
+    ['Asta-i puiul celorlalte!', 'This one’s the baby of the bunch!']
+  ],
+  loose: [
+    ['Mai strânge-o, că se desface!', 'Roll tighter or it’ll unravel!'],
+    ['Stă cam largă cămașa pe ea!', 'That shirt’s a little loose!']
+  ],
+  pancake: [
+    ['Asta-i clătită, nu sarma!', 'That’s a pancake, not a cabbage roll!'],
+    ['A trecut făcălețul peste ea?', 'Did the rolling pin run it over?']
+  ],
+  open: [
+    ['S-a desfăcut! O învelim în smântână.', 'It opened up! We’ll wrap it in sour cream.'],
+    ['Cine-a lăsat ușa deschisă la orez?', 'Who left the door open for the rice?']
+  ],
+  squeeze: [
+    ['Mai ușor, că sare orezul!', 'Easy, the rice is jumping out!'],
+    ['A fugit orezul! Îl prind eu.', 'The rice escaped! I’ll catch it.']
+  ],
+  // End of fun pass lines.
   burst: [
     ['Asta-i sarma sau pernă?', 'Is that a cabbage roll or a pillow?'],
     ['Aoleu, a strănutat sarmaua!', 'Goodness, the roll sneezed!'],
