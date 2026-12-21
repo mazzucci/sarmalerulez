@@ -144,14 +144,14 @@ function ingredients(t,s) {
   photo('stack',x-aside,sy,r,r,-.19,10)
   photo('bowl',wide ? x-aside*1.43 : x+aside,wide ? h*.767 : sy,r,r,.13,11)
   const land = s.phase===5 ? clamp((t-s.since-s.show)/.37) : 1
-  const toPot=s.award
+  const toPot=s.award && !s.gift && !reduced.matches
   const d = dish*(1+(toPot ? .06*Math.sin(land*pi) : 0))
   photo('pot',px,py,d,d,0,13)
   ctx.save()
   ctx.beginPath()
   ctx.arc(px,py-.01*d,d*.317,0,2*pi)
   ctx.clip()
-  const n=s.pot.length-(toPot && land<.94 ? 1 : 0)
+  const n=s.pot.length-(s.award && !s.gift && land<.94 ? 1 : 0)
   for(let i=Math.max(0,n-24);i<n;i++) {
     const a=Math.floor(i/8)*1.42-.29
     const [u,v]=slots[i%slots.length]
@@ -469,17 +469,22 @@ function result(t,s,land) {
     trim(t,s,0)
   } else {
     const rise=ease(dt/.22)
-    const destX=thin ? x+size*.36 : px, destY=thin ? y+size*.31 : py
+    const destX=thin ? x+size*.36 : s.gift ? w/2 : px
+    const destY=thin ? y+size*.31 : s.gift ? roomHeight*(wide ? .65 : .5) : py
     if(thin) sidePlate(destX,destY,size*.29*rise)
     const width=size*(burst ? .87 : thin ? .62 : .71*s.size)*(1-land)+(thin ? size*.43 : dish*.22)*land
     const height=width*(burst ? .63 : thin ? .235 : s.fault ? .26 : .42)
     const cx=x+(destX-x)*land
     const cy=y+(destY-y)*land-size*.26*Math.sin(pi*land)
-    if(land<1 || thin) photo(burst?'burst':'roll',cx,cy,width,height,land*(thin ? -.35 : 2.1),9)
+    if((land<1 || thin) && (!burst || !land)) photo(burst?'burst':'roll',cx,cy,width,height,land*(thin ? -.35 : 2.1),9)
     if(burst && dt<.82) for(let i=0;i<16;i++) {
       const a=i*2.4,k=dt/.82
       photo('filling',x+Math.cos(a)*size*k*.74,y+size*(Math.sin(a)*k*.64+.34*k*k),size*.07*(1-k),size*.05*(1-k),a+k*7)
     }
+  }
+  if(s.award && !reduced.matches) {
+    const p=clamp((dt-s.show+.25)/.6)
+    if(p>0 && p<1) textBadge('+'+s.award,x+(s.counter.x-x)*p+size*.35*Math.sin(pi*p),y+(s.counter.y-y)*p)
   }
   textBadge(s.result,x,y-size*.39)
   if(s.matched) textBadge(s.matchLabel,x,y+size*.39,'#bdff98')

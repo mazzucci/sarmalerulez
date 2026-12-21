@@ -66,7 +66,40 @@ function teach(group,face='happy') {
   state.taught.add(group)
   speak(group,face)
 }
+function status() {
+  text('#serie',state.streak>1 ? tr('Serie ','Streak ')+state.streak+' · ×'+(state.multiplier/100).toFixed(2) : '')
+  text('#event',state.order ? tr('♪ O sarma pentru colindători!','♪ One for the carolers!') :
+    state.gift ? tr('♪ Mulțumim! +50','♪ Thank you! +50') :
+    state.rush ? tr('Ultima tavă! ×2','Last tray! ×2') : '')
+  $('time').classList.toggle('rush',state.rush)
+}
+function moments(t) {
+  if(t>=[18,64,110][state.visit]) {
+    state.visit++
+    state.order=true
+    speak('carolers','happy')
+    status()
+  }
+  if(!state.rush && t>=duration-20) {
+    state.rush=true
+    speak('rush','proud')
+    status()
+  }
+}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+function vibrate(ms) {
+  if(!reduced.matches && navigator.vibrate) {
+    try { navigator.vibrate(ms) } catch { /* Optional on touch devices. */ }
+  }
+}
+function land() {
+  state.landed=true
+  music.effect(state.gift ? 'perfect' : 'land')
+  vibrate(14)
+  if(!reduced.matches) $('#points').animate([{scale:'1.35',color:'#ffe078'},{scale:'1'}],{duration:240})
+}
 function guide() {
+  status()
   state.matchLabel=tr('La fel ca celelalte!','Same size!')+' +25'
   state.beatLabel=tr('Pe ritm!','On beat!')
   state.sizeLabel=tr('Măsura','Size')
@@ -120,7 +153,7 @@ function cancelHold() {
 }
 function resetLeaf(now) {
   const leaf=state.leaves.next().value
-  Object.assign(state,{leaf,phase:0,fill:0,tension:roll.center,left:null,right:null,
+  Object.assign(state,{leaf,phase:0,gift:false,fill:0,tension:roll.center,left:null,right:null,
     since:now,hits:0,precise:0,flash:-10,kind:null,award:0,fault:null,cutAt:null})
   setMeter(leaf)
   guide()
@@ -133,7 +166,7 @@ function start() {
   if(!ready) return
   music.start()
   Object.assign(state,{paused:false,count:0,score:0,perfect:0,pot:[],history:[],target:null,
-    leaves:leafSequence(),offsets:[],taught:new Set(),touch:matchMedia('(pointer: coarse)').matches})
+    streak:0,multiplier:100,visit:0,order:false,rush:false,leaves:leafSequence(),offsets:[],taught:new Set(),touch:matchMedia('(pointer: coarse)').matches})
   resetLeaf(0)
   screen('game')
   $('textarea').hidden=true
@@ -169,7 +202,7 @@ function advance(t) {
   state.phase++
   state.since=t
   setMeter([null,null,roll,null,tuck][state.phase])
-  if(state.phase===1) teach('fold')
+  if(state.phase===1) { vibrate(10); teach('fold') }
   if(state.phase===2) teach('roll')
   if(state.phase===3) {
     state.rolled=t
@@ -177,6 +210,7 @@ function advance(t) {
     else teach('trim')
   }
   if(state.phase===4) {
+    vibrate(9)
     state.cutAt=t
     teach(state.touch ? 'tuck' : 'mouse')
   }
@@ -194,21 +228,45 @@ function resolveRoll(t,kind) {
   state.matched=good && state.target!==null && Math.abs(size-state.target)<=.085
   const first=good && state.target===null
   if(first) state.target=size
+  moments(t)
+  state.gift=state.order && good
+  state.order=false
+  state.streak=good ? state.streak+1 : 0
+  state.multiplier=100+Math.min(5,Math.max(0,state.streak-1))*5
   const base=100+state.hits*6+(kind==='perfect' ? 20 : 0)
-  state.award=good ? base+(state.matched ? 25 : 0) : kind==='flat' ? base/2 : 0
+  const earned=good ? Math.round(base*state.multiplier/100)+(state.matched ? 25 : 0)+(state.gift ? 50 : 0) :
+    kind==='flat' ? base/2 : 0
+  state.award=earned*(state.rush ? 2 : 1)
   state.show=good ? 1.05 : 1.36
-  const item={kind,size,fault:state.fault}
+  const item={kind,size,fault:state.fault,gift:state.gift}
   state.history.push(item)
   if(state.award) {
     state.count++
     state.score+=state.award
     if(kind==='perfect') state.perfect++
-    state.pot.push(item)
+    if(!state.gift) state.pot.push(item)
+    state.landed=false
+    const box=$('#points').getBoundingClientRect()
+    state.counter={x:box.x+box.width/2,y:box.y+box.height/2}
   }
   text('#count',state.count)
   text('#points',state.score)
-  const reaction=state.fault || (first ? 'first' : good && !state.matched ? size>state.target ? 'big' : 'tiny' : kind)
+  status()
+  let reaction=kind
+  if(state.fault) reaction=state.fault
+  else if(first) reaction='first'
+  else if([3,5,10].includes(state.streak)) reaction='streak'+state.streak
+  else if(state.gift) reaction='thanks'
+  else if(good && !state.matched) reaction=size>state.target ? 'big' : 'tiny'
+  else if(state.streak===2 && !state.taught.has('serie')) {
+    reaction='serie'
+    state.taught.add('serie')
+  }
   speak(reaction,kind==='burst' ? 'shocked' : !good ? 'laughing' : kind==='perfect' ? 'proud' : 'happy')
+  if(kind==='burst') {
+    vibrate(40)
+    if(!reduced.matches) board.animate([0,-5,4,-3,2,0].map(dx=>({transform:'translateX('+dx+'px)'})),{duration:190})
+  }
   music.effect(kind)
   guide()
 }
@@ -338,11 +396,15 @@ function frame() {
     if(state.view==='game') {
       t=music.time()
       music.schedule()
+      moments(t)
       if(state.hold!==null) {
         state.amount=amountAt(t)
         if(state.phase===4 && !state.both && t-state.hold>.24) teach('fallback')
       }
-      if(state.phase===5 && t-state.since>state.show+.37) resetLeaf(t)
+      if(state.phase===5) {
+        if(state.award && !state.landed && t-state.since>=state.show+.34) land()
+        if(t-state.since>state.show+.37) resetLeaf(t)
+      }
       const remaining=Math.max(0,Math.ceil(duration-t))
       const clock=Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0')
       if($('time').textContent!==clock) text('time',clock)

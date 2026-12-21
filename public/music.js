@@ -154,10 +154,13 @@ export class Music {
   }
   effect(kind) {
     const t = this.now()
-    if (kind === 'snip') {
+    if (kind === 'land') {
+      this.tone(t,51,.18,.11,'triangle',.002)
+      this.tone(t+.035,76,.10,.14,'sine',.003)
+    } else if (kind === 'snip') {
       this.tone(t,93,.04,.075,'triangle',.002)
       this.tone(t+.04,48,.15,.12,'triangle',.002)
-    } else if (kind === 'burst' || kind === 'undone') {
+    } else if (kind === 'burst' || kind === 'flat') {
       ;[62,57,50].forEach((p,i)=>this.tone(t+i*.085,p,.14,.27,'reed'))
     } else if (kind === 'perfect' || kind === 'end') {
       const pitches = kind === 'end' ? [62,65,69,74] : [81,86]

@@ -55,6 +55,20 @@ export const lines = {
     ['Mai ușor, că sare orezul!', 'Easy, the rice is jumping out!'],
     ['A fugit orezul! Îl prind eu.', 'The rice escaped! I’ll catch it.']
   ],
+  serie: [['Două la rând! Ține-o tot așa și iei mai multe puncte!', 'Two in a row! Keep it up for more points!']],
+  streak3: [['Trei la rând! Cine te-a învățat?', 'Three in a row! Who taught you?']],
+  streak5: [['Cinci la rând! Mai aduc o oală?', 'Five in a row! Shall I get another pot?']],
+  streak10: [['Zece la rând! Îți dau șorțul meu!', 'Ten in a row! You’ve earned my apron!']],
+  carolers: [
+    ['Colindătorii vor următoarea sarma! Să fie bună!', 'The carolers want the next roll! Make it a good one!'],
+    ['Mai cântă o dată pentru o sarma bună!', 'They’ll sing again for a good roll!'],
+    ['Iar colindătorii! Le dăm una bună?', 'The carolers are back! A good roll for them?']
+  ],
+  thanks: [
+    ['Îți mulțumesc colindătorii, maică!', 'The carolers thank you, dear!'],
+    ['Au zis mulțumesc cu gura plină!', 'They said thanks with their mouths full!']
+  ],
+  rush: [['Ultima tavă! Acum iei puncte duble!', 'Last tray! Double points from now on!']],
   // End of fun pass lines.
   burst: [
     ['Asta-i sarma sau pernă?', 'Is that a cabbage roll or a pillow?'],

@@ -141,3 +141,11 @@ textarea { margin-top:14px; width:100%; pointer-events:auto }
   #end { max-height:80dvh; overflow:auto; pointer-events:auto; touch-action:pan-y; top:12% }
   #end>img { display:none }
 }
+
+#notices { position:absolute; top:calc(var(--top) + 50px); width:96%; left:2%; display:flex; gap:4px; justify-content:space-between; font:bold clamp(12px,3.4vw,16px) Georgia,serif }
+#notices span:not(:empty) { padding:5px 10px; border:1px solid var(--gold); border-radius:16px; background:#1d493d; box-shadow:0 3px 6px #2d120688; color:#ffe4a0 }
+#event:not(:empty) { background:var(--wine) }
+time.rush { color:#ffcc62 }
+@media(max-height:500px) {
+  #notices { left:auto; right:2%; width:auto; flex-direction:column; align-items:flex-end; font-size:12px }
+}
