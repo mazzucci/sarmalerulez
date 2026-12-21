@@ -110,10 +110,21 @@ export const lines = {
     ['Ia te uită, ai mâini de aur!', 'Well, look at those golden hands!'],
     ['Mă dau la o parte, vine maestrul!', 'I’ll step aside, here comes the maestro!']
   ],
+  // Fun pass — new title ladder and verdicts for review.
+  titles: [
+    ['Gustătorul oficial','Official taster'],
+    ['Ucenic la sarmale','Sarmale apprentice'],
+    ['Ajutorul Bunicii','Bunica’s helper'],
+    ['Nepot de nădejde','Trusted grandchild'],
+    ['Mâini de aur','Golden hands'],
+    ['Nepoțel de aur','Golden grandchild']
+  ],
   end: [
     ['Lasă, maică, am pus și cozonac!', 'Never mind, dear, I made sweet bread too!'],
-    ['Regele împarte. Cu mine!', 'The king’s sharing. With me!'],
+    ['Pe prima o gust eu, să fim siguri!', 'I’ll taste the first one, just to be sure!'],
+    ['Se simte până la poartă ce bine miroase!', 'You can smell them all the way to the gate!'],
     ['Încuie poarta, că mai vin străjeri!', 'Lock the gate, more guards are coming!'],
-    ['De Crăciun îți fac statuie din orez!', 'For Christmas I’ll make you a statue of rice!']
+    ['De Crăciun îți fac statuie din orez!', 'For Christmas I’ll make you a statue of rice!'],
+    ['Bunica-i mândră de tine!', 'Bunica is proud of you!']
   ]
 }

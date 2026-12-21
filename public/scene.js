@@ -489,8 +489,31 @@ function result(t,s,land) {
   textBadge(s.result,x,y-size*.39)
   if(s.matched) textBadge(s.matchLabel,x,y+size*.39,'#bdff98')
 }
+function revealPot(t,s) {
+  const k=reduced.matches ? 1 : ease((t-s.revealAt)/.48)
+  const d=Math.min(w*1.06,h*.72)*(.64+.36*k)
+  const cy=h*.5
+  ctx.fillStyle='#220a03a8'
+  ctx.fillRect(0,0,w,h)
+  photo('pot',x,cy,d,d,0,18)
+  const n=s.pot.length
+  const cols=Math.max(1,Math.ceil(Math.sqrt(n*.52)))
+  const rows=Math.ceil(n/cols)
+  // Fit the diagonal of the whole grid inside the pot's rim.
+  const cell=Math.min(d*.31,d*.62/Math.hypot(cols,rows*.46))
+  for(let i=0;i<n;i++) {
+    const item=s.pot[i]
+    const row=Math.floor(i/cols)
+    const inRow=Math.min(cols,n-row*cols)
+    const cx=x+(i%cols-(inRow-1)/2)*cell
+    const top=cy+(row-(rows-1)/2)*cell*.46
+    const length=cell*.79*item.size
+    photo('roll',cx,top,length,length*(item.fault ? .26 : .42),0,3)
+  }
+}
 export function draw(t,s) {
   ctx.clearRect(0,0,w,h)
+  if(s.view==='reveal') return revealPot(t,s)
   outside(t,s)
   if(s.view!=='game') return
   const land=ingredients(t,s)

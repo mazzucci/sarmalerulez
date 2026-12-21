@@ -50,3 +50,16 @@ export function timing(offsets,t,beat) {
   if(offsets.length>8) offsets.shift()
   return Math.abs(offset-mean)<=.08 ? 2 : 1
 }
+
+export function uniformity(history,target) {
+  if(!target) return 0
+  const rolls=history.filter(item=>item.kind!=='thin' && item.kind!=='burst')
+  const errors=rolls.map(item=>Math.min(1,Math.abs(item.size-target)/.4))
+  return Math.round(100*(1-errors.reduce((sum,n)=>sum+n,0)/rolls.length))
+}
+
+// Title points retain 70% of the score. Uniform rolls earn the remaining 30%.
+export function rank(score,match) {
+  const value=Math.round(score*(.7+.003*match))
+  return [1,900,1900,3000,4100].filter(min=>value>=min).length
+}

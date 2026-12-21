@@ -1,6 +1,6 @@
 import { beat, duration, Music } from './music.js'
 import { load, arrange, draw, endAt } from './scene.js'
-import { leafSequence, roll, tuck, sizeOf, sizeMark, timing, zone } from './recipe.js'
+import { leafSequence, roll, tuck, sizeOf, sizeMark, timing, zone, uniformity, rank } from './recipe.js'
 import { lines } from './lines.js'
 
 // Set to null to omit the entire results link.
@@ -42,10 +42,21 @@ function translate() {
   text('#close span',state.paused ? tr('Continuă','Resume') : tr('Am înțeles','Got it'))
   subtitle()
   if(state.view==='game') guide()
+  if(challenge) text('#challenge',tr('Ai fost provocat: bate ','You’ve been challenged! Beat ')+sarmale(challenge)+'!')
+  if(state.view==='reveal') {
+    text('#reveal h2',tr('Oala Bunicii','Bunica’s pot'))
+    text('#reveal strong',sarmale(state.pot.length)+tr(' în oală',' in the pot'))
+    text('#gifts',state.gifts ? '+'+state.gifts+tr(' pentru colindători',' for the carolers') : '')
+  }
   if(state.view==='end') {
-    text('#end h2',tr('Ai rulat ','You rolled ')+sarmale(state.count)+'!')
-    text('#total',state.score+tr(' puncte',' points')+'  ·  '+state.perfect+tr(state.perfect===1?' perfectă':' perfecte',' perfect'))
+    text('#end h2',title())
+    text('#total',sarmale(state.count)+' · '+state.score+tr(' puncte',' points'))
+    text('#quality',matchText()+' · '+state.perfect+tr(state.perfect===1?' perfectă':' perfecte',' perfect'))
+    text('#best',(state.score>state.best ? tr('Record nou! ','New best! ') : tr('Record personal: ','Personal best: '))+Math.max(state.best,state.score))
+    text('#versus',!challenge ? '' : state.count>challenge ? tr('Ai câștigat provocarea!','You won the challenge!') :
+      tr('Mai trebuiau ','Still needed ')+sarmale(challenge+1-state.count)+'!')
     label('textarea',tr('Copiază rezultatul','Copy your result'))
+    if(!$('textarea').hidden) $('textarea').value=shareText()+'\n'+shareURL()
   }
 }
 function subtitle() {
@@ -175,10 +186,37 @@ function start() {
   text('#count',0)
   document.activeElement.blur()
 }
-function finish() {
-  fingers.clear()
+const symbols={perfect:'🟩',good:'🟨',flat:'🟫',burst:'💥',thin:'🥬'}
+const clampCount=n=>Math.max(1,Math.min(99,n))
+const query=new URLSearchParams(location.search).get('r')
+const challenge=query!==null && /^-?\d+$/.test(query) ? clampCount(Number(query)) : null
+function title() { return lines.titles[state.rank][+english] }
+function matchText() { return tr('Toate la fel: ','Same size: ')+state.uniformity+'%' }
+function shareText() {
+  const icons=state.history.map(item=>symbols[item.kind])
+  const rows=[]
+  for(let i=0;i<icons.length;i+=10) rows.push(icons.slice(i,i+10).join(''))
+  return [document.title+' 🎄',title()+' · '+sarmale(state.count)+' · '+state.score+tr(' puncte',' points'),
+    matchText(),...rows,tr('Mă întreci?','Can you beat me?')].join('\n')
+}
+function reveal(t) {
+  cancelHold()
+  state.revealAt=t
+  state.uniformity=uniformity(state.history,state.target)
+  state.rank=rank(state.score,state.uniformity)
+  state.gifts=state.history.filter(item=>item.gift).length
+  state.best=0
+  try {
+    const best=Number(localStorage.getItem('sarmale.best'))
+    if(Number.isSafeInteger(best) && best>0) state.best=best
+    if(state.score>state.best) localStorage.setItem('sarmale.best',String(state.score))
+  } catch { /* Private browsing may disable storage. */ }
   music.effect('end')
-  state.line=lines.end[state.count===0 ? 0 : state.score<1200 ? 1 : state.score<2700 ? 2 : 3]
+  screen('reveal')
+}
+function finish() {
+  state.line=lines.end[state.rank]
+  $('#end img').src='art/'+(state.rank>=4 ? 'proud' : state.rank ? 'happy' : 'laughing')+'.webp'
   screen('end')
 }
 function pause() {
@@ -372,21 +410,21 @@ $('#manual').onclose=()=>{
     document.activeElement.blur()
   }
 }
+function shareURL() { return 'https://sarmalerulez.ro/?r='+clampCount(state.count) }
 $('#share').onclick=async()=>{
-  const url=location.origin+location.pathname.replace(/index\.html$/, '')
-  const message=tr('Am rulat ','I rolled ')+sarmale(state.count)+tr(' pentru Bunica. Mă întreci? 🎄',' for Bunica. Can you beat me? 🎄')
+  const url=shareURL(), message=shareText()
   if(navigator.share) {
     try { await navigator.share({text:message,url}); return }
     catch(error) { if(error.name==='AbortError') return }
   }
   try {
-    await navigator.clipboard.writeText(message+' '+url)
+    await navigator.clipboard.writeText(message+'\n'+url)
     text('#share span',tr('Copiat!','Copied!'))
   } catch {
     const area=$('textarea')
     area.hidden=false
     area.focus()
-    area.value=message+' '+url
+    area.value=message+'\n'+url
     area.select()
   }
 }
@@ -408,7 +446,10 @@ function frame() {
       const remaining=Math.max(0,Math.ceil(duration-t))
       const clock=Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0')
       if($('time').textContent!==clock) text('time',clock)
-      if(t>=duration) finish()
+      if(t>=duration) reveal(t)
+    } else if(state.view==='reveal') {
+      t=music.time()
+      if(t-state.revealAt>=2.15) finish()
     }
     draw(t,state)
   }
