@@ -120,9 +120,20 @@ export const lines = {
     ['Ia te uită, ai mâini de aur!', 'Well, look at those golden hands!'],
     ['Mă dau la o parte, că mă întreci!', 'I’ll step aside, you’re outdoing me!']
   ],
+  // NEW · challenge milestones
+  close: [['Încă un pic, maică! Deja miroase a biruință!', 'Almost there, dear! I can smell victory!']],
+  level: [['La fel de pline, amândouă oalele! Mai încape una?', 'Both pots are just as full! Room for one more?']],
+  ahead: [['Ai luat fața tuturor! Îți dau polonicul de aur!', 'You’re ahead! The golden ladle is yours!']],
+  moldova: [['Mici cât degetul, ca la Moldova!', 'Finger-sized, just like in Moldova!']],
+  // NEW · alternatives for Stelian to pick
+  hearty: [
+    ['Una și te-ai săturat!', 'One and you’re full!'],
+    ['La astea punem câte un cuțit și două furculițe!', 'One knife and two forks for each of these!'],
+    ['Bunicu’ a cerut două. I-am adus și un scaun pentru a doua!', 'Grandpa asked for two. I brought a chair for the second one!']
+  ],
   titles: [
     ['Mână de ajutor','A helping hand'],
-    ['Ucenicie la sarmale','Sarmale apprenticeship'],
+    ['Ucenic la sarmale','A sarmale apprentice'], // NEW
     ['Ajutor de nădejde','Trusted helper'],
     ['Mâini pricepute','Skilled hands'],
     ['Mâini de aur','Golden hands'],

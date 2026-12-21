@@ -55,11 +55,12 @@
         <div id="challenge"></div>
         <button id="start" class="primary" disabled><svg><use href="#play"/></svg><span data-ro="Hai la rulat!" data-en="Let’s roll!"></span></button>
         <button id="help" class="link"><svg><use href="#book"/></svg><span data-ro="Cum se joacă" data-en="How to play"></span></button>
+        <nav class="extras"><a href="/reteta/" data-ro="Rețeta Bunicii" data-en="Bunica’s recipe"></a> · <a href="/calculator/" data-ro="Calculator" data-en="Calculator"></a></nav>
       </div>
     </section>
     <section id="game">
       <span id="meat" hidden></span>
-      <div id="notices"><span id="serie"></span><span id="event" aria-live="polite"></span></div>
+      <div id="notices"><span id="target" aria-live="polite"></span><span id="serie"></span><span id="event" aria-live="polite"></span></div>
       <div id="coach">
         <div id="talk">
           <div class="portrait"><img id="face" src="art/happy.webp" alt="Bunica"></div>
@@ -68,6 +69,7 @@
           </div>
         </div>
         <div id="guide">
+          <div id="leaf-tag"></div>
           <canvas id="meter" width="640" height="72" aria-hidden="true"></canvas>
           <div class="steps">
             <i><svg><use href="#leaf"/></svg></i>
@@ -92,6 +94,7 @@
       <div class="result">
         <div class="summary">
           <h2></h2>
+          <div id="versus"></div>
           <div id="total"></div>
           <div id="kilo"></div>
           <div id="stats-end"><span id="score"></span><span><svg><use href="#clock"/></svg><time></time></span></div>
@@ -104,12 +107,21 @@
               <div><dt data-ro="Cea mai mare" data-en="Largest"></dt><dd id="largest"></dd></div>
             </dl>
             <div id="quirks"></div>
+            <div id="roast"></div>
           </div>
           <div id="best"></div>
-          <div id="versus"></div>
-          <button id="share" class="primary"><svg><use href="#shareIcon"/></svg><span data-ro="Dă vestea!" data-en="Share"></span></button>
+          <div id="progress"><span></span><progress></progress></div>
+          <label id="signature"><span data-ro="Prenume în link (opțional)" data-en="First name in link (optional)"></span>
+            <input id="by" autocomplete="off" spellcheck="false" dir="auto" aria-describedby="name-error">
+          </label>
+          <small id="name-error" hidden data-ro="Cel mult 12 litere, cu cratimă între prenume." data-en="Up to 12 characters, letters and hyphens only."></small>
+          <div class="actions">
+            <button id="share" class="primary"><span data-ro="Provoacă familia!" data-en="Challenge your family!"></span></button>
+            <button id="diploma"><span data-ro="Diploma de Crăciun" data-en="Christmas diploma"></span></button>
+          </div>
           <textarea readonly hidden></textarea>
           <button class="link" id="again"><svg><use href="#play"/></svg><span data-ro="Încă o tură" data-en="Play again"></span></button>
+          <nav class="extras"><a href="/reteta/" data-ro="Acum fă-le de-adevăratelea: rețeta Bunicii" data-en="Now make them for real: Bunica’s recipe"></a> · <a href="/calculator/" data-ro="Câte îți trebuie?" data-en="How many do you need?"></a></nav>
         </div>
         <div class="highlights">
           <h3 data-ro="Replicile rundei" data-en="Bunica’s best lines"></h3>
@@ -126,6 +138,17 @@
     </section>
   </main>
   <footer><span data-ro="Făcut de sărbători de" data-en="Made for the holidays by"></span> <a href="https://stelianmatei.com" target="_blank" rel="noopener">Stelian Matei</a></footer>
+  <dialog id="award" class="paper" aria-labelledby="award-title">
+    <h2 id="award-title" data-ro="Diploma de Crăciun" data-en="Christmas diploma"></h2>
+    <canvas></canvas>
+    <div role="group" id="ratios">
+      <button data-height="1350" aria-pressed="true" data-ro="Portret · 4:5" data-en="Portrait · 4:5"></button>
+      <button data-height="1920" aria-pressed="false" data-ro="Poveste · 9:16" data-en="Story · 9:16"></button>
+    </div>
+    <textarea readonly hidden aria-label="Diploma"></textarea>
+    <button class="primary" id="send-award"><svg><use href="#shareIcon"/></svg><span data-ro="Distribuie diploma" data-en="Share diploma"></span></button>
+    <button class="link" id="back" data-ro="Înapoi" data-en="Back"></button>
+  </dialog>
   <dialog id="postcard" class="paper">
     <img alt="">
     <textarea readonly hidden aria-label="Bunica"></textarea>

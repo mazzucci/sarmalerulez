@@ -65,8 +65,13 @@ function render(art,{face,line},height) {
 
 export async function shareMoment(art,moment,height,text,url,preview) {
   const canvas=render(art,moment,height)
+  const area=document.querySelector(preview ? '#postcard textarea' : '#end textarea')
+  return shareImage(canvas,'bunica',text,url,area,preview)
+}
+
+export async function shareImage(canvas,prefix,text,url,area,preview) {
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
-  const file=new File([blob],'bunica-1080x'+height+'.png',{type:blob.type})
+  const file=new File([blob],prefix+'-1080x'+canvas.height+'.png',{type:blob.type})
   const imageURL=URL.createObjectURL(blob)
   if(preview) preview.src=imageURL
   const data={files:[file],text,url}
@@ -85,7 +90,6 @@ export async function shareMoment(art,moment,height,text,url,preview) {
     await navigator.clipboard.writeText(message)
   } catch {
     // Keep a selectable copy in the active dialog or the result card.
-    const area=document.querySelector(preview ? '#postcard textarea' : '#end textarea')
     area.hidden=false
     area.value=message
     area.focus()
@@ -95,4 +99,65 @@ export async function shareMoment(art,moment,height,text,url,preview) {
   a.href=imageURL
   a.download=file.name
   a.click()
+}
+
+export function drawDiploma(canvas,height,art,face,supper,copy) {
+  canvas.width=1080
+  canvas.height=height
+  canvas.setAttribute('aria-label',Object.values(copy).join(' · '))
+  const g=canvas.getContext('2d')
+  const story=height===1920
+  const table=story ? 660 : 416
+  const panel=story ? 1260 : 846
+  const green='#153c32',gold='#ffda92',wine='#821f15'
+  g.textAlign='center'
+  g.textBaseline='middle'
+  function print(value,y,size,color,font='Georgia,serif') {
+    g.fillStyle=color
+    g.font='bold '+size+'px '+font
+    g.fillText(value,540,y,966)
+  }
+  function border(y,h,color) {
+    g.save()
+    g.beginPath()
+    g.roundRect(21,y,1038,h,23)
+    g.strokeStyle=color
+    g.lineWidth=3
+    g.setLineDash([10,9])
+    g.stroke()
+    g.restore()
+  }
+  // The top and bottom bands use the green linen and gold stitching of the guide.
+  g.fillStyle=green
+  g.fillRect(0,0,1080,height)
+  const band=story ? 168 : 126
+  border(16,band-32,gold)
+  print(copy.heading,band/2+5,story ? 85 : 72,'#fff1cc')
+  const room=Math.max(1080,(table-band)*art.kitchen.width/art.kitchen.height)
+  g.drawImage(art.kitchen,(1080-room)/2,band,room,room*art.kitchen.height/art.kitchen.width)
+  const size=story ? 614 : 374
+  g.drawImage(art[face],540-size/2,band-size*.04,size,size)
+  g.save()
+  g.beginPath()
+  g.rect(0,table,1080,panel-table+1)
+  g.clip()
+  const d=story ? 785 : 564
+  supper(g,(table+panel)/2,d)
+  g.restore()
+  const bottom=height-105
+  const h=bottom-panel
+  const paper=g.createRadialGradient(540,panel+h/2,60,540,panel+h/2,600)
+  paper.addColorStop(0,'#fff9e1')
+  paper.addColorStop(1,'#ffe5b2')
+  g.fillStyle=paper
+  g.fillRect(0,panel,1080,h)
+  border(panel+18,h-36,'#b45a36')
+  print(copy.title,panel+h*.21,story ? 104 : 88,wine)
+  print(copy.yieldText,panel+h*.43,story ? 72 : 56,green)
+  g.fillStyle='#c18345'
+  for(const x of [210,590]) g.fillRect(x,panel+h*.55,280,3)
+  print('✦',panel+h*.55+3,46,wine)
+  print(copy.score,panel+h*.70,story ? 78 : 62,wine)
+  print(copy.quality,panel+h*.85,story ? 50 : 42,green,'Arial,sans-serif')
+  print('sarmalerulez.ro · '+copy.footer,height-51,39,gold)
 }

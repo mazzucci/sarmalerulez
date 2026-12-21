@@ -1,8 +1,8 @@
 import { Music } from './music.js'
-import { load, arrange, draw, boardPoint, cookingStage, drawLineup, art } from './scene.js'
-import { batch, duration, minimum, meatUsed, leafPlan, visits, fillSeconds, averagePortion, sizeOf, standardSize, zone, uniformity, rank,
-  blade, cutMargin, foldSpan, foldTolerance, rise, stitchY, stitchRadius, pushLength, squeezeLimit, projection, flight } from './recipe.js'
-import { shareMoment } from './moment.js'
+import { load, arrange, draw, boardPoint, cookingStage, drawLineup, drawSupper, art } from './scene.js'
+import { batch, duration, minimum, meatUsed, leafPlan, visits, fillSeconds, averagePortion, sizeOf, standardSize, zone, uniformity, rank, thresholds, titleCredit,
+  blade, cutZone, foldSpan, foldTolerance, rise, stitchY, rollZone, pushLength, squeezeLimit, projection, flight } from './recipe.js'
+import { shareMoment, drawDiploma, shareImage } from './moment.js'
 import { lines, tips } from './lines.js'
 
 // Set to null to omit the entire results link.
@@ -24,6 +24,16 @@ const phraseIndex = {}
 const tr = (ro,en) => english ? en : ro
 const text = (selector,value) => { $(selector).textContent=value }
 const label = (selector,value) => $(selector).setAttribute('aria-label',value)
+// Keep a number beside its unit even on the smallest result cards.
+function measuredText(selector,value) {
+  const parts=value.split(/(1 kg|(?:vreo|about) \d+(?:[.,]\d+)?(?: g)?)/)
+  $(selector).replaceChildren(...parts.map((part,i)=>{
+    if(i%2===0) return part
+    const unit=document.createElement('span')
+    unit.textContent=part
+    return unit
+  }))
+}
 const sarmale = n => n===1 ? tr('o sarma','1 sarma') : n+tr(n%100>=20 || n%100===0 && n ? ' de sarmale':' sarmale',' sarmale')
 
 function beacon(k,fields) {
@@ -60,9 +70,8 @@ function translate() {
   $('#subtitles').checked=subtitles[+english]
   subtitle()
   if(state.view==='game') guide()
-  text('#challenge',challenge
-    ? tr('Poți face peste ','Can you make more than ')+sarmale(challenge)+tr(' din 1 kg de carne?', ' from 1 kg of meat?')
-    : tr('Câte sarmale faci din 1 kg de carne?', 'How many sarmale can you make from 1 kg of meat?'))
+  measuredText('#challenge',challenge ? invitation() :
+    tr('Câte sarmale faci din 1 kg de carne?', 'How many sarmale can you make from 1 kg of meat?'))
   if(state.view==='reveal') {
     text('#pot-count',sarmale(state.pot.length)+tr(' în oală',' in the pot'))
     state.faultLabels=names()
@@ -73,18 +82,18 @@ function translate() {
   if(state.view==='end') {
     const n=state.projected
     text('#end h2',lines.titles[state.rank][+english])
-    text('#total',tr('Ai folosit ','You used ')+(batch-state.remaining)+tr(' g de carne',' g of meat'))
+    const used=state.remaining ? (batch-state.remaining)+' g' : '1 kg'
+    text('#total',tr('Ai folosit ','You used ')+used+tr(' de carne',' of meat'))
     const portion=averagePortion(state.pot).toLocaleString(tr('ro','en'),{maximumFractionDigits:1})
-    text('#kilo',n ? sarmale(state.pot.length)+tr(' × vreo ',' × about ')+portion+
+    measuredText('#kilo',n ? sarmale(state.pot.length)+tr(' × vreo ',' × about ')+portion+
       tr(' g → din 1 kg ți-ar ieși vreo ',' g → from 1 kg you’d get about ')+sarmale(n)+'!' :
       tr('Oala e goală. Cu 20 g de carne în fiecare sarma, din 1 kg ies 50.', 'The pot is empty. At 20 g of meat per roll, 1 kg makes 50.'))
-    text('#score',state.score+tr(' puncte',' points'))
+    text('#score',points(state.score))
     text('time',clock(state.elapsed))
     label('time',tr('Timp de joc','Time played'))
     sizeCard()
-    text('#best',(state.score>state.best ? tr('Record nou! ','New best! ') : tr('Record personal: ','Personal best: '))+Math.max(state.best,state.score))
-    text('#versus',!challenge ? '' : n>challenge ? tr('Ai depășit ','You beat ')+challenge+'!' :
-      tr('De întrecut din 1 kg: ','To beat from 1 kg: ')+challenge)
+    results()
+    label('#ratios',tr('Formatul diplomei','Diploma format'))
     label('#end textarea',tr('Copiază rezultatul','Copy your result'))
     if(!$('#end textarea').hidden) $('#end textarea').value=shareText()+'\n'+shareURL()
   }
@@ -93,7 +102,7 @@ function sizeCard() {
   const pot=state.pot
   $('#sizes').hidden=!pot.length
   if(!pot.length) return
-  text('#quality',tr('Toate la fel: ','Same size: ')+state.uniformity+'% · '+state.perfect+tr(state.perfect===1?' perfectă':' perfecte',' perfect'))
+  text('#quality',tr('Uniformitate ','Uniformity ')+state.uniformity+'% · '+state.perfect+tr(state.perfect===1?' perfectă':' perfecte',' perfect'))
   // Include every finished roll, subtracting any filling squeezed out.
   const weight=item=>item.grams-item.lost
   const sorted=[...pot].sort((a,b)=>weight(a)-weight(b) || a.size-b.size)
@@ -111,16 +120,103 @@ function sizeCard() {
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const clock=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
-const query=new URLSearchParams(location.search).get('r')
-const challenge=/^-?\d+$/.test(query) ? Math.min(100,Math.max(1,Number(query))) : null
-if(challenge && Number(query)===challenge) beacon('challenge',{l:'open'})
-function shareURL() { return 'https://sarmalerulez.ro/'+(state.view==='end' && state.projected ? '?r='+state.projected : '') }
+const number=n=>n.toLocaleString(tr('ro-RO','en-US'),{useGrouping:true})
+const points=n=>number(n)+tr(n===1 ? ' punct' : n%100>=20 || n%100===0 && n ? ' de puncte' : ' puncte',n===1 ? ' point':' points')
+function validName(raw) {
+  if(!raw || raw.length>48) return ''
+  const name=raw.normalize('NFC')
+  return [...name].length<=12 && /^\p{L}+(?:-\p{L}+)*$/u.test(name) ? name : ''
+}
+const query=new URLSearchParams(location.search)
+const rawScore=query.get('r')
+const challenge=/^-?\d+$/.test(rawScore) ? Math.min(99999,Math.max(1,Number(rawScore))) : null
+const challenger=()=>challenge && validName(new URLSearchParams(location.hash.slice(1)).get('by'))
+let opponent=challenger()
+window.addEventListener('hashchange',()=>{
+  opponent=challenger()
+  translate()
+})
+const yieldHint=/^(?:[1-9]\d?|100)$/.test(query.get('kg')) ? Number(query.get('kg')) : null
+if(challenge && Number(rawScore)===challenge) beacon('challenge',{l:'open'})
+
+function invitation() {
+  const who=opponent || tr('Cineva','Someone')
+  const estimate=yieldHint ? tr(' (vreo ',' (about ')+sarmale(yieldHint)+tr(' din 1 kg)',' from 1 kg)') : ''
+  return who+tr(' a făcut ',' scored ')+points(challenge)+estimate+tr('. Ia să te văd!', '. Can you beat that?')
+}
+function results() {
+  const {score,best,rank,roast}=state
+  const gain=score-best
+  text('#best',best ? tr('Record anterior: ','Previous best: ')+number(best)+
+    (gain>0 ? ' · +'+number(gain)+tr(' față de recordul tău',' over your best') : '') :
+    score ? tr('Record nou!','New best!') : '')
+  const next=lines.titles[rank+1]
+  const percent=next ? rank ? Math.floor(100*titleCredit(state.pot,state.uniformity)/thresholds[rank]) : 0 : 100
+  const title=next ? tr('Urmează: ','Next: ')+next[+english]+' · '+percent+'%' : tr('Ai ajuns la cel mai înalt titlu!', 'You earned the top title!')
+  text('#progress span',title)
+  label('#progress progress',title)
+  $('#progress progress').value=percent/100
+  text('#roast',roast ? roast[+english] : '')
+  const won=challenge && score>challenge
+  $('#versus').classList.toggle('won',!!won)
+  const win=opponent ? tr(/a$/i.test(opponent) ? 'Ai întrecut-o pe '+opponent+'!' : 'Ai câștigat întrecerea cu '+opponent+'!', 'You beat '+opponent+'!') :
+    tr('Ai câștigat provocarea!','You won the challenge!')
+  text('#versus',!challenge ? '' : won ? '★ '+win+' +'+number(score-challenge) :
+    score===challenge ? tr('Egalitate!','A tie!')+' · '+points(challenge) :
+    tr('De întrecut: ','To beat: ')+points(challenge)+(opponent ? ' · '+opponent : ''))
+  $('#signature').hidden=!score
+  if(!score) $('#name-error').hidden=true
+}
+const by=$('#by')
+let played=false
+try {
+  by.value=validName(localStorage.getItem('sarmale.by'))
+  played=!!(localStorage.getItem('sarmale.played') || localStorage.getItem('sarmale.best') || localStorage.getItem('sarmale.tip'))
+} catch { /* Keep both choices in this tab if device storage is blocked. */ }
+
+function saveSignature() {
+  if(!state.score) return true
+  const name=validName(by.value)
+  if(by.value && !name) {
+    $('#name-error').hidden=false
+    by.setAttribute('aria-invalid','true')
+    by.focus()
+    return false
+  }
+  try {
+    if(name) localStorage.setItem('sarmale.by',name)
+    else localStorage.removeItem('sarmale.by')
+  } catch { /* The input still works. */ }
+  return true
+}
+function resetShare() {
+  $('#name-error').hidden=true
+  by.removeAttribute('aria-invalid')
+  $('#end textarea').hidden=true
+  text('#share span',tr('Provoacă familia!','Challenge your family!'))
+}
+by.oninput=resetShare
+function shareURL() {
+  const url=new URL('https://sarmalerulez.ro/')
+  if(state.view==='end' && state.score) {
+    url.searchParams.set('r',state.score)
+    if(state.projected) url.searchParams.set('kg',state.projected)
+    const name=validName(by.value)
+    if(name) url.hash='by='+encodeURIComponent(name)
+  }
+  return url.href
+}
 function shareText() {
   const n=state.projected
-  const estimate=n ? tr('Din 1 kg de carne mi-ar ieși vreo ','With 1 kg of meat I could make about ')+sarmale(n)+'! ' : ''
-  const count=state.pot.length
-  return estimate+tr('Am rulat ','I rolled ')+count+
-    (count ? tr(', toate la fel ',', same size ')+state.uniformity+'%' : '')+tr('. Tu câte faci?','. How many can you make?')
+  const quote=state.bestLine[+english]
+  return [
+    tr('👵 Sunt ','👵 I’m ')+lines.titles[state.rank][+english]+'!',
+    n ? tr('🥬 Din 1 kg de carne mi-ar ieși vreo ','🥬 With 1 kg of meat I could make about ')+sarmale(n) :
+      tr('🥬 Oala mea e goală!', '🥬 My pot is empty!'),
+    '⭐ '+points(state.score)+tr(' · uniformitate ',' · uniformity ')+state.uniformity+'%',
+    tr('„','“')+quote+'”',
+    tr('Ia să te văd pe tine! 😂','Let’s see what you can do! 😂')
+  ].join('\n')
 }
 function screen(view) {
   state.view=document.body.dataset.view=view
@@ -135,12 +231,15 @@ function subtitle() {
   text(root+' em',line && subtitles[+english] ? line[+!english] : '')
   $(root+' em').lang=tr('en','ro')
 }
+function challengeLine() {
+  return state.line && ['close','level','ahead'].includes(state.moment?.group) && roundTime()-state.spokeAt<2.4
+}
 function explainingBonus() {
   return state.line===lines.luck[0] && roundTime()-state.spokeAt<2.6
 }
 function clearLine() {
   // Give the first song's explanation a chance to be read between gestures.
-  if(explainingBonus()) return
+  if(explainingBonus() || challengeLine()) return
   state.line=null
   subtitle()
 }
@@ -148,7 +247,7 @@ const favourites=new Set([lines.open[0],lines.crooked[0],lines.hole[0],lines.hal
   lines.burst[0],lines.perfect[1],lines.loose[0],lines.belly[0]])
 const jokes=new Set([lines.chopped[1],lines.big[1],lines.trim[1],lines.trim[2],
   lines.thin[3],lines.thin[4],lines.good[3],lines.good[7],lines.perfect[7],lines.bulky[1]])
-const humour={ears:10,shortCut:9,squeeze:9,scrap:8,thin:7,bulky:7,split:7,
+const humour={first:4,miniFirst:4,close:5,level:5,ahead:6,ears:10,shortCut:9,squeeze:9,scrap:8,thin:7,bulky:7,split:7,
   big:6,tiny:6,returned:6,perfect:5,good:4,streak10:8,streak5:7,streak3:6,serie:6,burst:5}
 function speak(group,face='happy') {
   const i=phraseIndex[group] ?? 0
@@ -168,7 +267,7 @@ function speak(group,face='happy') {
   subtitle()
 }
 function teach(group) {
-  if(state.taught.has(group) || (explainingBonus() && steps.includes(group))) return
+  if(challengeLine() || state.taught.has(group) || (explainingBonus() && steps.includes(group))) return
   state.taught.add(group)
   speak(group)
 }
@@ -198,9 +297,15 @@ function status() {
   text('#event',state.carolBonus ? tr('♪ Colindă +50','♪ Carol +50') :
     state.seconds ? tr('♪ +50 / sarma bună · ','♪ +50 / good roll · ')+state.seconds+' s' :
     state.family ? tr('Moldovenești','Moldovan rolls') : '')
-  state.meatLabel=tr('Mai ai '+state.remaining+' g de carne',state.remaining+' g of meat left')
+  const weight=state.remaining===batch ? '1 kg' : state.remaining+' g'
+  state.meatLabel=tr('Mai ai '+weight+' de carne',weight+' of meat left')
   text('#meat',state.remaining+' g')
-  text('#points',state.score)
+  text('#points',number(state.score))
+  if(challenge) {
+    const gap=challenge-state.score
+    text('#target','🎯 '+number(challenge)+' · '+(gap>0 ? tr('mai ai ','to go ')+number(gap) :
+      gap===0 ? tr('egalitate','tied') : tr('ai trecut! +','ahead! +')+number(-gap)))
+  }
   text('#count',state.pot.length)
 }
 function updateClock(t) {
@@ -231,6 +336,11 @@ function guide() {
   const labels=names()
   const kind=state.kind==='flat' ? state.faults.at(-1) : state.kind
   state.result=labels[kind]
+  const leaf=state.leaf
+  text('#leaf-tag',leaf.bad ? tr('Foaie stricată · bună de tocat','Damaged leaf · chop it') :
+    leaf.name==='huge' ? tr('Foaie mare · ține mai mult','Large leaf · holds more') :
+    leaf.name==='small' ? tr('Foaie mică · se umple repede','Small leaf · fills up fast') :
+    tr('Foaie mijlocie · o lingură rasă','Medium leaf · one level spoonful'))
   const desktop=mouse.matches
   const side=state.folds[0] ? tr('Trage dreapta peste carne','Drag the right over the filling') :
     state.folds[1] ? tr('Trage stânga peste carne','Drag the left over the filling') :
@@ -279,7 +389,9 @@ function deal(t,returned=false) {
   const leaf=returned ? state.leaf : state.next(t,state.remaining)
   const family=+(leaf.name==='small')
   const target=standardSize(leaf)
+  state.guided=state.firstRound && !state.pot.length && !leaf.bad
   if(!returned && state.pot.length<3) leaf.margin+=.035
+  if(state.guided) leaf.margin=Math.min(.39,1-leaf.center-.04,leaf.center-.04)
   Object.assign(state,{leaf,family,target,phase:0,carolBonus:0,matched:false,fill:0,grams:0,lost:0,
     since:t,hinted:false,freshFault:false,kind:null,award:0,faults:[],cut:null,folds:[0,0],stitches:[],steer:0,taps:[0,0],
     spring:null,mark:leaf.center,precise:true,size:1,spill:0,bellySide:0})
@@ -295,14 +407,19 @@ function deal(t,returned=false) {
 }
 function start() {
   if(!ready) return
-  Object.assign(state,{paused:false,startedAt:null,remaining:batch,score:0,perfect:0,pot:[],line:null,
-    streak:0,visit:0,seconds:0,singUntil:0,visits:visits(),next:leafPlan(),taught:new Set(),quotes:new Map(),scraps:0,left:null})
+  const again=state.view==='end'
+  const firstRound=!played
+  played=true
+  try { localStorage.setItem('sarmale.played','1') } catch { /* Memory only. */ }
+  Object.assign(state,{firstRound,firstGood:false,paused:false,startedAt:null,remaining:batch,score:0,perfect:0,pot:[],line:null,
+    streak:0,visit:0,seconds:0,singUntil:0,visits:visits(),next:leafPlan(Math.random,firstRound),taught:new Set(),quotes:new Map(),scraps:0,left:null})
   phraseIndex.burst=0
   deal(0)
   updateClock(0)
   screen('game')
-  beacon('start')
-  $('#end textarea').hidden=true
+  beacon('start',again ? {l:'again'} : {})
+  if(!validName(by.value)) by.value=''
+  resetShare()
   document.activeElement.blur()
 }
 const steps=['pick','trim','fill','fold','roll','tuck']
@@ -341,6 +458,13 @@ function result(t,kind,wait) {
   state.since=t
   state.kind=kind
   state.show=wait
+  if(challenge && state.award) {
+    const gap=challenge-state.score
+    const before=gap+state.award
+    if(gap<0 && before>=0) speak('ahead','proud')
+    else if(!gap) speak('level','wink')
+    else if(gap>0 && gap<=Math.max(200,challenge*.1)) teach('close')
+  }
   guide()
 }
 function discard(t,kind) {
@@ -368,6 +492,10 @@ function resolveRoll(t) {
   state.score+=state.award
   if(kind==='perfect') state.perfect++
   if(good) {
+    if(!state.firstGood) {
+      state.firstGood=true
+      beacon('start',{l:'first-good'})
+    }
     const reaction=!standard ? size>target ? 'big' : 'tiny' : first ? family ? 'miniFirst' : 'first' :
       [3,5,10].includes(state.streak) ? 'streak'+state.streak : state.streak===2 ? 'serie' : kind
     speak(reaction,state.precise ? 'proud' : 'happy')
@@ -392,6 +520,9 @@ function reveal(t) {
   state.rank=rank(state.pot,state.uniformity)
   state.elapsed=Math.min(duration,Math.floor(t))
   state.projected=projection(state.pot)
+  const mean=averagePortion(state.pot)
+  state.roast=mean>=24 ? lines.hearty[Math.floor(Math.random()*lines.hearty.length)] :
+    state.pot.length>=2 && mean<=16 && state.uniformity>=85 ? lines.moldova[0] : null
   beacon('end',{n:state.pot.length,kg:state.projected ?? 0,u:state.uniformity,s:state.elapsed})
   state.quick=reduced.matches
   state.stage=cookingStage(0,state)
@@ -410,7 +541,7 @@ function cookingCaption() {
   $('#reveal').dataset.stage=stage
   const serving=stage==='smell' || stage==='taste'
   text('#reveal h2',stage==='hearth' || (serving && state.quick) ?
-    tr('3 ore mai târziu…','3 hours later…') : serving ? tr('Poftă bună!', 'Enjoy!') : state.remaining<minimum ? tr('S-a terminat carnea!', 'That’s all the meat!') : tr('Gata, punem oala la foc!', 'Time to put the pot on!'))
+    tr('3 ore mai târziu…','3 hours later…') : serving ? tr('Poftă bună!', 'Enjoy!') : tr('Gata, punem oala la foc!', 'Time to put the pot on!'))
   const line=serving ? lines[stage][0] : lines.end[state.rank]
   text('#verdict',stage==='hearth' ? '' : line[+english])
   $('#cook').src='art/'+(stage==='taste' ? 'taste' : state.rank>=4 ? 'proud' : 'happy')+'.webp'
@@ -420,7 +551,8 @@ function finish() {
   state.line=tips[tipIndex]
   tipIndex=(tipIndex+1)%tips.length
   try { localStorage.setItem('sarmale.tip',String(tipIndex)) } catch { /* In memory only. */ }
-  $('#end img').src='art/'+(state.rank>=4 ? 'proud' : state.rank ? 'happy' : 'laughing')+'.webp'
+  state.portrait=state.rank>=4 ? 'proud' : state.rank ? 'happy' : 'laughing'
+  $('#end img').src='art/'+state.portrait+'.webp'
   makeCards()
   screen('end')
   $('.result').scrollTop=0
@@ -438,8 +570,8 @@ function cut(t,at) {
   if(['half','scrap'].includes(state.leaf.bad)) return discard(t,state.leaf.bad)
   state.cut=at
   const diff=at-state.leaf.fork
-  if(diff < -cutMargin) return discard(t,'shortCut')
-  if(diff > cutMargin) fault('bulky')
+  if(diff < -cutZone(state)) return discard(t,'shortCut')
+  if(diff > cutZone(state)) fault('bulky')
   if(Math.abs(diff)>.065) state.precise=false
   advance(t)
 }
@@ -460,19 +592,20 @@ function fill(t) {
 function fold(t,side,dx) {
   if(state.folds[side]) return
   const off=dx-foldSpan(state)
-  if(off < -foldTolerance(state)) {
+  const tolerance=state.guided ? .32 : foldTolerance(state)
+  if(off < -tolerance) {
     state.spring={side,dx,t}
     music.effect('fold')
     speak('spring')
     return
   }
   if(state.leaf.bad==='split') return discard(t,'split')
-  if(off>foldTolerance(state)) fault('belly',side ? -1 : 1)
+  if(off>tolerance) fault('belly',side ? -1 : 1)
   if(Math.abs(off)>.09) state.precise=false
   state.folds[side]=dx
   state.spring=null
   if(state.folds.every(Boolean)) {
-    if(!state.faults.includes('belly') && Math.abs(state.folds[0]-state.folds[1])>.14) fault('ears')
+    if(!state.faults.includes('belly') && Math.abs(state.folds[0]-state.folds[1])>(state.guided ? .34 : .14)) fault('ears')
     advance(t)
   } else { state.freshFault=false; music.effect('fold'); guide() }
 }
@@ -486,7 +619,7 @@ function roll(t,samples) {
   if(!samples) fault('loose')
   else {
     const error=Math.max(...state.leaf.route.map((x,i)=>Math.abs(samples[i]-x)))
-    if(error>stitchRadius) fault('crooked')
+    if(error>rollZone(state)) fault('crooked')
     if(error>.075) state.precise=false
   }
   advance(t)
@@ -494,7 +627,7 @@ function roll(t,samples) {
 function tuck(t) {
   const [a,b]=state.pressure
   if(Math.abs(a-b)>squeezeLimit(state)) fault('squeeze',a>b ? 1 : -1)
-  else if(Math.min(a,b)<.86) fault('open')
+  else if(Math.min(a,b)<(state.guided ? .55 : .86)) fault('open')
   if(Math.abs(a-b)>.22) state.precise=false
   resolveRoll(t)
 }
@@ -550,23 +683,23 @@ function release(id,x,y) {
   switch(p.phase) {
     case 0:
       if(Math.abs(dx)>.21 && Math.abs(dx)>Math.abs(dy)) return discard(t,state.leaf.bad ? 'chopped' : 'returned')
-      if(travel<.10) advance(t)
+      if(travel<(state.guided ? .19 : .10)) advance(t)
       break
     case 1:
-      if(travel<.11) cut(t,p.at)
+      if(travel<(state.guided ? .19 : .11)) cut(t,p.at)
       break
     case 2: fill(t); break
     case 3: fold(t,side,dx*(side ? -1 : 1)); break
     case 4:
       if(state.stitches.length && travel>=.08) return
       if(travel<.08) {
-        if(Math.abs(y-stitchY(state,state.stitches.length))<.115) stitch(t,x)
-      } else if(dy<rise(state)-.045) roll(t,null)
+        if(Math.abs(y-stitchY(state,state.stitches.length))<(state.guided ? .19 : .115)) stitch(t,x)
+      } else if(dy<rise(state)-(state.guided ? .18 : .045)) roll(t,null)
       else roll(t,[p.samples[0],dx])
       break
     case 5:
       if(fingers.size) return
-      if(!p.pair && travel<.035) pressEnd(t,side)
+      if(!p.pair && travel<(state.guided ? .10 : .035)) pressEnd(t,side)
       else tuck(t)
   }
 }
@@ -641,6 +774,7 @@ $('#manual').onclose=()=>{
   }
 }
 $('#share').onclick=async()=>{
+  if(!saveSignature()) return
   beacon('share',{l:'result'})
   const url=shareURL(), message=shareText()
   if(navigator.share) {
@@ -658,11 +792,35 @@ $('#share').onclick=async()=>{
     area.select()
   }
 }
+const award=$('#award')
+const certificate=$('#award canvas')
+function showDiploma(height) {
+  for(const button of document.querySelectorAll('#ratios button')) button.setAttribute('aria-pressed',Number(button.dataset.height)===height)
+  const yieldText=state.projected ? tr('vreo ','about ')+state.projected+tr(' din 1 kg',' from 1 kg') : tr('Oala e goală','Empty pot')
+  drawDiploma(certificate,height,art,state.portrait,(g,y,d)=>drawSupper(g,state,y,d),{
+    heading:$('#award-title').textContent,title:lines.titles[state.rank][+english],yieldText,
+    score:points(state.score),quality:tr('Uniformitate ','Uniformity ')+state.uniformity+'%',
+    footer:tr('Câte sarmale faci din 1 kg de carne?', 'How many sarmale can you make from 1 kg of meat?')
+  })
+}
+$('#diploma').onclick=()=>{
+  if(!saveSignature()) return
+  $('#award textarea').hidden=true
+  showDiploma(certificate.height===1920 ? 1920 : 1350)
+  award.showModal()
+}
+for(const button of document.querySelectorAll('#ratios button')) button.onclick=()=>showDiploma(Number(button.dataset.height))
+$('#back').onclick=()=>award.close()
+$('#send-award').onclick=()=>{
+  beacon('share',{l:'diploma'})
+  shareImage(certificate,'diploma',shareText(),shareURL(),$('#award textarea'))
+}
 let pictureHeight=1080
 function makeCards() {
   const cards=$('#cards')
   cards.replaceChildren()
   const ranked=[...state.quotes.values()].sort((a,b)=>b.priority-a.priority)
+  state.bestLine=ranked[0].line
   const groups=new Set()
   const distinct=ranked.filter(({group})=>{
     if(groups.has(group)) return false
@@ -679,6 +837,7 @@ function makeCards() {
     quote.dataset.en=moment.line[1]
     button.append(face,quote,$('#moment svg').cloneNode(true))
     button.onclick=()=>{
+      if(!saveSignature()) return
       beacon('share',{l:'picture'})
       shareMoment(art,moment,pictureHeight,moment.line[+english],shareURL())
     }
@@ -724,7 +883,7 @@ function frame() {
         if(Math.abs(state.pressure[0]-state.pressure[1])<=squeezeLimit(state)) state.unevenSince=null
         else {
           state.unevenSince ??= t
-          if(t-state.unevenSince>.10) tuck(t)
+          if(t-state.unevenSince>(state.guided ? .32 : .10)) tuck(t)
         }
       }
       if(t>=duration) reveal(t)

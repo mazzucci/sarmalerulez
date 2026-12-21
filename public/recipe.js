@@ -21,7 +21,7 @@ export function visits(random=Math.random) {
 
 // Deal from a fresh bag each round. Keep the first three offers whole,
 // then leave two to four whole leaves between damaged ones.
-export function leafPlan(random=Math.random) {
+export function leafPlan(random=Math.random,guided=false) {
   let dealt=0, nextBad=3, bag=[]
   const defects=shuffle(['half','hole','split','scrap',random()<.5 ? 'hole' : 'split'],random)
   const offset=Math.floor(random()*6)
@@ -35,6 +35,8 @@ export function leafPlan(random=Math.random) {
     let leaf=small
     if(!mini) {
       if(!bag.length) bag=shuffle([normal,normal,normal,normal,huge],random)
+      // Start the demonstration on a medium leaf without changing the bag.
+      if(guided && dealt===1 && bag.at(-1)===huge) bag.unshift(bag.pop())
       leaf=bad ? normal : bag.pop()
       if(remaining<leaf.portions[0]) leaf=small
     }
@@ -76,11 +78,14 @@ export function uniformity(pot) {
   const scores=pot.map(item=>item.faults.includes('bulky') ? 0 : Math.max(0,1-Math.abs(item.size-item.target)/.4))
   return Math.round(100*scores.reduce((sum,n)=>sum+n,0)/pot.length)
 }
-export function rank(pot,match) {
+export const thresholds=[0,8,15,20,23]
+export function titleCredit(pot,match) {
   const count=pot.reduce((sum,item)=>sum+(item.kind==='flat' ? .5 : 1),0)
-  if(!count) return 0
-  const value=count*(.7+.003*match)
-  return 1+[8,15,20,23].filter(min=>value>=min).length
+  return count*(.7+.003*match)
+}
+export function rank(pot,match) {
+  const value=titleCredit(pot,match)
+  return value ? thresholds.filter(min=>value>=min).length : 0
 }
 
 // Geometry uses board units, shared by input and canvas. The moving edge
@@ -90,10 +95,12 @@ export function blade(s,t) {
   return .51-.54*(1-Math.abs((Math.max(0,t-s.since-(s.family ? .03 : .12))/pass)%2-1))
 }
 export const cutMargin=.098
+export const cutZone=s=>s.guided ? .214 : cutMargin
 export const foldSpan=s=>s.leaf.scale*.43
 export const foldTolerance=s=>.125+.12*s.fill
 export const rise=s=>s.family ? .41 : .50
 export const stitchRadius=.12
+export const rollZone=s=>s.guided ? .25 : stitchRadius
 export const pushLength=s=>s.family ? .115 : .15
 export const squeezeLimit=s=>.86-.12*deviation(s.leaf,s.fill)
 

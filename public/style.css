@@ -305,3 +305,84 @@ em:empty { display:none }
   #end .primary { min-height:56px }
   #end .link { margin-bottom:0 }
 }
+
+/* Keep leaf size and the challenge readable even between spoken lines. */
+#leaf-tag { color:#ffe195; font:bold clamp(12px,1.6dvh,15px)/1.1 Arial,sans-serif; text-align:center }
+#guide { gap:2px; padding-block:7px }
+#guide .steps i { font-size:clamp(12px,min(1.65dvh,4vw),17px) }
+#guide #meter { height:clamp(22px,3.45dvh,32px) }
+#guide.outcome #leaf-tag { display:none }
+#notices #target:not(:empty) { background:#481c11; color:#fff4ce; font-variant-numeric:tabular-nums; white-space:nowrap }
+#notices { flex-wrap:wrap }
+#notices span:empty { display:none }
+@media(max-aspect-ratio:11/10) {
+  #notices { justify-content:center }
+  #notices:has(#target:not(:empty)) { font-size:12px; gap:3px }
+  #notices:has(#target:not(:empty)) span:not(:empty) { padding-inline:5px }
+}
+@media(max-height:700px) {
+  #guide .steps i { font-size:10px }
+  #guide #meter { height:20px }
+  #guide #leaf-tag { font-size:11px }
+  #guide { gap:1px }
+}
+@media(max-height:620px) and (min-aspect-ratio:11/10) {
+  #notices { left:46%; width:53%; justify-content:center }
+  .beside #guide { gap:1px }
+  .beside #guide .steps i { font-size:10px }
+}
+#end #versus:not(:empty) { margin:5px auto }
+#versus.won { background:#204e3c; color:#ffe4a1; border-radius:13px; padding:6px 8px; overflow-wrap:anywhere }
+#roast:not(:empty) { margin-top:7px; color:var(--wine); font:bold italic 1em Georgia,serif }
+#best,#progress,#signature { font-size:.88em }
+#best { margin:6px auto 2px; font-weight:bold }
+#progress progress { display:block; width:85%; height:9px; margin:3px auto; accent-color:#236344 }
+#signature:not([hidden]) { margin:9px auto 0; display:flex; align-items:center; justify-content:center; gap:10px }
+#by { min-width:0; width:39%; background:#fffbed; color:var(--ink); border:1px solid #b37a49; border-radius:9px; padding:6px 8px; font-size:16px; pointer-events:auto; user-select:text; -webkit-user-select:text }
+#name-error { color:var(--wine); font-weight:bold }
+.actions { display:flex; gap:7px; margin-top:10px }
+#end .actions button { flex:1; min-width:0; margin:0; min-height:56px; padding:9px 12px; font:bold clamp(16px,2.15dvh,19px)/1.06 Georgia,serif; border-radius:23px }
+#diploma { background:linear-gradient(#2f624d,#153e30); border:2px solid #efb84c; color:#fff4d4; box-shadow:0 3px #102e21 }
+#award { width:min(94vw,476px); max-height:96dvh; touch-action:pan-y; overflow:auto; padding:16px 20px 9px }
+#award::backdrop { background:#1f0807d6 }
+#award h2 { font-size:24px }
+#award canvas { display:block; width:100%; height:min(55dvh,530px); object-fit:contain; margin:12px auto }
+#award button:focus-visible,#end button:focus-visible { outline-color:var(--wine); outline-offset:0 }
+#ratios { display:inline-flex; background:#e9cc94; padding:3px; border-radius:22px }
+#ratios button { border-radius:20px; padding:9px 12px; font-size:14px }
+#ratios [aria-pressed=true] { background:#21503d; color:var(--cream) }
+#award .link { color:var(--wine); text-shadow:none; margin-top:4px }
+#send-award { margin-top:10px; font-size:20px; min-height:50px }
+@media(max-height:520px) and (min-aspect-ratio:11/10) {
+  #award[open] { display:grid; width:min(96vw,660px); grid-template-columns:40% 1fr; align-items:center; gap:5px }
+  #award canvas { grid-column:1; grid-row:1/6; height:82dvh; margin:0 }
+  #ratios { justify-self:center }
+  #ratios button { font-size:12px; padding-inline:9px }
+  #award h2 { font-size:20px }
+  #send-award { font-size:17px; margin-top:0 }
+}
+@media(min-width:900px) and (min-height:700px) {
+  #end { padding:16px 24px }
+  #end h2 { font-size:30px }
+  #total,#kilo { margin:4px auto }
+  #sizes { margin:6px auto; padding:6px 8px }
+  #end .summary { line-height:1.21 }
+}
+@media(min-height:701px) {
+  #guide { height:clamp(120px,16.5dvh,148px) }
+  #coach:not(.beside) #guide { min-height:116px }
+}
+@media(max-height:700px) {
+  #guide #hint { font-size:12px; line-height:1.12 }
+  #guide .steps { margin:0 }
+}
+
+@media(max-width:359px) {
+  #notices:has(#target:not(:empty)) { left:0; width:100%; gap:1px; font-size:11px }
+  #notices:has(#target:not(:empty)) span:not(:empty) { padding-inline:2px }
+}
+#challenge span,#kilo span { white-space:nowrap }
+
+.extras { white-space:nowrap; margin:.6dvh auto 0; text-align:center; font-size:clamp(13px,1.7dvh,15px); color:#ffe6c2; text-shadow:0 1px 4px #1d0500 }
+.extras a { color:#ffe6c2; text-decoration:underline; text-underline-offset:2px; display:inline-block; padding:6px 2px }
+#end .extras, #end .extras a { color:var(--wine); text-shadow:none }

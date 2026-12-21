@@ -1,5 +1,5 @@
 import { beat } from './music.js'
-import { batch, blade, cutMargin, foldSpan, foldTolerance, rollBase, rise, stitchY, pushLength, flight, stitchRadius } from './recipe.js'
+import { batch, fillSeconds, blade, cutZone, foldSpan, foldTolerance, rollBase, rise, stitchY, pushLength, flight, rollZone } from './recipe.js'
 
 export const art = {}
 const background = document.querySelector('#room')
@@ -246,7 +246,7 @@ const bladePosition=(s,t)=>s.drag?.at ?? blade(s,t)
 function meter(t,s) {
   const cutting=s.phase===1
   const center=cutting ? (.51-s.leaf.fork)/.54 : s.leaf.center
-  const margin=cutting ? cutMargin/.54 : s.leaf.margin
+  const margin=cutting ? cutZone(s)/.54 : s.leaf.margin
   const value=cutting ? (.51-bladePosition(s,t))/.54 : s.amount
   const ctx=gauge, width=300
   ctx.setTransform(2,0,0,2,20,20)
@@ -333,17 +333,17 @@ function sidePlate(cx,cy,r) {
 export function boardPoint(event) {
   return [(event.clientX-x)/size,(event.clientY-y)/size]
 }
-function lining(cx,cy,r,count,cooked=false) {
+function lining(cx,cy,r,count,cooked=false,g=ctx) {
   if(!count) return
-  ctx.save()
-  ctx.translate(cx,cy)
-  if(cooked) ctx.filter='sepia(.6) brightness(.78)'
+  g.save()
+  g.translate(cx,cy)
+  if(cooked) g.filter='sepia(.6) brightness(.78)'
   for(let i=0;i<Math.min(32,count*6);i++) {
     const a=i*2.4
     const dist=r*(.36+.53*Math.abs(Math.cos(i*.73)))
-    photo('leaf',Math.cos(a)*dist,Math.sin(a)*dist,r*.48,r*.13,a+1.18+i%3*.39,1)
+    photo('leaf',Math.cos(a)*dist,Math.sin(a)*dist,r*.48,r*.13,a+1.18+i%3*.39,1,g)
   }
-  ctx.restore()
+  g.restore()
 }
 // The same composite sprite is drawn in the hand, in flight, in both pots
 // and on the cooked dish. Faults accumulate independently.
@@ -453,9 +453,9 @@ function maskLeaf(s,sz) {
 }
 function knife(t,s,sz) {
   const pos=bladePosition(s,t)
-  const aligned=Math.abs(pos-s.leaf.fork)<=cutMargin
+  const aligned=Math.abs(pos-s.leaf.fork)<=cutZone(s)
   for(const sign of [-1,1]) {
-    const v=(s.leaf.fork+sign*cutMargin)*sz
+    const v=(s.leaf.fork+sign*cutZone(s))*sz
     line([[-sz*.255,v],[sz*.255,v]],'#49200e',6)
     line([[-sz*.255,v],[sz*.255,v]],aligned?'#b6ff8e':'#ffecab',3,aligned ? [] : [6,5])
   }
@@ -564,7 +564,7 @@ function rolling(s) {
   for(let i=0;i<2;i++) {
     const [u,v]=points[i+1]
     const sample=s.drag?.samples[i] ?? s.stitches[i]
-    const color=sample===undefined ? '#743419' : Math.abs(sample-route[i+1])<=stitchRadius ? '#1d7746' : '#c83619'
+    const color=sample===undefined ? '#743419' : Math.abs(sample-route[i+1])<=rollZone(s) ? '#1d7746' : '#c83619'
     const radius=compact ? Math.max(10,size*.09) : size*.094
     circle(u,v,radius+2,'#ffdf80','#512411')
     circle(u,v,radius-1,color)
@@ -592,7 +592,7 @@ function tucking(s) {
     if(bulge>0) photo('filling',cx+sign*size*bulge*.052,y,size*.148*bulge,size*.14,sign*.11,3)
     line([[stop,y-.144*size],[stop,y+.144*size]],'#59220d',5)
     line([[stop,y-.144*size],[stop,y+.144*size]],'#ffe39c',2,[4,5])
-    circle(cx,y,Math.max(15,size*.082),pressure>=.86 ? '#22774a' : '#782916')
+    circle(cx,y,Math.max(15,size*.082),pressure>=(s.guided ? .55 : .86) ? '#22774a' : '#782916')
     arrow(cx,y,i ? pi : 0,size/534)
   }
 }
@@ -678,7 +678,7 @@ function steam(t,cx,cy,d) {
 }
 
 // Three rolls across the middle, then two rings. Rotate successive layers.
-function packPot(items,cx,cy,d,age,cooked) {
+function packPot(items,cx,cy,d,age,cooked,g=ctx) {
   let lastX,lastY
   const n=items.length
   const scale=.81+.19*Math.min(1,n/27)
@@ -695,16 +695,16 @@ function packPot(items,cx,cy,d,age,cooked) {
     const dx=!cooked && i===n-1 ? d*.22*(1-settle) : 0
     lastX=u+dx
     lastY=v-d*.055*(1-settle)
-    ctx.globalAlpha=settle
-    sarma(items[i],lastX,lastY,length,angle+.12*Math.sin(i*5),cooked)
-    ctx.globalAlpha=1
+    g.globalAlpha=settle
+    sarma(items[i],lastX,lastY,length,angle+.12*Math.sin(i*5),cooked,g)
+    g.globalAlpha=1
   }
   if(!cooked && lastX!==undefined && age<.88 && age>.38*(n-1)/n) {
     const leave=clamp((age-.55)/.33)
     const width=d*1.52
-    ctx.globalAlpha=Math.min(1, (age-.38*(n-1)/n)*15, (1-leave)*3)
-    photo('hand',lastX+width*.426+d*.47*leave,lastY-width*.043-d*.07*leave,width,width/3,0,8)
-    ctx.globalAlpha=1
+    g.globalAlpha=Math.min(1, (age-.38*(n-1)/n)*15, (1-leave)*3)
+    photo('hand',lastX+width*.426+d*.47*leave,lastY-width*.043-d*.07*leave,width,width/3,0,8,g)
+    g.globalAlpha=1
   }
 }
 // A close-up of the actual misshapen rolls keeps small details legible
@@ -758,9 +758,10 @@ function revealPot(t,s) {
   const d=Math.min(w*.93,h*.76)
   const center=x+(wide ? 0 : .04*d)
   if(serving) {
-    cookingBackground('supper',d*2,cy+.076*d,center)
-    lining(center,cy,d*.224,s.scraps,true)
-    packPot(s.packed,center,cy,d,age,true)
+    if(backdrop!=='supper') {
+      cookingBackground('supper',d*2,cy+.076*d,center)
+      cookedRolls(background.getContext('2d'),s,center,cy,d)
+    }
   } else {
     cookingBackground('table',d,cy)
     photo('pot',center,cy,d*.81,d*.81,0,18)
@@ -778,6 +779,76 @@ function revealPot(t,s) {
   }
   if(serving) steam(age,center,cy,d)
 }
+// Reuse the serving shot and the actual cooked rolls on the diploma.
+export function drawSupper(g,s,cy,d) {
+  const cx=g.canvas.width/2
+  g.drawImage(art.supper,cx-d,cy-.424*d,2*d,d)
+  cookedRolls(g,s,cx,cy,d)
+}
+function cookedRolls(g,s,cx,cy,d) {
+  lining(cx,cy,d*.224,s.scraps,true,g)
+  packPot(s.packed,cx,cy,d,0,true,g)
+}
+
+// A fingertip is the contact point. The demonstration never feeds input back
+// into the board. Its clock also runs before the player starts the round.
+const hand=new Path2D('M-5 22 V0 C-5 -7 5 -7 5 0 V12 Q10 8 14 13 Q20 10 23 16 Q32 14 32 24 V34 Q32 40 26 48 H1 L-14 30 C-20 22 -12 17 -5 22 Z')
+function demonstrate(t,s) {
+  if(!s.guided || s.phase===6 || s.drag) return
+  const dt=s.startedAt===null ? performance.now()/1000 : t-s.since
+  const cycle=reduced.matches ? .35 : dt%1.5
+  const phase=s.phase
+  let u=0,v=0,press=cycle>.29 && cycle<.64
+  const drag=clamp((cycle-.24)/.86)
+  if(phase===1) {
+    v=s.leaf.fork*s.leaf.scale
+    press=Math.abs(bladePosition(s,t)-s.leaf.fork)<.065
+  } else if(phase===2) {
+    press=cycle>=.18 && cycle<.18+s.mark*fillSeconds
+  } else if(phase===3) {
+    const side=s.folds[0] ? 1 : s.folds[1] || reduced.matches ? -1 : Math.floor(dt/1.5)%2 ? 1 : -1
+    u=side*foldSpan(s)*(1-drag)
+    press=drag>0 && drag<1
+  } else if(phase===4) {
+    if(s.stitches.length) {
+      u=s.leaf.route[1]
+      v=stitchY(s,1)
+    } else {
+      u=s.leaf.route[0]*Math.min(drag*2,1)+(s.leaf.route[1]-s.leaf.route[0])*Math.max(0,drag*2-1)
+      v=rollBase-rise(s)*drag
+      press=drag>0 && drag<1
+    }
+  } else if(phase===5) {
+    const [a,b]=s.taps
+    const side=a>b ? 1 : -1
+    u=side*(Math.max(.3075*s.size+.025,.26)-Math.min(a,b)*pushLength(s))
+  }
+  const scale=Math.max(.64,Math.min(1.22,size/205))
+  ctx.save()
+  ctx.translate(x+size*u,y+size*v)
+  ctx.scale(scale,scale)
+  ctx.globalAlpha=.94
+  if(press) {
+    circle(0,0,14,'#ffcf5544','#fff4a7')
+    circle(0,0,6,'#fff5c9','#753018')
+  }
+  ctx.translate(0,press || reduced.matches ? 3 : 12+4*Math.cos(cycle*5))
+  ctx.rotate(-.34)
+  ctx.shadowBlur=5
+  ctx.shadowColor='#341408'
+  ctx.lineJoin='round'
+  ctx.lineWidth=5
+  ctx.strokeStyle='#55220f'
+  ctx.stroke(hand)
+  ctx.fillStyle='#fff1ca'
+  ctx.fill(hand)
+  ctx.shadowBlur=0
+  ctx.fillStyle='#a72719'
+  ctx.fillRect(0,43,28,9)
+  ctx.fillStyle='#ffd269'
+  for(let i=0;i<4;i++) ctx.fillRect(2+7*i,46,4,3)
+  ctx.restore()
+}
 export function draw(t,s) {
   ctx.clearRect(0,0,w,h)
   if(s.view==='reveal') return revealPot(t,s)
@@ -789,4 +860,5 @@ export function draw(t,s) {
   if(s.phase===4) rolling(s)
   if(s.phase===5) tucking(s)
   if(s.phase===6) result(t,s,land)
+  demonstrate(t,s)
 }
