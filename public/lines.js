@@ -114,7 +114,7 @@ export const lines = {
   ],
   perfect: [
     ['Cu mâinile astea deschidem cârciumă!', 'With hands like yours we could open a tavern!'], // NEW
-    ['Pe asta i-o arăt soacrei. Fără să zic cine-a făcut-o!', 'I’ll show this one to my mother-in-law. No names!'], // NEW
+    ['Pe asta i-o arăt vecinei, să moară de ciudă!', 'I’m showing this one to the neighbor. Let her turn green with envy!'], // NEW
     ['Ai sigilat-o mai bine ca solia regală!', 'Sealed better than a royal letter!'],
     ['Așa! Parcă-i învelită în plapumă!', 'Yes! Snug as a bug in a rug!'],
     ['Sarmaua asta merită colindă!', 'This one deserves its own carol!'],
