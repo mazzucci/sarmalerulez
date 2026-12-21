@@ -1,13 +1,11 @@
 import { beat } from './music.js'
-import { batch } from './recipe.js'
+import { batch, blade, cutMargin, foldSpan, foldTolerance, rollBase, rise, stitchY, pushLength, flight, stitchRadius } from './recipe.js'
 
-const art = {}
+export const art = {}
 const background = document.querySelector('#room')
 const foreground = document.querySelector('#scene')
-const pulse = document.querySelector('#pulse')
 const ctx = foreground.getContext('2d')
 const pi = Math.PI
-const finger = new Path2D(document.querySelector('#poke path').getAttribute('d'))
 const clamp = n => Math.max(0,Math.min(1,n))
 const ease = n => 1-(1-clamp(n))**3
 let w,h,wide,roomHeight,roomWidth,roomLeft,dish,px,py,x,y,size
@@ -17,7 +15,7 @@ const flakes = Array.from({length:95},()=>[Math.random(),Math.random(),Math.rand
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 
 export async function load() {
-  const files = 'kitchen table board knife pot stack bowl leaf roll burst filling happy proud laughing shocked carolers bunica title basket hearth supper hand lid cooked taste'
+  const files = 'kitchen table board knife pot stack bowl leaf roll burst filling happy wink proud laughing shocked carolers bunica title basket hearth supper hand lid cooked taste'
   await Promise.all(files.split(' ').map(async name=>{
     const img = new Image()
     img.src = 'art/'+name+'.webp'
@@ -37,7 +35,6 @@ export function arrange(game) {
   backdrop=null
   const bg = fit(background)
   fit(foreground)
-  fit(pulse)
   w = foreground.clientWidth
   h = foreground.clientHeight
   wide = w/h >= 1.1
@@ -176,7 +173,7 @@ function bowl(cx,cy,r,s) {
   const width=ctx.measureText(s.meatLabel).width+18
   const labelX=Math.max(width/2+5,Math.min(w-width/2-5,cx))
   ctx.translate(labelX,cy+r*.47)
-  ctx.fillStyle=s.rush ? '#871c16' : '#381c0f'
+  ctx.fillStyle=s.family ? '#871c16' : '#381c0f'
   ctx.strokeStyle='#ffd587';ctx.lineWidth=1.5
   ctx.beginPath();ctx.roundRect(-width/2,-12,width,24,12);ctx.fill();ctx.stroke()
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff3d5'
@@ -189,23 +186,25 @@ function ingredients(t,s) {
   const sy = wide ? h*.57 : h*.39
   const r = wide ? Math.min(dish*.79,w*.178) : Math.min(w*.263,dish*.84)
   photo('stack',x-aside,sy,r,r,-.19,10)
+  if(s.scraps) lining(x-aside-r*.12,sy+r*.46,r*.24,s.scraps)
   const bowlLabelLeft=bowl(wide ? x-aside*1.43 : x+aside,wide ? h*.767 : sy,r,s)
-  const land = s.phase===5 ? clamp((t-s.since-s.show)/.37) : 1
-  const toPot=s.award && !reduced.matches
+  const land = s.phase===6 ? clamp((t-s.since-s.show)/flight(s)) : 1
+  const toPot=s.kind && s.kind!=='chopped' && s.award && !reduced.matches
   const d = dish*(1+(toPot ? .06*Math.sin(land*pi) : 0))
   photo('pot',px,py,d,d,0,13)
   ctx.save()
   ctx.beginPath()
   ctx.arc(px,py-.01*d,d*.317,0,2*pi)
   ctx.clip()
-  const n=s.pot.length-(s.award && land<.94 ? 1 : 0)
+  lining(px,py,d*.3,s.scraps)
+  const n=s.pot.length-(s.kind!=='chopped' && s.award && land<.94 ? 1 : 0)
   for(let i=Math.max(0,n-24);i<n;i++) {
     const a=Math.floor(i/8)*1.42-.29
     const [u,v]=slots[i%slots.length]
     const cx=px+d*(u*Math.cos(a)-v*Math.sin(a))
     const cy=py+d*(u*Math.sin(a)+v*Math.cos(a))
     const item=s.pot[i]
-    photo('roll',cx,cy,d*.313*item.size,d*(item.fault ? .08 : .127)*item.size,a+.045*Math.sin(i*5),2)
+    sarma(item,cx,cy,d*.313*item.size,a+.045*Math.sin(i*5))
   }
   ctx.restore()
   if(s.target) {
@@ -236,7 +235,7 @@ function arrow(cx,cy,angle,scale) {
   ctx.restore()
 }
 function meter(s) {
-  const {center,margin}=s.meter
+  const {center,margin}=s.leaf
   const width = Math.min(w*.68,Math.max(158,size*1.15),286)
   ctx.save()
   ctx.translate(x-width/2,y-size*.49-7)
@@ -268,8 +267,8 @@ function flap(side,progress,sz) {
   ctx.save()
   ctx.scale(side,1)
   const fold = .235*sz
-  const angle = progress*pi*.94
-  const span = Math.cos(angle)
+  const angle = Math.min(1,progress)*pi*.94
+  const span = Math.cos(angle)*Math.max(1,progress)
   ctx.translate(fold,0)
   ctx.scale(span,1+.065*Math.sin(angle))
   ctx.beginPath()
@@ -288,41 +287,6 @@ function flap(side,progress,sz) {
   }
   ctx.restore()
 }
-function leaf(t,s,rolling) {
-  const dt=t-s.since
-  const place=s.phase===0 ? ease(dt/.24) : 1
-  const sz=size*s.leaf.scale*(.68+.32*place)
-  const left=s.left===null ? 0 : ease((t-s.left)/.235)
-  const right=s.right===null ? 0 : ease((t-s.right)/.235)
-  ctx.save()
-  ctx.translate(x-(1-place)*size*.53,y-(1-place)*size*.7)
-  ctx.rotate(-.16*(1-place))
-  ctx.save()
-  ctx.beginPath()
-  ctx.rect((left ? -.235 : -.5)*sz,-sz/2,sz*(1-(left? .265:0)-(right? .265:0)),sz*(1-rolling))
-  ctx.clip()
-  if(s.leaf.name==='torn') {
-    ctx.beginPath()
-    ctx.moveTo(-sz/2,-sz/2);ctx.lineTo(sz/2,-sz/2)
-    ctx.lineTo(.5*sz,-.02*sz);ctx.lineTo(.26*sz,-.05*sz)
-    ctx.lineTo(.31*sz,-.105*sz);ctx.lineTo(.12*sz,-.18*sz)
-    ctx.lineTo(.5*sz,.15*sz);ctx.lineTo(sz/2,sz/2);ctx.lineTo(-sz/2,sz/2)
-    ctx.closePath();ctx.clip()
-  }
-  photo('leaf',0,0,sz,sz)
-  if (s.phase>=1 || s.hold!==null) {
-    const width=sz*(.19+(s.phase===0 ? s.amount : s.fill)*.47)
-    photo('filling',0,sz*.238,width,width*.47,0,6)
-  }
-  flap(-1,left,sz)
-  flap(1,right,sz)
-  ctx.restore()
-  if (rolling) {
-    const height = sz*(.155+.12*s.fill)
-    photo('roll',0,sz*(.43-rolling*.72),sz*.51,height*(.6+.5*rolling),0,6)
-  }
-  ctx.restore()
-}
 function textBadge(str,cx,cy,color='#ffdd7e') {
   ctx.save()
   ctx.translate(cx,cy)
@@ -332,152 +296,6 @@ function textBadge(str,cx,cy,color='#ffdd7e') {
   ctx.strokeText(str,0,0);ctx.fillStyle=color;ctx.fillText(str,0,0)
   ctx.restore()
 }
-function beatTrack(t) {
-  const g = pulse.getContext('2d'), width = pulse.clientWidth, height = pulse.clientHeight
-  const phase = t/beat%1
-  g.clearRect(0,0,width,height)
-  g.save()
-  g.translate(width/2,height/2)
-  g.fillStyle='#ecd79466';g.fillRect(-width*.46,-.5,width*.92,1)
-  for (let j=-3;j<=3;j++) {
-    const q = Math.abs(j)-phase
-    if(q<0) continue
-    g.save()
-    g.translate(Math.sign(j)*q*width*.17,0)
-    g.rotate(pi/4)
-    g.fillStyle=q<1 ? '#ffe596' : '#c89c62'
-    g.globalAlpha=clamp(3-q)
-    g.fillRect(-4,-4,8,8)
-    g.restore()
-  }
-  const hit = Math.abs(phase-.5)>.32
-  g.beginPath();g.arc(0,0,height*.44,0,pi*2)
-  g.fillStyle=hit ? '#ffd36d' : '#18392e';g.fill()
-  g.strokeStyle='#ffcf76';g.lineWidth=2;g.stroke()
-  g.fillStyle=hit ? '#762916' : '#ffd36d'
-  g.beginPath()
-  for(let i=0;i<16;i++){
-    const r = height*(i%2 ? .12 : .31)
-    g.lineTo(Math.cos(i*pi/8)*r,Math.sin(i*pi/8)*r)
-  }
-  g.fill();g.restore()
-}
-// Share these centers between touch hit testing and the drawn targets.
-const endOffset=.31
-export function endAt(tx,ty) {
-  if(Math.abs(ty-y)>Math.max(36,size*.23) || Math.abs(tx-x)>size*.53+12) return
-  return Math.abs(tx-x)<size*.105 ? 'middle' : tx<x ? 'left' : 'right'
-}
-
-function target(cx,cy,held) {
-  const r=Math.max(19,size*.098)
-  ctx.save()
-  ctx.translate(cx,cy)
-  ctx.lineWidth=3
-  ctx.strokeStyle='#fff4bf'
-  ctx.fillStyle=held ? '#238447' : '#6c2e16'
-  ctx.beginPath();ctx.arc(0,0,r,0,pi*2);ctx.fill();ctx.stroke()
-  ctx.scale(r/16,r/16)
-  ctx.translate(-12,-12)
-  ctx.lineWidth=2.2
-  ctx.strokeStyle='#fff9da'
-  ctx.lineJoin=ctx.lineCap='round'
-  ctx.stroke(finger)
-  ctx.restore()
-}
-// The index finger approaches from outside the roll and presses toward its center.
-function press(cx,cy,side,age) {
-  const reach=Math.sin(pi*clamp(age/.36))
-  if(!reach) return
-  ctx.save()
-  ctx.translate(cx+side*size*(.17-.23*reach),cy+size*(1-reach)*.13)
-  ctx.scale(side*size/220,size/220)
-  ctx.rotate(.62)
-  ctx.globalAlpha=clamp(reach*3)
-  const skin=ctx.createLinearGradient(0,-12,0,26)
-  skin.addColorStop(0,'#ffdfad');skin.addColorStop(.55,'#efa877');skin.addColorStop(1,'#bb633f')
-  ctx.shadowColor='#431800aa';ctx.shadowBlur=6;ctx.shadowOffsetY=4
-  ctx.fillStyle=skin;ctx.strokeStyle='#783c24';ctx.lineWidth=1.6
-  ctx.beginPath()
-  ctx.moveTo(62,-13);ctx.quadraticCurveTo(50,-18,36,-12)
-  ctx.lineTo(11,-11);ctx.bezierCurveTo(-5,-11,-4,9,9,10)
-  ctx.lineTo(32,11);ctx.bezierCurveTo(23,15,26,26,35,26)
-  ctx.bezierCurveTo(31,35,42,40,49,37);ctx.quadraticCurveTo(62,45,76,30)
-  ctx.lineTo(84,-5);ctx.closePath();ctx.fill();ctx.stroke()
-  ctx.shadowBlur=ctx.shadowOffsetY=0
-  ctx.fillStyle='#ffdfc3';ctx.strokeStyle='#cd805e';ctx.lineWidth=1
-  ctx.beginPath();ctx.roundRect(4,-8,14,11,5);ctx.fill();ctx.stroke()
-  ctx.beginPath();ctx.moveTo(32,11);ctx.lineTo(46,12);ctx.moveTo(35,26);ctx.lineTo(46,25);ctx.stroke()
-  ctx.restore()
-}
-
-function rollEnd(t,s,side,cx,cy) {
-  const age=t-s.since
-  const sealed=s.phase===5 && s.fault!=='open'
-  const open=sealed ? 1-ease(age/.24) : 1
-  if(open>0) {
-    ctx.save()
-    ctx.translate(cx+side*size*(.05*open-.025),cy)
-    ctx.beginPath()
-    ctx.ellipse(0,0,size*.051*open,size*.102*Math.sqrt(open),0,0,2*pi)
-    ctx.fillStyle='#6a330e';ctx.fill()
-    ctx.strokeStyle='#d8ac49';ctx.lineWidth=3;ctx.stroke()
-    ctx.clip()
-    photo('filling',0,0,size*.22,size*.091*open,pi/2)
-    ctx.restore()
-  }
-  if(s.phase===4) {
-    const held=s.hold!==null && (s.both || s.side===(side<0?'left':'right'))
-    target(x+side*size*endOffset,cy,held)
-  } else if(sealed && age<.36) press(cx,cy,side,age)
-  if(s.phase===5 && s.fault==='squeeze') {
-    const k=ease(age/.36)
-    photo('filling',cx+side*size*k*.19,cy+size*k*.12,size*.23*k,size*.13*k,side*.42)
-  }
-}
-
-function trim(t,s,bounce) {
-  const k=ease((t-s.rolled)/.2)
-  const cy=y-.23*size*(1-k)
-  const width=size*(.51+(.71*s.size-.51)*k)
-  const edge=x+width*.48
-  const age=s.cutAt===null ? -1 : t-s.cutAt
-  const fall=clamp((age-.1)/.48)
-  if(fall<1) {
-    ctx.save()
-    ctx.globalAlpha=clamp((1-fall)*3)
-    ctx.translate(edge+size*(.09+.135*fall),cy+size*.5*fall*fall)
-    ctx.rotate(1.54+fall*2.6)
-    // Cut a strip through the thick central rib of the leaf.
-    ctx.scale(size,size)
-    ctx.beginPath()
-    ctx.moveTo(-.052,.126);ctx.lineTo(-.041,-.065)
-    ctx.quadraticCurveTo(-.03,-.14,.038,-.097)
-    ctx.lineTo(.067,.126);ctx.closePath();ctx.clip()
-    photo('leaf',0,-.153,.58,.58)
-    ctx.restore()
-  }
-  const rocking=s.award ? clamp((t-s.since-s.show+.36)/.36) : 0
-  const rock=Math.sin(rocking*2*pi)*Math.sin(rocking*pi)
-  if(s.fault==='loose' || s.fault==='open') {
-    const open=ease((t-(s.fault==='open' ? s.since : s.rolled))/.46)
-    photo('leaf',x,cy+size*.11*open,width,width*(.33+.37*open),.08,4)
-    photo('filling',x,cy+size*.18*open,width*.62,width*.17,.04,3)
-  }
-  photo('roll',x,cy+size*.045*rock,width,width*(s.fault==='pancake' ? .22 : .42),.045*rock,7)
-  if(k===1 && age>=.1) {
-    rollEnd(t,s,-1,x-width*.43,cy)
-    rollEnd(t,s,1,x+width*.43,cy)
-  }
-  if(age<.24) {
-    const cut=clamp(age/.24)
-    ctx.save()
-    ctx.globalAlpha=clamp((1-cut)*3)
-    photo('knife',edge+size*(.032-.043*Math.sin(pi*cut)),cy+size*(.045+.22*cut+.022*bounce),size*.14,size*.74,-.16+cut*.26,7)
-    ctx.restore()
-  }
-}
-
 function sidePlate(cx,cy,r) {
   ctx.save()
   ctx.translate(cx,cy)
@@ -499,34 +317,255 @@ function sidePlate(cx,cy,r) {
   ctx.restore()
 }
 
-function result(t,s,land) {
-  const dt=t-s.since
-  const burst=s.kind==='burst'
-  const thin=s.kind==='thin'
-  if(s.award && land===0) {
-    trim(t,s,0)
-  } else {
-    const destX=thin ? x+size*.36 : px
-    const destY=thin ? y+size*.31 : py
-    if(thin && land>0) sidePlate(destX,destY,size*.29*ease(land*2))
-    const width=size*(burst ? .87 : thin ? .62 : .71*s.size)*(1-land)+(thin ? size*.43 : dish*.22)*land
-    const height=width*(burst ? .63 : thin ? .235 : s.fault ? .26 : .42)
-    const cx=x+(destX-x)*land
-    const cy=y+(destY-y)*land-size*.26*Math.sin(pi*land)
-    if((land<1 || thin) && (!burst || !land)) photo(burst?'burst':'roll',cx,cy,width,height,land*(thin ? -.35 : 2.1),9)
-    if(burst && dt<.82) for(let i=0;i<16;i++) {
-      const a=i*2.4,k=dt/.82
-      photo('filling',x+Math.cos(a)*size*k*.74,y+size*(Math.sin(a)*k*.64+.34*k*k),size*.07*(1-k),size*.05*(1-k),a+k*7)
+export function boardPoint(event) {
+  return [(event.clientX-x)/size,(event.clientY-y)/size]
+}
+function lining(cx,cy,r,count,cooked=false) {
+  if(!count) return
+  ctx.save()
+  ctx.translate(cx,cy)
+  if(cooked) ctx.filter='sepia(.6) brightness(.78)'
+  for(let i=0;i<Math.min(32,count*6);i++) {
+    const a=i*2.4
+    const dist=r*(.36+.53*Math.abs(Math.cos(i*.73)))
+    photo('leaf',Math.cos(a)*dist,Math.sin(a)*dist,r*.48,r*.13,a+1.18+i%3*.39,1)
+  }
+  ctx.restore()
+}
+// The same composite sprite is drawn in the hand, in flight, in both pots
+// and on the cooked dish. Faults accumulate independently.
+function sarma(item,cx,cy,width,angle=0,cooked=false) {
+  const has=f=>item.faults.includes(f)
+  ctx.save()
+  ctx.translate(cx,cy)
+  ctx.rotate(angle+(has('crooked') ? -.39 : 0))
+  const key=cooked ? 'cooked' : 'roll'
+  const height=width*(has('bulky') ? .56 : .45)
+  const shadow=Math.min(7,width*.048)
+  function cabbage(u,v,a,b,theta) {
+    ctx.save()
+    if(cooked) ctx.filter='sepia(.7) brightness(.74)'
+    photo('leaf',u*width,v*width,a*width,b*width,theta,shadow)
+    ctx.restore()
+  }
+  if(has('loose')) {
+    cabbage(0,.15,1.03,.72,.12)
+    photo(cooked ? 'cooked' : 'filling',0,.27,width*.62,width*.17,.1)
+  }
+  if(has('ears')) for(const sign of [-1,1]) cabbage(sign*.33,-.22,.25,.43,sign*.55)
+  if(has('bulky')) {
+    cabbage(.49,.06,.43,.14,.27)
+    photo(key,-.06*width,-.1*width,.58*width,.55*width,-.25,shadow)
+  }
+  if(has('belly')) photo(key,.01*width,.13*width,.57*width,.48*width,.22,shadow)
+  photo(key,0,0,width,height,0,shadow)
+  if(has('crooked')) photo(key,width*.23,width*.04,width*.55,height,.34)
+  for(const side of [-1,1]) {
+    if(has('open')) {
+      cabbage(.45*side,-.025,.28,.53,side*.35)
+      ctx.fillStyle='#62290e'
+      ctx.beginPath()
+      ctx.ellipse(.45*side*width,0,width*.072,width*.17,0,0,2*pi)
+      ctx.fill()
+    }
+    const leak=has('squeeze') && item.spill===side
+    if(leak || has('open') || (has('belly') && side===(item.bellySide || item.spill))) {
+      const exposed=leak ? .31 : .18
+      photo(cooked?'cooked':'filling',width*side*(leak ? .53 : .44),height*(leak ? .15 : has('open') ? 0 : .31),
+        width*exposed,width*.15,leak ? side*.42 : pi/2,shadow*.6)
     }
   }
-  if(s.award && !reduced.matches) {
-    const p=clamp((dt-s.show+.25)/.6)
-    if(p>0 && p<1) textBadge('+'+s.award,x+(s.counter.x-x)*p+size*.35*Math.sin(pi*p),y+(s.counter.y-y)*p)
+  ctx.restore()
+}
+function line(points,color,weight,dash=[]) {
+  ctx.save()
+  ctx.beginPath()
+  for(const [u,v] of points) ctx.lineTo(u,v)
+  ctx.strokeStyle=color
+  ctx.lineCap=ctx.lineJoin='round'
+  ctx.setLineDash(dash)
+  ctx.lineWidth=weight
+  ctx.stroke()
+  ctx.restore()
+}
+function circle(u,v,r,color,stroke='#fff6ce') {
+  ctx.beginPath()
+  ctx.arc(u,v,r,0,2*pi)
+  ctx.fillStyle=color
+  ctx.fill()
+  ctx.strokeStyle=stroke
+  ctx.lineWidth=2.5
+  ctx.stroke()
+}
+function maskLeaf(s,sz) {
+  const bad=s.kind==='split' ? 'half' : s.leaf.bad
+  ctx.beginPath()
+  ctx.rect(-sz,-sz,sz*2,sz*2)
+  if(bad==='hole') {
+    ctx.moveTo(.145*sz,.035*sz)
+    for(let j=0;j<32;j++) {
+      const a=j*pi/16,r=sz*(.137+.012*Math.cos(7*a))
+      ctx.lineTo(r*Math.cos(a),r*Math.sin(a)+.035*sz)
+    }
+  } else if(bad==='half' || bad==='split') {
+    const edge=bad==='half' ? .7 : .04
+    ctx.moveTo(-.06*sz,.6*sz)
+    for(const [u,v] of [[-.04,.23],[-.078,.13],[-.025,.09],[-.054,-.08],[.012,-.15],[-.023,-.2],[.02,-.6],[edge,-.6],[edge+.032,.08],[edge,.6]]) ctx.lineTo(u*sz,v*sz)
+  } else if(s.leaf.name==='torn' && !bad) {
+    ctx.moveTo(.55*sz,-.16*sz)
+    for(const [u,v] of [[.32,-.08],[.36,-.03],[.26,.015],[.55,.12]]) ctx.lineTo(u*sz,v*sz)
   }
-  textBadge(s.result,x,y-size*.39)
+  ctx.clip('evenodd')
+}
+function knife(t,s,sz) {
+  const pos=s.drag?.at ?? blade(s,t)
+  const aligned=Math.abs(pos-s.leaf.fork)<=cutMargin
+  for(const sign of [-1,1]) {
+    const v=(s.leaf.fork+sign*cutMargin)*sz
+    line([[-sz*.255,v],[sz*.255,v]],'#49200e',6)
+    line([[-sz*.255,v],[sz*.255,v]],aligned?'#b6ff8e':'#ffecab',3,aligned ? [] : [6,5])
+  }
+  const v=pos*sz
+  line([[-sz*.20,v],[sz*.14,v]],'#461a0c',5)
+  line([[-sz*.20,v],[sz*.14,v]],'#fff',2.5)
+  photo('knife',sz*.29,v,sz*.15,sz*.64,-pi/2,6)
+  arrow(-.36*sz,v,0,.59)
+}
+function leaf(t,s,discard=0) {
+  const dt=t-s.since
+  const place=s.phase===0 && !reduced.matches ? ease(dt/.2) : 1
+  const sz=size*s.leaf.scale*(s.leaf.bad==='scrap' ? .32 : 1)
+  const cut=s.cut!==null ? s.cut*sz : sz*.5
+  const drag=s.drag
+  ctx.save()
+  ctx.translate(x+size*((s.phase===0 ? drag?.dx || 0 : 0)-.56*(1-place)-discard*.62),y-size*(.48*(1-place)+.48*discard))
+  ctx.rotate(-.16*(1-place)-discard*.8)
+  ctx.scale(1-discard*.75,1-discard*.75)
+  const folds=s.folds.map((d,i)=>{
+    if(d) return d/foldSpan(s)
+    if(s.phase===3 && drag?.side===i) return Math.max(0,drag.dx*(i ? -1 : 1)/foldSpan(s))
+    if(s.spring?.side===i) return Math.max(0,s.spring.dx*(1-ease((t-s.spring.t)/.28))/foldSpan(s))
+    return 0
+  })
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect((folds[0] ? -.235 : -.5)*sz,-sz/2,sz*(1-(folds[0]? .265:0)-(folds[1]? .265:0)),sz/2+cut)
+  ctx.clip()
+  maskLeaf(s,sz)
+  photo('leaf',0,0,sz)
+  ctx.restore()
+  if(s.cut!==null && (s.phase===2 || s.kind==='shortCut')) {
+    const fall=ease(dt/.53)
+    ctx.save()
+    ctx.translate(-fall*sz*.17,fall*sz*.16)
+    ctx.globalAlpha=1-fall*.84
+    ctx.beginPath()
+    ctx.rect(-sz/2,cut,sz,sz)
+    ctx.clip()
+    photo('leaf',0,0,sz)
+    ctx.restore()
+    line([[-sz*.26,cut],[sz*.26,cut]],'#fff2bc',2)
+    if(dt<.16) photo('knife',sz*.19,cut,sz*.15,sz*.64,-pi/2,6)
+  }
+  if(s.phase===0) {
+    const a=.23*size,b=.115*size
+    ctx.beginPath()
+    ctx.roundRect(-a,-b,2*a,2*b,b)
+    ctx.strokeStyle='#46220caa';ctx.lineWidth=4;ctx.stroke()
+    ctx.setLineDash([6,5]);ctx.lineWidth=2;ctx.strokeStyle='#fff4ca';ctx.stroke()
+    ctx.setLineDash([])
+  } else if(s.phase===1) knife(t,s,sz)
+  else if(s.phase===2 || s.phase===3) {
+    const width=size*2*foldTolerance(s)
+    if(s.phase===3 || s.hold!==null) {
+      const d=s.phase===3 ? width : size*(.17+.43*s.amount)
+      photo('filling',0,0,d,d*.49,0,6)
+    }
+    if(s.phase===3) {
+      for(let i=0;i<2;i++) {
+        const sign=i ? 1 : -1
+        ctx.save()
+        ctx.beginPath();ctx.rect(-sz,-sz,sz*2,sz+cut);ctx.clip()
+        flap(sign,folds[i],sz)
+        ctx.restore()
+        if(!s.folds[i]) arrow(sign*foldSpan(s)*size*(1-clamp(folds[i])),0,i ? pi : 0,size/228)
+      }
+      if(s.spill) photo('filling',s.spill*sz*.29,.055*sz,.21*sz,.12*sz)
+      circle(0,0,6,'#944421')
+    }
+  }
+  ctx.restore()
+  if(s.kind==='hole' || s.kind==='split') {
+    const k=ease(dt/.49)
+    photo('filling',x+size*.1*k,y+size*.39*k,size*.42,size*.19,.21*k,6)
+  }
+}
+function rolling(s) {
+  const route=[0,...s.leaf.route]
+  const progress=s.drag ? clamp(s.drag.dy/rise(s)) : s.stitches.length/2
+  const shift=s.drag ? s.drag.dx : s.steer
+  const base=y+size*rollBase
+  const top=base-size*rise(s)
+  const path=q=>{
+    const i=q>.5 ? 1 : 0
+    return x+size*(route[i]+(route[i+1]-route[i])*(q*2-i))
+  }
+  const strip=size*.54
+  const hStrip=base-top+size*.19
+  const img=art.leaf
+  const cy=base-progress*size*rise(s)
+  // Draw the folded strip along the same path used for the two crossings.
+  for(let j=0;j<48;j++) {
+    const v=top-size*.19+j*hStrip/48
+    if(v>cy) break
+    const u=path(clamp((base-v)/(base-top)))
+    ctx.drawImage(img,img.width*.24,img.height*(.02+j*.78/48),img.width*.52,img.height*.78/48,
+      u-strip/2,v,strip,hStrip/48+1)
+  }
+  const points=route.map((u,i)=>[x+u*size,base-i*rise(s)*size/2])
+  line(points,'#552610b0',6)
+  line(points,'#ffe198',3,[4,6])
+  for(let i=0;i<2;i++) {
+    const [u,v]=points[i+1]
+    const sample=s.drag?.samples[i] ?? s.stitches[i]
+    const color=sample===undefined ? '#743419' : Math.abs(sample-route[i+1])<=stitchRadius ? '#1d7746' : '#c83619'
+    circle(u,v,Math.max(13,size*.078),color)
+    arrow(u,v,-pi/2,size/540)
+  }
+  sarma(s,x+size*shift,cy,size*.51)
+}
+function tucking(s) {
+  const width=size*.75*s.size
+  const [a,b]=s.pressure
+  sarma(s,x+(a-b)*size*.04,y,width*(1-.076*(a+b)))
+  for(const i of [0,1]) {
+    const sign=i ? 1 : -1
+    const pressure=s.pressure[i]
+    const bulge=1-pressure+Math.max(0,s.pressure[1-i]-pressure)*1.35
+    const offset=Math.max(width*.41+size*.025,size*.26)
+    const cx=x+sign*(offset-pressure*pushLength(s)*size)
+    const stop=x+sign*(offset-pushLength(s)*size)
+    if(bulge>0) photo('filling',cx+sign*size*bulge*.052,y,size*.148*bulge,size*.14,sign*.11,3)
+    line([[stop,y-.144*size],[stop,y+.144*size]],'#59220d',5)
+    line([[stop,y-.144*size],[stop,y+.144*size]],'#ffe39c',2,[4,5])
+    circle(cx,y,Math.max(15,size*.082),pressure>=.86 ? '#22774a' : '#782916')
+    arrow(cx,y,i ? pi : 0,size/534)
+  }
+}
+function result(t,s,land) {
+  if(s.kind==='burst') photo('burst',x,y,size*.86,size*.59,.12,9)
+  else if(s.kind==='thin') {
+    sidePlate(x,y,size*.33)
+    photo('roll',x,y,size*.46,size*.104,-.26,6)
+  } else if(s.kind==='chopped' || !s.award) {
+    leaf(t,s,s.kind==='returned' ? Math.sin(land*pi)*.69 : land)
+  } else {
+    const width=(size*.75*(1-land)+dish*.29*land)*s.size
+    sarma(s,x+(px-x)*land,y+(py-y)*land-size*.21*Math.sin(pi*land),width,land*1.3)
+  }
+  textBadge(s.result,x,y-size*.41)
   if(s.matched) textBadge(s.matchLabel,x,y+size*.39,'#bdff98')
 }
-// The landing animation takes up to 1.73 s. Keep the whole finale under 7 s.
 export function cookingStage(age,s) {
   if(!s.pot.length) return age<(s.quick ? .55 : 1.6) ? 'empty' : 'end'
   if(s.quick) return age<.65 ? 'taste' : 'end'
@@ -608,13 +647,12 @@ function packPot(items,cx,cy,d,age,cooked) {
     if(!settle) break
     const u=cx-Math.sin(angle)*radius
     const v=cy+Math.cos(angle)*radius
-    const length=d*scale*(slot<3 ? .145 : .115)*(.55+.45*items[i].size)
-    const thickness=length*(items[i].fault ? .35 : slot<3 ? .49 : .61)
+    const length=d*scale*(slot<3 ? .145 : .115)*(.32+.68*items[i].size)*(items[i].faults.length ? 1.10 : 1)
     const dx=!cooked && i===n-1 ? d*.22*(1-settle) : 0
     lastX=u+dx
     lastY=v-d*.055*(1-settle)
     ctx.globalAlpha=settle
-    photo(cooked?'cooked':'roll',lastX,lastY,length,thickness,angle+.12*Math.sin(i*5),d*.009)
+    sarma(items[i],lastX,lastY,length,angle+.12*Math.sin(i*5),cooked)
     ctx.globalAlpha=1
   }
   if(!cooked && lastX!==undefined && age<.88 && age>.38*(n-1)/n) {
@@ -624,6 +662,35 @@ function packPot(items,cx,cy,d,age,cooked) {
     photo('hand',lastX+width*.426+d*.47*leave,lastY-width*.043-d*.07*leave,width,width/3,0,8)
     ctx.globalAlpha=1
   }
+}
+// A close-up of the actual misshapen rolls keeps small details legible
+// even on the phone. Show another group when the lid comes off.
+function closeUps(s,cooked,d,cy) {
+  if(!s.examples.length) return
+  const offset=s.stage==='taste' ? 6 : cooked ? 3 : 0
+  const start=offset<s.examples.length ? offset : 0
+  const items=s.examples.slice(start,start+3)
+  const stride=wide ? Math.min(h*.18,165) : Math.min(w*.31,156)
+  const width=Math.min(stride*.70,h*.104)
+  const gap=cy-d*.42-h*.135
+  if(!wide && gap<width*.95) return
+  ctx.save()
+  ctx.textAlign='center'
+  ctx.font='bold '+Math.min(17,Math.max(12,width*.17))+'px Georgia,serif'
+  ctx.lineJoin='round'
+  ctx.strokeStyle='#3d190c'
+  ctx.lineWidth=4
+  ctx.fillStyle='#ffe7ae'
+  items.forEach(([fault,item],i)=>{
+    const at=stride*(i-(items.length-1)/2)
+    const u=wide ? x-d*.64 : x+at
+    const v=wide ? cy+at : h*.135+gap*.45
+    sarma(item,u,v,width,-.08,cooked)
+    const label=s.faultLabels[fault]
+    ctx.strokeText(label,u,v+width*.56,stride*.94)
+    ctx.fillText(label,u,v+width*.56,stride*.94)
+  })
+  ctx.restore()
 }
 function revealPot(t,s) {
   const age=t-s.revealAt
@@ -648,12 +715,15 @@ function revealPot(t,s) {
   const center=x+(wide ? 0 : .04*d)
   if(serving) {
     cookingBackground('supper',d*2,cy+.076*d,center)
-    packPot(s.pot,center,cy,d,age,true)
+    lining(center,cy,d*.224,s.scraps,true)
+    packPot(s.packed,center,cy,d,age,true)
   } else {
     cookingBackground('table',d,cy)
     photo('pot',center,cy,d*.81,d*.81,0,18)
-    packPot(s.pot,center,cy,d,age,false)
+    lining(center,cy,d*.224,s.scraps)
+    packPot(s.packed,center,cy,d,age,false)
   }
+  closeUps(s,serving,d,cy)
   if(s.quick || !s.pot.length) return
   const lift=serving ? ease((age-2.7)/.56) : 1-ease((age-.78)/.42)
   if(lift<1) {
@@ -670,17 +740,9 @@ export function draw(t,s) {
   outside(t,s)
   if(s.view!=='game') return
   const land=ingredients(t,s)
-  const bounce=reduced.matches ? 0 : Math.sin(2*pi*t/beat)
-  if(s.phase<3) {
-    leaf(t,s,s.phase===2 ? Math.min(.92,s.amount*1.5) : 0)
-    if(s.phase===1) {
-      const dx=size*(.475-.025*bounce)
-      if(s.left===null) arrow(x-dx,y,0,size/210)
-      if(s.right===null) arrow(x+dx,y,pi,size/210)
-    }
-  } else if(s.phase<5) trim(t,s,bounce)
-  else result(t,s,land)
-  if(s.meter) meter(s)
-  if(s.phase<5 && t-s.flash<.35) textBadge(s.grade===2 ? 'Perfect!' : s.beatLabel,x,y+size*.41)
-  beatTrack(t)
+  if(s.phase<=3) leaf(t,s)
+  if(s.phase===2) meter(s)
+  if(s.phase===4) rolling(s)
+  if(s.phase===5) tucking(s)
+  if(s.phase===6) result(t,s,land)
 }

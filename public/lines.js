@@ -5,18 +5,52 @@ export const lines = {
     ['Tu rulezi, eu le așez în oală. Ne-am înțeles?', 'You roll, I’ll pack the pot. Deal?'],
     ['Ia o foaie, că vin colindătorii!', 'Grab a leaf, the carolers are coming!']
   ],
-  trim: [
-    ['Taie cotorul, nu și degetul!', 'Trim the rib, spare the finger!'],
-    ['Doar vârful, că nu-i tunsoare!', 'Just the tip, it’s not a haircut!'],
-    ['Puțin la capăt, ca la croitor!', 'A little off the end, like a tailor!']
+  // NEW · gameplay lines for Stelian’s review
+  pick: [
+    ['Întinde foaia, maică. Să nu se vadă masa prin mijloc!', 'Spread it out, dear. No tabletop showing through the middle!'],
+    ['Pe cele rupte le tocăm pentru fundul oalei.', 'We chop the torn ones to line the pot.']
   ],
+  warn: [['Jumătate de foaie! Pe asta o tocăm.', 'Half a leaf! This one goes in the chopping pile.']],
+  chopped: [
+    ['Bun ochi! Pun varza tocată pe fundul oalei.', 'Good eye! I’ll line the pot with chopped cabbage.'],
+    ['Asta stă dedesubt. Să se prindă ea, dacă ține morțiș!', 'That goes underneath. Let it stick if it insists!']
+  ],
+  returned: [
+    ['Stai, că era bună! Am prins-o din zbor.', 'Wait, that was a keeper! Caught it in midair.'],
+    ['Înapoi cu ea! E bună de învelit.', 'Back it comes! It’ll wrap just fine.']
+  ],
+  half: [['Din două jumătăți fac o căsnicie. O sarma, mai greu!', 'Two halves can make a marriage. A cabbage roll is trickier!']],
+  scrap: [['Pe asta încape un bob. Și el pe dungă!', 'That’ll fit one grain. Sideways!']],
+  hole: [['A curs prin gaură! Cine-a croșetat varza?', 'Straight through the hole! Who crocheted this cabbage?']],
+  split: [['S-a rupt la îndoitură! Fir-ar cotorul să fie!', 'It tore at the fold! That blasted rib!']],
+  shortCut: [
+    ['Din ce-a rămas îi facem chiloței bobului de orez!', 'What’s left will make a pair of pants for a grain of rice!'],
+    ['A rămas cât un timbru. Cui îi scriem?', 'It’s the size of a stamp. Who shall we write to?']
+  ],
+  bulky: [
+    ['I-a rămas cotorul! O să facă o cocoașă.', 'The thick rib’s still there! It’ll make a hump.'],
+    ['Cu codița asta o scoatem din oală fără furculiță!', 'With that tail we can lift it out without a fork!']
+  ],
+  spring: [['Până peste carne, maică! Altfel sare înapoi.', 'Right over the meat, dear, or it springs back!']],
+  belly: [['A ieșit burta peste curea. Cunosc pe cineva…', 'Belly over the belt. Reminds me of someone…']],
+  ears: [['I-au crescut urechi! De-acum bârfim în șoaptă.', 'It’s grown ears! We’ll have to whisper our gossip.']],
+  crooked: [['A luat-o pe ocolite, ca bunicu’ pe lângă cârciumă!', 'Took the scenic route, just like Grandpa past the pub!']],
+  loose: [['S-a derulat! Parcă-i covorul de la nuntă.', 'It unrolled! Just like the wedding carpet.']],
+  open: [['A rămas deschisă la ambele capete. Trage curentul!', 'Open at both ends. What a draft!']],
+  squeeze: [['Pe-aici îndes, pe dincolo iese! Ca pasta de dinți!', 'In one end, out the other! Just like toothpaste!']],
+  finale: [['Facem moldovenești, cât degetul mic! Altă măsură, maică!', 'Moldovan style now, tiny as a pinky! A new size, dear!']],
+  miniFirst: [['Așa mici să fie toate! Să încapă două pe furculiță.', 'Keep them this tiny! Two to a fork.']],
+  trim: [
+    ['Taie unde se subțiază cotorul, maică!', 'Cut where the thick rib narrows, dear!'],
+    ['Taie cotorul, nu și degetul!', 'Trim the rib, spare the finger!'],
+    ['Doar vârful, că nu-i tunsoare!', 'Just the tip, it’s not a haircut!']
+  ],
+  fold: [['Adu amândouă marginile peste carne, tot atât de mult.', 'Bring both sides equally far over the meat.']],
+  roll: [['Rulează în sus, după cum se curbează foaia.', 'Roll upwards, following the bend in the leaf.']],
+  tuck: [['Cu amândouă degetele mari, la fel de tare!', 'Both thumbs, dear. Push just as hard on each side!']],
+  fallback: [['Acum și la celălalt capăt, să nu fugă orezul!', 'Now the other end, before the rice escapes!']],
+  // End of new gameplay groups
   fill: [['Nici prea mult, nici prea puțin, maică!', 'Not too much, not too little, dear!']],
-  fold: [['Îndoaie foaia întâi dintr-o parte, apoi din cealaltă.', 'Fold the leaf in on one side, then the other.']],
-  roll: [['Rulează frumos, nici larg, nici strâns.', 'Roll it neatly, neither too loose nor too tight.']],
-  tuck: [['Îndeasă bine capetele, să nu iasă orezul!', 'Tuck the ends in snugly to keep the rice inside!']],
-  rhythm: [['Ține ritmul colindei!', 'Keep time with the carol!']],
-  mouse: [['Tu îndeasă capetele, eu țin oala!', 'You tuck in the ends, I’ll hold the pot!']],
-  fallback: [['Și la celălalt capăt, maică!', 'The other end too, dear!']],
   small: [
     ['Foaie mică, maică! Se umple repede.', 'Small leaf, dear! It fills up fast.'],
     ['Foaie mică! Numai un pic de orez.', 'Little leaf! Just a bit of rice.']
@@ -39,22 +73,6 @@ export const lines = {
     ['În Moldova le fac cât degetul mic, maică!', 'In Moldova they’re as tiny as a pinky, dear!'],
     ['Asta-i puiul celorlalte!', 'This one’s the baby of the bunch!']
   ],
-  loose: [
-    ['Mai strânge-o, că se desface!', 'Roll tighter or it’ll unravel!'],
-    ['Stă cam largă cămașa pe ea!', 'That shirt’s a little loose!']
-  ],
-  pancake: [
-    ['Asta-i clătită, nu sarma!', 'That’s a pancake, not a cabbage roll!'],
-    ['A trecut făcălețul peste ea?', 'Did the rolling pin run it over?']
-  ],
-  open: [
-    ['S-a desfăcut! O învelim în smântână.', 'It opened up! We’ll wrap it in sour cream.'],
-    ['Cine-a lăsat ușa deschisă la orez?', 'Who left the door open for the rice?']
-  ],
-  squeeze: [
-    ['Mai ușor, că sare orezul!', 'Easy, the rice is jumping out!'],
-    ['A fugit orezul! Îl prind eu.', 'The rice escaped! I’ll catch it.']
-  ],
   serie: [['Două la rând! Ține-o tot așa, maică!', 'Two in a row! Keep it up, dear!']],
   streak3: [['Trei la rând! Cine te-a învățat?', 'Three in a row! Who taught you?']],
   streak5: [['Cinci la rând! Mai aduc o oală?', 'Five in a row! Shall I get another pot?']],
@@ -68,10 +86,8 @@ export const lines = {
     ['Colindătorii ne urează sănătate! La mulți ani!', 'The carolers wish us good health! Happy New Year!'],
     ['Să ne mai colindați și la anul!', 'Come sing for us again next year!']
   ],
-  rush: [['Ultima mână de carne, maică, fă-le frumos!', 'Last handful of meat, dear, make them nice!']],
   burst: [
-    ['Asta-i sarma sau pernă?', 'Is that a cabbage roll or a pillow?'],
-    ['Aoleu, a strănutat sarmaua!', 'Goodness, the roll sneezed!'],
+    ['Aoleu, a strănutat sarmaua!', 'Goodness, the roll sneezed!'], // RESTORED
     ['Ține orezul, că fuge!', 'Catch the rice, it’s getting away!'],
     ['Poc! Artificii cu mărar!', 'Pop! Dill fireworks!'],
     ['Ai pus și masa de mâine aici?', 'Did you fit tomorrow’s dinner in there too?'],
@@ -81,24 +97,24 @@ export const lines = {
     ['Asta-i numai varză!', 'That’s just cabbage!'],
     ['Unde-i carnea, maică?', 'Where’s the meat, dear?'],
     ['Ăsta-i doar un sul de varză!', 'That’s just a rolled-up cabbage leaf!'],
-    ['Cu asta nu saturi nici pisica!', 'That wouldn’t even fill up the cat!'],
+    ['Carnea e în concediu fără plată!', 'The meat’s on unpaid leave!'], // NEW
     ['Un bob de orez și ditamai plapuma!', 'One grain of rice under a great big quilt!']
   ],
   good: [
     ['La fel ca celelalte! Parcă-s surori!', 'Same size! They could be sisters!'],
     ['Mai facem două și le punem la horă!', 'Two more and they can dance a hora!'],
     ['Așa se îndeasă! Niciun bob n-a scăpat.', 'Snug! Not a single grain escaped.'],
-    ['Bună! Pe asta o ținem la control.', 'Lovely! We’ll keep this one for testing.'],
+    ['Stau mai lipite decât noi la primul dans!', 'Closer together than we were at our first dance!'], // NEW
     ['O punem sub smântână. Știu eu!', 'We’ll tuck it under sour cream. Trust me!'],
     ['Merge! Mai încape una în oală.', 'That’ll do! Room for one more.'],
-    ['Ține ritmul, că țin eu oala!', 'You keep the beat, I’ll hold the pot!'],
+    ['Ține tu socoteala, că eu am pierdut șirul la a treia!', 'You count them. I lost track at three!'], // NEW
     ['Are personalitate, ca mătușa Ana!', 'It’s got character, just like Aunt Ana!'],
     ['Ia uite cum dansează varza!', 'Look at that cabbage dance!'],
     ['Să nu-i spui bunicului câte sunt!', 'Don’t tell Grandpa how many we made!']
   ],
   perfect: [
-    ['Bravo, ești de-a casei!', 'Bravo, you’re one of the family!'],
-    ['Regele așteaptă cu furculița în mână!', 'The king’s waiting, fork in hand!'],
+    ['Cu mâinile astea deschidem cârciumă!', 'With hands like yours we could open a tavern!'], // NEW
+    ['Pe asta i-o arăt soacrei. Fără să zic cine-a făcut-o!', 'I’ll show this one to my mother-in-law. No names!'], // NEW
     ['Ai sigilat-o mai bine ca solia regală!', 'Sealed better than a royal letter!'],
     ['Așa! Parcă-i învelită în plapumă!', 'Yes! Snug as a bug in a rug!'],
     ['Sarmaua asta merită colindă!', 'This one deserves its own carol!'],
