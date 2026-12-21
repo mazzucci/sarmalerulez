@@ -1,6 +1,8 @@
 {
-  // Static site: Cloudflare Workers serves ./public as assets (no server code).
+  // The static site in ./public, plus a tiny Worker for anonymous counters at /api/e (src/worker.js).
   "name": "sarmalerulez",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public", "not_found_handling": "none" }
+  "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "none", "run_worker_first": ["/api/*"] },
+  "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "sarmale_events" }]
 }
