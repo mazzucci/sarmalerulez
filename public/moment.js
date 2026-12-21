@@ -63,24 +63,36 @@ function render(art,{face,line},height) {
   return canvas
 }
 
-export async function shareMoment(art,moment,height,preview) {
+export async function shareMoment(art,moment,height,text,url,preview) {
   const canvas=render(art,moment,height)
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
   const file=new File([blob],'bunica-1080x'+height+'.png',{type:blob.type})
-  const url=URL.createObjectURL(blob)
-  if(preview) preview.src=url
+  const imageURL=URL.createObjectURL(blob)
+  if(preview) preview.src=imageURL
+  const data={files:[file],text,url}
   try {
-    if(navigator.share && (!navigator.canShare || navigator.canShare({files:[file]}))) {
-      await navigator.share({files:[file]})
+    if(navigator.share && (!navigator.canShare || navigator.canShare(data))) {
+      await navigator.share(data)
       return
     }
   } catch(error) {
     if(error.name==='AbortError') return
   } finally {
-    setTimeout(()=>URL.revokeObjectURL(url),60000)
+    setTimeout(()=>URL.revokeObjectURL(imageURL),60000)
+  }
+  const message=text+'\n'+url
+  try {
+    await navigator.clipboard.writeText(message)
+  } catch {
+    // Keep a selectable copy in the active dialog or the result card.
+    const area=document.querySelector(preview ? '#postcard textarea' : '#end textarea')
+    area.hidden=false
+    area.value=message
+    area.focus()
+    area.select()
   }
   const a=document.createElement('a')
-  a.href=url
+  a.href=imageURL
   a.download=file.name
   a.click()
 }

@@ -89,61 +89,61 @@
     </section>
     <section id="end" class="paper">
       <img src="art/laughing.webp" alt="Bunica">
-      <div class="result"><h2></h2>
-        <div id="total"></div>
-        <div id="kilo"></div>
-        <div id="stats-end"><span id="score"></span><span><svg><use href="#clock"/></svg><time></time></span></div>
-        <div id="sizes" hidden>
-          <div id="quality"></div>
-          <canvas id="lineup" width="960" height="156" role="img"></canvas>
-          <dl>
-            <div><dt data-ro="Cea mai mică" data-en="Smallest"></dt><dd id="smallest"></dd></div>
-            <div><dt data-ro="Media" data-en="Average"></dt><dd id="average"></dd></div>
-            <div><dt data-ro="Cea mai mare" data-en="Largest"></dt><dd id="largest"></dd></div>
-          </dl>
-          <div id="quirks"></div>
+      <div class="result">
+        <div class="summary">
+          <h2></h2>
+          <div id="total"></div>
+          <div id="kilo"></div>
+          <div id="stats-end"><span id="score"></span><span><svg><use href="#clock"/></svg><time></time></span></div>
+          <div id="sizes" hidden>
+            <div id="quality"></div>
+            <canvas id="lineup" width="960" height="156" role="img"></canvas>
+            <dl>
+              <div><dt data-ro="Cea mai mică" data-en="Smallest"></dt><dd id="smallest"></dd></div>
+              <div><dt data-ro="Media în oală" data-en="Avg. in pot"></dt><dd id="average"></dd></div>
+              <div><dt data-ro="Cea mai mare" data-en="Largest"></dt><dd id="largest"></dd></div>
+            </dl>
+            <div id="quirks"></div>
+          </div>
+          <div id="best"></div>
+          <div id="versus"></div>
+          <button id="share" class="primary"><svg><use href="#shareIcon"/></svg><span data-ro="Dă vestea!" data-en="Share"></span></button>
+          <textarea readonly hidden></textarea>
+          <button class="link" id="again"><svg><use href="#play"/></svg><span data-ro="Încă o tură" data-en="Play again"></span></button>
         </div>
-        <div id="best"></div>
-        <div id="versus"></div>
-        <button id="share" class="primary"><svg><use href="#shareIcon"/></svg><span data-ro="Dă vestea!" data-en="Share"></span></button>
-        <textarea readonly hidden></textarea>
-        <button class="link" id="again"><svg><use href="#play"/></svg><span data-ro="Încă o tură" data-en="Play again"></span></button>
-        <h3 data-ro="Replicile rundei" data-en="Bunica’s best lines"></h3>
-        <div id="formats" role="group">
-          <button aria-pressed="true" data-height="1080" data-ro="Pătrat · 1:1" data-en="Square · 1:1"></button>
-          <button aria-pressed="false" data-height="1920" data-ro="Poveste · 9:16" data-en="Story · 9:16"></button>
+        <div class="highlights">
+          <h3 data-ro="Replicile rundei" data-en="Bunica’s best lines"></h3>
+          <div id="formats" role="group">
+            <button aria-pressed="true" data-height="1080" data-ro="Pătrat · 1:1" data-en="Square · 1:1"></button>
+            <button aria-pressed="false" data-height="1920" data-ro="Poveste · 9:16" data-en="Story · 9:16"></button>
+          </div>
+          <div id="cards"></div>
+          <div class="says" data-ro="Sfatul Bunicii:" data-en="Bunica’s tip:"></div>
+          <blockquote><strong></strong><em></em></blockquote>
+          <a id="ending-link"><span></span> <b></b></a>
         </div>
-        <div id="cards"></div>
-        <div class="says" data-ro="Sfatul Bunicii:" data-en="Bunica’s tip:"></div>
-        <blockquote><strong></strong><em></em></blockquote>
-        <a id="ending-link"><span></span> <b></b></a>
       </div>
     </section>
   </main>
   <footer><span data-ro="Făcut de sărbători de" data-en="Made for the holidays by"></span> <a href="https://stelianmatei.com" target="_blank" rel="noopener">Stelian Matei</a></footer>
   <dialog id="postcard" class="paper">
     <img alt="">
+    <textarea readonly hidden aria-label="Bunica"></textarea>
     <button id="other-format" class="link"><svg><use href="#shareIcon"/></svg><span></span></button>
     <button id="resume" class="primary" data-ro="Continuă" data-en="Resume"></button>
   </dialog>
   <dialog id="manual" class="paper">
     <h2 data-ro="Cum se joacă" data-en="How to play"></h2>
     <div class="instructions" tabindex="0">
-      <p data-ro="Ai 1 kg de carne și 2:30. Din porțiile bune aflăm câte sarmale ți-ar ieși din 1 kg!" data-en="You have 1 kg of meat and 2:30. We use your good rolls to estimate how many you could make from 1 kg!"></p>
+      <p data-ro="Ai 1 kg de carne și 2:30 de la prima mișcare. Numărăm tot ce ajunge în oală." data-en="You have 1 kg of meat and 2:30 from your first move. Every roll in the pot counts."></p>
       <ol>
-        <li><svg><use href="#leaf"/></svg><span data-ro="Atinge foaia ca s-o păstrezi. Glisează lateral dacă e găurită, despicată sau prea mică. O tocăm pentru oală." data-en="Tap to keep the leaf. Flick sideways if it’s pierced, split or too small. The scraps line the pot."></span></li>
-        <li><svg><use href="#knife"/></svg><span data-ro="Atinge când lama e între linii. Prea sus, pierzi foaia. Prea jos, rămâne cotorul." data-en="Tap when the blade is between the lines. Too high loses the leaf. Too low leaves a stiff rib."></span></li>
-        <li><svg><use href="#spoon"/></svg><span data-ro="Ține apăsat și dă drumul pe verde. Pe galben e numai varză. Pe roșu poc! Pierzi umplutura." data-en="Hold and release in the green. Yellow is just cabbage. Red bursts and wastes the filling!"></span></li>
-        <li><svg><use href="#fold"/></svg><span data-ro="Trage fiecare margine până la mijlocul umpluturii. Prea departe și iese carnea!" data-en="Drag each side to the middle of the filling. Too far squeezes meat out!"></span></li>
-        <li><svg><use href="#roll"/></svg><span data-ro="Împinge în sus prin ambele cercuri sau atinge-le pe rând, de jos în sus. Nu ridica degetul la jumătate!" data-en="Push up through both circles or tap them in order from the bottom. Lifting halfway unrolls it!"></span></li>
-        <li><svg><use href="#poke"/></svg><span data-ro="Împinge ambele capete egal, până la semne, sau atinge-le alternativ de câte două ori." data-en="Push both ends in evenly to the marks, or tap each end twice, alternating sides."></span></li>
+        <li><svg><use href="#leaf"/></svg><span data-ro="Păstrează foile întregi. Dă la o parte foile rupte sau găurite." data-en="Keep whole leaves. Set torn or pierced ones aside."></span></li>
+        <li><svg><use href="#spoon"/></svg><span data-ro="Taie între linii. Ține apăsat și dă drumul pe verde, lângă semnul auriu." data-en="Cut between the lines. Hold and release in green, near the gold mark."></span></li>
+        <li><svg><use href="#roll"/></svg><span data-ro="Îndoaie ambele margini, rulează prin cercuri și îndeasă capetele pe rând." data-en="Fold both sides, roll up through the circles and tuck the ends in turn."></span></li>
       </ol>
-      <p data-ro="Prima sarma bună dă măsura. La umplut, țintește semnul auriu. La moldovenești alegi o măsură nouă!" data-en="The first good roll sets the size. Aim for gold when filling. Set a fresh size for the tiny Moldovan rolls!"></p>
-      <p data-ro="Sarmalele bune la rând îți măresc punctajul. Cât cântă colindătorii, fiecare îți aduce încă 50 de puncte." data-en="Consecutive good rolls build your streak. Earn 50 extra for each good roll while the carolers sing."></p>
-      <p data-ro="Numărăm anonim câte jocuri se joacă, fără cookie-uri." data-en="We count games anonymously, without cookies."></p>
-      <p class="keys" data-ro="Spațiu pentru păstrat, tăiat și umplut. ← → pentru tocat și îndesat. La îndoit, ține săgeata spre centru până ajungi la carne. La rulat, alege direcția cu ← → și urcă un cerc cu ↑." data-en="Space to keep, cut and fill. ← → to discard and tuck. For folds, hold the inward arrow until the edge reaches the meat. While rolling, steer with ← → and press ↑ for each circle."></p>
-      <div class="says" data-ro="Sfaturile Bunicii" data-en="Bunica’s tips"></div>
-      <ul id="tips"></ul>
+      <p class="keys" data-ro="Spațiu pentru ales, tăiat și umplut · ← → pentru tocat, îndoit și îndesat · ← → și ↑ pentru rulat" data-en="Space to keep, trim and fill · ← → to chop, fold and tuck · ← → and ↑ to roll"></p>
+      <label class="subtitle-option"><input type="checkbox" id="subtitles"><span data-ro="Subtitrare în engleză" data-en="Romanian subtitles"></span></label>
+      <small data-ro="Numărăm anonim câte jocuri se joacă, fără cookie-uri." data-en="We count games anonymously, without cookies."></small>
     </div>
     <button id="close" class="primary"><svg><use href="#play"/></svg><span></span></button>
   </dialog>

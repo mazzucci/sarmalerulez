@@ -8,12 +8,12 @@ export const lines = {
   // NEW · gameplay lines for Stelian’s review
   pick: [
     ['Întinde foaia, maică. Să nu se vadă masa prin mijloc!', 'Spread it out, dear. No tabletop showing through the middle!'],
-    ['Pe cele rupte le tocăm pentru fundul oalei.', 'We chop the torn ones to line the pot.']
+    ['Întregi le umplem. Rupte ori găurite, le tocăm!', 'Whole leaves get filling. Torn or holey ones get chopped!'] // NEW
   ],
   warn: [['Jumătate de foaie! Pe asta o tocăm.', 'Half a leaf! This one goes in the chopping pile.']],
   chopped: [
     ['Bun ochi! Pun varza tocată pe fundul oalei.', 'Good eye! I’ll line the pot with chopped cabbage.'],
-    ['Asta stă dedesubt. Să se prindă ea, dacă ține morțiș!', 'That goes underneath. Let it stick if it insists!']
+    ['Tocăm varza mărunt, să creadă bunicu’ că-i slănină!', 'Chop it fine so Grandpa thinks it’s bacon!'] // NEW
   ],
   returned: [
     ['Stai, că era bună! Am prins-o din zbor.', 'Wait, that was a keeper! Caught it in midair.'],
@@ -59,24 +59,20 @@ export const lines = {
     ['Ditamai foaia! Mai încape o lingură.', 'What a big leaf! Room for another spoonful.'],
     ['E cât fața de masă! Mai pune, mai pune!', 'It’s a tablecloth! Keep filling!']
   ],
-  torn: [
-    ['Foaia-i ruptă! Cu grijă, maică, să nu se rupă de tot.', 'Torn leaf! Gently, dear, or it’ll split in two.'],
-    ['Foaie ruptă! Încet, să nu fugă orezul.', 'Torn leaf! Don’t let the rice escape.']
-  ],
-  first: [['Asta-i măsura! Fă-le pe toate la fel.', 'That’s our size! Make them all match.']],
-  match: [['Asta-i măsura, toate la fel ca ea!', 'That’s the size, make them all just like it!']],
+  first: [['Așa, maică! Ia să-i facem o soră geamănă.', 'That’s it, dear! Let’s make her a twin.']], // NEW
   big: [
     ['Asta-i dovleac, celelalte-s cât degetul!', 'A pumpkin among finger-sized rolls!'],
-    ['Pe asta o împărțim la trei!', 'We’ll share this one three ways!']
+    ['La asta adu cuțitul de cozonac!', 'Fetch the bread knife for this one!'] // NEW
   ],
   tiny: [
     ['În Moldova le fac cât degetul mic, maică!', 'In Moldova they’re as tiny as a pinky, dear!'],
     ['Asta-i puiul celorlalte!', 'This one’s the baby of the bunch!']
   ],
-  serie: [['Două la rând! Ține-o tot așa, maică!', 'Two in a row! Keep it up, dear!']],
-  streak3: [['Trei la rând! Cine te-a învățat?', 'Three in a row! Who taught you?']],
-  streak5: [['Cinci la rând! Mai aduc o oală?', 'Five in a row! Shall I get another pot?']],
-  streak10: [['Zece la rând! Îți dau șorțul meu!', 'Ten in a row! You’ve earned my apron!']],
+  serie: [['Gemene! Să le leg cu ață roșie, să nu le deochi!', 'Twins! Quick, some red thread to ward off the evil eye!']], // NEW
+  streak3: [['Trei la fel! Nici mă-sa nu le mai deosebește!', 'Triplets! Even their mother couldn’t tell them apart!']], // NEW
+  streak5: [['Cinci! Atâtea zice bunicu’ că ia. Până aduc pâinea.', 'Five! That’s all Grandpa takes. Until I bring the bread.']], // NEW
+  streak10: [['Zece! Pun capacul, că bunicu’ numără cu furculița!', 'Ten! Lid on, quick! Grandpa counts with a fork.']], // NEW
+  luck: [['Cât cântă colindătorii, fiecare sarma bună e cu noroc!', 'While the carolers sing, every good roll brings luck!']], // NEW
   carolers: [
     ['Au venit colindătorii! Le dau nuci și mere, tu rulează!', 'The carolers are here! I’ll give them nuts and apples, you keep rolling!'],
     ['Ce frumos cântă! Ia să le duc niște mere și nuci.', 'What lovely singing! I’ll take them some apples and walnuts.'],

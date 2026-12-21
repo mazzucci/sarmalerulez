@@ -3,30 +3,54 @@ export const duration = 150
 export const finale = duration-25
 export const minimum = 10
 // Grams at the two edges and center of the green fill zone.
-const huge = {portions:[30,32,34], name:'huge', scale:1.13, center:.72, margin:.14, beats:2}
-const normal = {portions:[18,20,22], name:'normal', scale:1, center:.54, margin:.16, beats:1}
-const torn = {portions:[15,17,19], name:'torn', scale:.97, center:.46, margin:.105, beats:1}
-const small = {portions:[10,11,13], name:'small', scale:.80, center:.36, margin:.15, beats:.5}
+const huge = {portions:[30,32,34], name:'huge', scale:1.13, center:.72, margin:.14}
+const normal = {portions:[18,20,22], name:'normal', scale:1, center:.54, margin:.16}
+const small = {portions:[10,11,13], name:'small', scale:.80, center:.36, margin:.15}
+export const fillSeconds=1.25
 
-// The clock changes the next deal, never a leaf already in the player's hands.
-export function leafPlan(day=Math.floor(Date.now()/86400000)) {
-  let dealt=0, reject=0
-  const defects=['half','hole','split','scrap',day%2 ? 'hole' : 'split']
+function shuffle(items,random) {
+  for(let i=items.length-1;i>0;i--) {
+    const j=Math.floor(random()*(i+1))
+    ;[items[i],items[j]]=[items[j],items[i]]
+  }
+  return items
+}
+export function visits(random=Math.random) {
+  return [35,80,120].map(time=>time+Math.floor(random()*15)-7)
+}
+
+// Deal from a fresh bag each round. Keep the first three offers whole,
+// then leave two to four whole leaves between damaged ones.
+export function leafPlan(random=Math.random) {
+  let dealt=0, nextBad=3, bag=[]
+  const defects=shuffle(['half','hole','split','scrap',random()<.5 ? 'hole' : 'split'],random)
+  const offset=Math.floor(random()*6)
   return (time,remaining)=>{
-    let leaf=time>=finale ? small : time>=95 ? torn : time>=28 ? normal : huge
-    if(remaining<leaf.portions[0]) leaf=small
-    const bad=reject<defects.length && leaf!==small && dealt>=3+reject*3 ? defects[reject++] : null
-    if(!bad) dealt++
-    const dir=(dealt+day)%2 ? -1 : 1
+    const mini=time>=finale || remaining<normal.portions[0]
+    let bad=null
+    if(!mini && defects.length && dealt>=nextBad) {
+      bad=defects.pop()
+      nextBad=dealt+2+Math.floor(random()*3)
+    } else dealt++
+    let leaf=small
+    if(!mini) {
+      if(!bag.length) bag=shuffle([normal,normal,normal,normal,huge],random)
+      leaf=bad ? normal : bag.pop()
+      if(remaining<leaf.portions[0]) leaf=small
+    }
+    const dir=(dealt+offset)%2 ? -1 : 1
     const route=dealt<=3 ? [0,0] : leaf===small ? [.07*dir,.14*dir] :
       dealt>8 && dealt%3!==0 ? [.17*dir,0] : [.09*dir,.18*dir]
-    return {...leaf,bad,route,fork:dealt<=4 ? .25 : [.19,.25,.30][(day+dealt)%3]}
+    return {...leaf,bad,route,fork:dealt<=4 ? .25 : [.19,.25,.30][(offset+dealt)%3]}
   }
 }
 
+// Use the spoonful paid for each roll in the pot. A spill cannot improve yield.
+export function averagePortion(pot) {
+  return pot.length ? pot.reduce((sum,item)=>sum+item.grams,0)/pot.length : 0
+}
 export function projection(pot) {
-  const good=pot.filter(item=>item.kind==='good' || item.kind==='perfect')
-  return good.length ? Math.round(batch*good.length/good.reduce((sum,item)=>sum+item.grams,0)) : null
+  return pot.length ? Math.round(batch/averagePortion(pot)) : null
 }
 
 export const deviation = (meter,value) => (value-meter.center)/meter.margin
@@ -37,24 +61,19 @@ export function zone(meter,value) {
 }
 export function meatUsed(leaf,fill) {
   const [low,center,high]=leaf.portions
+  const edge=leaf.center-leaf.margin
+  if(fill<edge) return Math.round(low*Math.max(0,fill)/edge)
   const delta=Math.max(-1,Math.min(1,deviation(leaf,fill)))
   return Math.round(center+delta*(delta<0 ? center-low : high-center))
 }
+export const standardSize=leaf=>leaf.name==='small' ? .72 : 1+(leaf.scale-1)*.25
 export function sizeOf(leaf,fill) {
-  const base=leaf.name==='small' ? .72 : 1+(leaf.scale-1)*.25
-  return base+.18*deviation(leaf,fill)
-}
-export function sizeMark(leaf,target) {
-  const delta=target===null ? 0 : (target-sizeOf(leaf,leaf.center))/.18
-  return leaf.center+leaf.margin*Math.max(-.92,Math.min(.92,delta))
+  return standardSize(leaf)+.18*deviation(leaf,fill)
 }
 
-export function uniformity(pot,targets) {
+export function uniformity(pot) {
   if(!pot.length) return 0
-  const scores=pot.map(item=>{
-    const target=targets[item.family]
-    return target===null || item.faults.includes('bulky') ? 0 : Math.max(0,1-Math.abs(item.size-target)/.4)
-  })
+  const scores=pot.map(item=>item.faults.includes('bulky') ? 0 : Math.max(0,1-Math.abs(item.size-item.target)/.4))
   return Math.round(100*scores.reduce((sum,n)=>sum+n,0)/pot.length)
 }
 export function rank(pot,match) {

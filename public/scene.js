@@ -141,8 +141,8 @@ function outside(t,s) {
   ctx.restore()
   if(playing && s.seconds) {
     const enter=reduced.matches ? 1 : ease((t-s.arrival)/.5)
-    const width=(wide ? Math.min(roomWidth*.195,roomHeight*.59) : Math.min(w*.175,h*.074))*(.78+.22*enter)
-    const cx=wide ? roomWidth*.834 : w-roomLeft-width*.95
+    const width=(wide ? Math.min(roomWidth*.195,roomHeight*.59) : Math.min(w*.36,h*.145))*(.78+.22*enter)
+    const cx=wide ? roomWidth*.834 : w-roomLeft-width*.55
     const cy=wide ? roomHeight*(compact ? .92 : .8)-width*.36 : 57+width*.36
     ctx.save()
     ctx.globalAlpha=enter
@@ -445,9 +445,9 @@ function maskLeaf(s,sz) {
     const edge=bad==='half' ? .7 : .04
     ctx.moveTo(-.06*sz,.6*sz)
     for(const [u,v] of [[-.04,.23],[-.078,.13],[-.025,.09],[-.054,-.08],[.012,-.15],[-.023,-.2],[.02,-.6],[edge,-.6],[edge+.032,.08],[edge,.6]]) ctx.lineTo(u*sz,v*sz)
-  } else if(s.leaf.name==='torn' && !bad) {
-    ctx.moveTo(.55*sz,-.16*sz)
-    for(const [u,v] of [[.32,-.08],[.36,-.03],[.26,.015],[.55,.12]]) ctx.lineTo(u*sz,v*sz)
+  } else if(bad==='scrap') {
+    ctx.moveTo(.6*sz,-.6*sz)
+    for(const [u,v] of [[-.12,-.56],[.08,-.22],[-.03,-.06],[.18,.10],[.06,.18],[.23,.56],[.6,.6]]) ctx.lineTo(u*sz,v*sz)
   }
   ctx.clip('evenodd')
 }
@@ -467,7 +467,7 @@ function knife(t,s,sz) {
 }
 function leaf(t,s,discard=0) {
   const dt=t-s.since
-  const place=s.phase===0 && !reduced.matches ? ease(dt/.2) : 1
+  const place=s.phase===0 && s.since>0 && !reduced.matches ? ease(dt/.2) : 1
   const sz=size*s.leaf.scale*(s.leaf.bad==='scrap' ? .32 : 1)
   const cut=s.cut!==null ? s.cut*sz : sz*.5
   const drag=s.drag
@@ -557,14 +557,24 @@ function rolling(s) {
       u-strip/2,v,strip,hStrip/48+1)
   }
   const points=route.map((u,i)=>[x+u*size,base-i*rise(s)*size/2])
-  line(points,'#552610b0',6)
-  line(points,'#ffe198',3,[4,6])
+  // Keep the whole route visible from the first frame, even on pale leaves.
+  line(points,'#482312',compact ? 8 : 13)
+  line(points,'#ffdd79',compact ? 4 : 7)
+  line(points,'#702718',compact ? 2 : 3,[2,6])
   for(let i=0;i<2;i++) {
     const [u,v]=points[i+1]
     const sample=s.drag?.samples[i] ?? s.stitches[i]
     const color=sample===undefined ? '#743419' : Math.abs(sample-route[i+1])<=stitchRadius ? '#1d7746' : '#c83619'
-    circle(u,v,Math.max(13,size*.078),color)
-    arrow(u,v,-pi/2,size/540)
+    const radius=compact ? Math.max(10,size*.09) : size*.094
+    circle(u,v,radius+2,'#ffdf80','#512411')
+    circle(u,v,radius-1,color)
+    ctx.save()
+    ctx.fillStyle='#fff6ce'
+    ctx.font='bold '+Math.round(radius*1.38)+'px Arial,sans-serif'
+    ctx.textAlign='center'
+    ctx.textBaseline='middle'
+    ctx.fillText(i+1,u,v+1)
+    ctx.restore()
   }
   sarma(s,x+size*shift,cy,size*.51)
 }

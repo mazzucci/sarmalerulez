@@ -1,6 +1,7 @@
 // Original winter tune in D minor. Each row is one bar, each slot an eighth note.
-// A dash ties the previous pitch. The pulse and the input windows use this clock.
+// A dash ties the previous pitch. The pulse follows this clock.
 // Optional music.mp3 must loop over whole bars starting on the downbeat. Set its tempo here.
+const MUSIC_FILE = false
 export const MUSIC_BPM = 96
 const synthBPM = 96
 export let beat = 60 / synthBPM
@@ -21,7 +22,7 @@ const verses = ['ddgd bgad','fagd bgad'].map(s => s.replace(' ',''))
 export class Music {
   muted = false
   async prepare() {
-    if (!window.AudioContext || !window.OfflineAudioContext) return
+    if (!MUSIC_FILE || !window.AudioContext || !window.OfflineAudioContext) return
     try {
       const file = await fetch(new URL('music.mp3', import.meta.url), {mode:'same-origin'})
       if (!file.ok || file.headers.get('content-type')?.includes('text/html')) return

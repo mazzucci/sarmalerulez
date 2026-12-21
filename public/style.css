@@ -170,9 +170,6 @@ body:not([data-view=reveal]) #reveal,[data-view=reveal] header,[data-view=reveal
 #best { margin:.4dvh 0 1.4dvh }
 #versus:not(:empty) { margin:-.6dvh 0 1.4dvh; font-weight:bold; color:var(--wine) }
 #end .primary { margin-top:1.6dvh }
-#tips { text-align:left; padding-left:1.3em; text-wrap:pretty; font-size:.93em }
-#tips li { display:list-item; margin:.55em 0 }
-#tips li::marker { color:var(--wine) }
 #kilo { margin-bottom:1.1dvh; color:#28533a }
 #stats-end,#stats-end span { display:flex; align-items:center; justify-content:center; gap:.35em }
 #stats-end { gap:1.2em; font-weight:bold; color:var(--wine) }
@@ -287,4 +284,24 @@ body:not([data-view=reveal]) #reveal,[data-view=reveal] header,[data-view=reveal
   .bubble strong { display:block; font-size:13px }
   #moment { width:32px }
   #moment svg { width:28px; height:28px }
+}
+
+em:empty { display:none }
+#talk { justify-content:center }
+.subtitle-option { display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; color:#21503d; font-weight:bold; cursor:pointer }
+#subtitles { width:20px; height:20px; accent-color:#21503d; cursor:pointer }
+#manual small { display:block; margin-top:5px; color:#79432d }
+#notices #event:not(:empty) { background:#871c16; color:#fff4cc }
+#guide.outcome #instruction { font-size:clamp(16px,2.3dvh,23px) }
+.beside #guide.outcome #instruction { font-size:15px }
+@media(min-width:900px) and (min-height:700px) {
+  #end { width:min(90vw,900px); padding:24px 28px }
+  .result { display:grid; grid-template-columns:1fr 1fr; gap:26px; max-height:calc(100dvh - 180px) }
+  .summary,.highlights { min-width:0; align-content:center }
+  .highlights { border-left:1px dashed #bf8857; padding-left:26px }
+  #end h3 { margin-top:0; font-size:25px }
+  #cards button { font-size:16px; padding-block:7px }
+  #end #ending-link { margin-top:13px }
+  #end .primary { min-height:56px }
+  #end .link { margin-bottom:0 }
 }

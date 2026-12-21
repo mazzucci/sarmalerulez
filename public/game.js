@@ -1,6 +1,6 @@
-import { beat, Music } from './music.js'
+import { Music } from './music.js'
 import { load, arrange, draw, boardPoint, cookingStage, drawLineup, art } from './scene.js'
-import { batch, duration, minimum, meatUsed, leafPlan, sizeOf, sizeMark, zone, uniformity, rank,
+import { batch, duration, minimum, meatUsed, leafPlan, visits, fillSeconds, averagePortion, sizeOf, standardSize, zone, uniformity, rank,
   blade, cutMargin, foldSpan, foldTolerance, rise, stitchY, stitchRadius, pushLength, squeezeLimit, projection, flight } from './recipe.js'
 import { shareMoment } from './moment.js'
 import { lines, tips } from './lines.js'
@@ -17,6 +17,8 @@ const music = new Music()
 const fingers = new Map()
 const state = { view:'home', paused:false, line:lines.hello[0] }
 let english = false
+const subtitles=[false,true]
+const mouse=matchMedia('(pointer:fine)')
 let ready = false
 const phraseIndex = {}
 const tr = (ro,en) => english ? en : ro
@@ -40,13 +42,6 @@ if(ENDING_LINK) {
   }
 } else ending.remove()
 
-// Show these three cooking tips in the manual.
-for(const i of [1,0,2]) {
-  const li=document.createElement('li')
-  li.dataset.ro=tips[i][0]
-  li.dataset.en=tips[i][1]
-  $('#tips').append(li)
-}
 let tipIndex=0
 try {
   const saved=Number(localStorage.getItem('sarmale.tip'))
@@ -62,6 +57,7 @@ function translate() {
   label('#stop',tr('Pauză','Pause'))
   label('#audio',music.muted ? tr('Pornește sunetul','Unmute') : tr('Oprește sunetul','Mute'))
   text('#close span',state.paused ? tr('Continuă','Resume') : tr('Am înțeles','Got it'))
+  $('#subtitles').checked=subtitles[+english]
   subtitle()
   if(state.view==='game') guide()
   text('#challenge',challenge
@@ -77,9 +73,11 @@ function translate() {
   if(state.view==='end') {
     const n=state.projected
     text('#end h2',lines.titles[state.rank][+english])
-    text('#total',tr('Ai rulat ','You rolled ')+sarmale(state.pot.length)+' · '+(batch-state.remaining)+tr(' g folosite',' g used'))
-    text('#kilo',n ? tr('Din 1 kg ți-ar ieși vreo ','With 1 kg you could make about ')+sarmale(n)+'!' :
-      tr('Fă o sarma bună ca să aflăm câte ies din 1 kg.', 'Finish a good roll to see how many you could make from 1 kg.'))
+    text('#total',tr('Ai folosit ','You used ')+(batch-state.remaining)+tr(' g de carne',' g of meat'))
+    const portion=averagePortion(state.pot).toLocaleString(tr('ro','en'),{maximumFractionDigits:1})
+    text('#kilo',n ? sarmale(state.pot.length)+tr(' × vreo ',' × about ')+portion+
+      tr(' g → din 1 kg ți-ar ieși vreo ',' g → from 1 kg you’d get about ')+sarmale(n)+'!' :
+      tr('Oala e goală. Cu 20 g de carne în fiecare sarma, din 1 kg ies 50.', 'The pot is empty. At 20 g of meat per roll, 1 kg makes 50.'))
     text('#score',state.score+tr(' puncte',' points'))
     text('time',clock(state.elapsed))
     label('time',tr('Timp de joc','Time played'))
@@ -87,8 +85,8 @@ function translate() {
     text('#best',(state.score>state.best ? tr('Record nou! ','New best! ') : tr('Record personal: ','Personal best: '))+Math.max(state.best,state.score))
     text('#versus',!challenge ? '' : n>challenge ? tr('Ai depășit ','You beat ')+challenge+'!' :
       tr('De întrecut din 1 kg: ','To beat from 1 kg: ')+challenge)
-    label('textarea',tr('Copiază rezultatul','Copy your result'))
-    if(!$('textarea').hidden) $('textarea').value=shareText()+'\n'+shareURL()
+    label('#end textarea',tr('Copiază rezultatul','Copy your result'))
+    if(!$('#end textarea').hidden) $('#end textarea').value=shareText()+'\n'+shareURL()
   }
 }
 function sizeCard() {
@@ -116,15 +114,13 @@ const clock=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
 const query=new URLSearchParams(location.search).get('r')
 const challenge=/^-?\d+$/.test(query) ? Math.min(100,Math.max(1,Number(query))) : null
 if(challenge && Number(query)===challenge) beacon('challenge',{l:'open'})
-const symbols={perfect:'🟩',good:'🟨',flat:'🟫',burst:'💥',thin:'🥬',hole:'🕳️',split:'🥬'}
-function shareURL() { return 'https://sarmalerulez.ro/'+(state.projected ? '?r='+state.projected : '') }
+function shareURL() { return 'https://sarmalerulez.ro/'+(state.view==='end' && state.projected ? '?r='+state.projected : '') }
 function shareText() {
   const n=state.projected
   const estimate=n ? tr('Din 1 kg de carne mi-ar ieși vreo ','With 1 kg of meat I could make about ')+sarmale(n)+'! ' : ''
-  const icons=state.history.map(item=>symbols[item.kind])
-  const rows=[estimate+tr('Am rulat ','I rolled ')+state.pot.length+tr(' în ',' in ')+clock(state.elapsed)+'.']
-  for(let i=0;i<icons.length;i+=10) rows.push(icons.slice(i,i+10).join(''))
-  return [...rows,tr('Tu câte faci?','How many can you make?')].join('\n')
+  const count=state.pot.length
+  return estimate+tr('Am rulat ','I rolled ')+count+
+    (count ? tr(', toate la fel ',', same size ')+state.uniformity+'%' : '')+tr('. Tu câte faci?','. How many can you make?')
 }
 function screen(view) {
   state.view=document.body.dataset.view=view
@@ -133,20 +129,35 @@ function screen(view) {
 }
 function subtitle() {
   const root=state.view==='end' ? 'blockquote' : '.bubble'
-  text(root+' strong',state.line[+english])
-  text(root+' em',state.line[+!english])
+  const line=state.line
+  $(root).hidden=!line
+  text(root+' strong',line ? line[+english] : '')
+  text(root+' em',line && subtitles[+english] ? line[+!english] : '')
   $(root+' em').lang=tr('en','ro')
 }
-const humour={burst:10,ears:10,crooked:10,shortCut:9,squeeze:9,half:9,hole:9,loose:8,open:8,belly:8,
-  scrap:8,thin:7,bulky:7,split:7,finale:7,big:6,tiny:6,returned:6,perfect:5,good:4,streak10:5,streak5:4,streak3:3}
+function explainingBonus() {
+  return state.line===lines.luck[0] && roundTime()-state.spokeAt<2.6
+}
+function clearLine() {
+  // Give the first song's explanation a chance to be read between gestures.
+  if(explainingBonus()) return
+  state.line=null
+  subtitle()
+}
+const favourites=new Set([lines.open[0],lines.crooked[0],lines.hole[0],lines.half[0],
+  lines.burst[0],lines.perfect[1],lines.loose[0],lines.belly[0]])
+const jokes=new Set([lines.chopped[1],lines.big[1],lines.trim[1],lines.trim[2],
+  lines.thin[3],lines.thin[4],lines.good[3],lines.good[7],lines.perfect[7],lines.bulky[1]])
+const humour={ears:10,shortCut:9,squeeze:9,scrap:8,thin:7,bulky:7,split:7,
+  big:6,tiny:6,returned:6,perfect:5,good:4,streak10:8,streak5:7,streak3:6,serie:6,burst:5}
 function speak(group,face='happy') {
   const i=phraseIndex[group] ?? 0
   const line=lines[group][i%lines[group].length]
   phraseIndex[group]=i+1
-  const priority=(humour[group] || 1)+(/vecinei|primul dans|furculiță|mătușa|bradului/.test(line[0]) ? 2 : 0)
+  const priority=favourites.has(line) ? 15 : jokes.has(line) ? 9 : humour[group] || 1
   state.line=line
   state.spokeAt=roundTime()
-  state.moment={line,face,priority}
+  state.moment={line,face,priority,group}
   if(!state.quotes.has(line)) state.quotes.set(line,state.moment)
   $('#face').src='art/'+face+'.webp'
   $('#moment').classList.remove('glow')
@@ -157,7 +168,7 @@ function speak(group,face='happy') {
   subtitle()
 }
 function teach(group) {
-  if(state.taught.has(group)) return
+  if(state.taught.has(group) || (explainingBonus() && steps.includes(group))) return
   state.taught.add(group)
   speak(group)
 }
@@ -165,17 +176,27 @@ function names() {
   return {
     half:tr('Ruptă în două','Torn in half'),hole:tr('Foaie găurită','Hole in the leaf'),
     split:tr('Cotor crăpat','Split rib'),scrap:tr('Foaie minusculă','Tiny scrap'),
-    shortCut:tr('Foaie prea scurtă','Cut too short'),chopped:tr('La tocat!','Chopped!'),
+    shortCut:tr('Prea scurtă','Too short'),chopped:tr('La tocat!','Chopped!'),
     returned:tr('Foaie bună!','A keeper!'),bulky:tr('Gogoloșată, cu codiță','Lumpy with a tail'),
     belly:tr('Cu burtă','Potbelly'),ears:tr('Cu urechi','Rabbit ears'),loose:tr('Derulată','Unrolled'),
     crooked:tr('Strâmbă','Crooked'),open:tr('Desfăcută','Open ends'),squeeze:tr('A ieșit orezul','Rice squeezed out'),
     burst:tr('Poc!','Pop!'),thin:tr('Numai varză!','Just cabbage!'),good:tr('Bună!','Nice!'),perfect:tr('Perfectă!','Perfect!')
   }
 }
+function resultLabel(kind,labels) {
+  const step={
+    half:0,hole:0,scrap:0,split:0,returned:0,shortCut:1,bulky:1,thin:2,burst:2,
+    ears:3,belly:3,crooked:4,loose:4,squeeze:5,open:5
+  }[kind]
+  if(step===undefined) return labels[kind]
+  const where=tr(['la ales','la tăiat','la umplut','la îndoit','la rulat','la capete'],
+    ['choosing','trimming','filling','folding','rolling','tucking'])
+  return labels[kind]+' — '+where[step]
+}
 function status() {
   text('#serie',state.streak>1 ? tr('Serie ','Streak ')+state.streak : '')
   text('#event',state.carolBonus ? tr('♪ Colindă +50','♪ Carol +50') :
-    state.seconds ? tr('♪ Rulează pe colindă! ','♪ Roll to the carol! ')+state.seconds+' s' :
+    state.seconds ? tr('♪ +50 / sarma bună · ','♪ +50 / good roll · ')+state.seconds+' s' :
     state.family ? tr('Moldovenești','Moldovan rolls') : '')
   state.meatLabel=tr('Mai ai '+state.remaining+' g de carne',state.remaining+' g of meat left')
   text('#meat',state.remaining+' g')
@@ -189,12 +210,12 @@ function updateClock(t) {
     text('#clock-left',clock(left))
     $('#timer').classList.toggle('urgent',left<=25)
   }
-  const mark=[35,80,120][state.visit]
-  if(t>=mark) {
+  while(t>=state.visits[state.visit]) {
+    const mark=state.visits[state.visit]
     state.visit++
     state.arrival=mark
     state.singUntil=mark+15
-    speak('carolers')
+    if(t<state.singUntil) speak(state.visit===1 ? 'luck' : 'carolers')
   }
   const seconds=Math.max(0,Math.ceil(state.singUntil-t))
   if(seconds!==state.seconds) {
@@ -208,28 +229,43 @@ function guide() {
   state.matchLabel=state.matched ? tr('La fel! +25','Same size! +25') : ''
   $('#guide').classList.toggle('timed',state.phase===1 || state.phase===2)
   const labels=names()
-  state.result=labels[state.kind==='flat' ? state.faults.at(-1) : state.kind]
+  const kind=state.kind==='flat' ? state.faults.at(-1) : state.kind
+  state.result=labels[kind]
+  const desktop=mouse.matches
   const side=state.folds[0] ? tr('Trage dreapta peste carne','Drag the right over the filling') :
     state.folds[1] ? tr('Trage stânga peste carne','Drag the left over the filling') :
     tr('Trage fiecare margine la mijlocul cărnii','Drag each side to the middle of the filling')
   const cost=state.grams ? '−'+state.grams+' g' : tr('Fără carne pierdută','No meat lost')
   const instructions=[
-    [tr('Alege foaia','Choose the leaf'),tr('Atinge ca s-o păstrezi · Glisează lateral dacă e ruptă, găurită sau prea mică','Tap to keep · Swipe sideways if torn, pierced or too small')],
-    [tr('Taie cotorul','Trim the rib'),tr('Atinge când lama e între cele două linii','Tap when the blade is between the lines')],
-    [tr('Pune umplutura','Add filling'),state.target ? tr('Ține apăsat · Dă drumul pe verde, cât mai aproape de auriu','Hold · Release in green, close to gold') : tr('Ține apăsat și dă drumul pe verde','Hold and release in the green')],
+    [tr('Alege foaia','Choose the leaf'),desktop ?
+      tr('Clic pe foaia întreagă · Trage lateral foile rupte sau găurite','Click a whole leaf · Drag torn or pierced leaves sideways') :
+      tr('Atinge foaia întreagă · Glisează lateral foile rupte sau găurite','Tap a whole leaf · Swipe torn or pierced leaves sideways')],
+    [tr('Taie cotorul','Trim the rib'),desktop ? tr('Clic când lama e între linii','Click when the blade is between the lines') :
+      tr('Atinge când lama e între cele două linii','Tap when the blade is between the lines')],
+    [tr('Pune umplutura','Add filling'),tr('Ține apăsat · Dă drumul pe verde, cât mai aproape de auriu','Hold · Release in green, close to gold')],
     [tr('Îndoaie marginile','Fold the sides'),side],
-    [tr('Rulează în sus','Roll upwards'),state.stitches.length ? tr('Acum atinge cercul de sus','Now tap the top circle') :
+    [tr('Rulează în sus','Roll upwards'),state.stitches.length ?
+      (desktop ? tr('Acum clic pe cercul de sus','Now click the top circle') : tr('Acum atinge cercul de sus','Now tap the top circle')) :
+      desktop ? tr('Trage prin cercuri sau dă clic pe ele de jos în sus','Drag through the circles or click them from bottom to top') :
       tr('Glisează prin cercuri sau atinge-le de jos în sus','Slide through the circles or tap from bottom to top')],
-    [tr('Îndeasă capetele','Tuck both ends'),tr('Împinge egal până la linii sau atinge capetele alternativ, de câte două ori','Push both ends to the lines or tap each twice, alternating sides')],
-    [state.result,state.award ? (state.faults.length>1 ? state.faults.slice(0,-1).map(f=>labels[f]).join(' · ')+' · ' : '')+'+'+state.award+tr(' puncte',' points') :
+    [tr('Îndeasă capetele','Tuck both ends'),desktop ?
+      tr('Clic pe capete, pe rând · Stânga, dreapta, stânga, dreapta','Click the ends in turn · Left, right, left, right') :
+      tr('Împinge egal până la linii sau atinge capetele alternativ, de câte două ori','Push both ends to the lines or tap each twice, alternating sides')],
+    [resultLabel(kind,labels),state.award ? (state.faults.length>1 ? state.faults.slice(0,-1).map(f=>labels[f]).join(' · ')+' · ' : '')+'+'+state.award+tr(' puncte',' points') :
       state.kind==='returned' ? tr('Încearcă din nou','Try again') : cost+tr(' · Ia altă foaie',' · Take another leaf')]
   ]
+  $('#guide').classList.toggle('outcome',state.phase===6)
   text('#instruction',instructions[state.phase][0])
   text('#hint',instructions[state.phase][1])
   document.querySelectorAll('.steps i').forEach((el,i)=>el.className=i===state.phase ? 'current' : i<(state.phase===6 ? state.completed : state.phase) ? 'done':'')
 }
 // The round keeps time even when the browser suspends its audio context.
-function roundTime() { return ((state.paused ? state.pausedAt : performance.now())-state.startedAt)/1000 }
+function startClock() {
+  if(state.startedAt!==null) return
+  state.startedAt=performance.now()
+  music.start()
+}
+function roundTime() { return state.startedAt===null ? 0 : ((state.paused ? state.pausedAt : performance.now())-state.startedAt)/1000 }
 function active() { return state.view==='game' && !state.paused }
 function cancelInput() {
   fingers.clear()
@@ -242,12 +278,14 @@ function cancelInput() {
 function deal(t,returned=false) {
   const leaf=returned ? state.leaf : state.next(t,state.remaining)
   const family=+(leaf.name==='small')
-  const target=state.targets[family]
+  const target=standardSize(leaf)
+  if(!returned && state.pot.length<3) leaf.margin+=.035
   Object.assign(state,{leaf,family,target,phase:0,carolBonus:0,matched:false,fill:0,grams:0,lost:0,
-    since:t,hinted:false,kind:null,award:0,faults:[],cut:null,folds:[0,0],stitches:[],steer:0,taps:[0,0],
-    spring:null,mark:sizeMark(leaf,target),precise:true,size:1,spill:0,bellySide:0})
+    since:t,hinted:false,freshFault:false,kind:null,award:0,faults:[],cut:null,folds:[0,0],stitches:[],steer:0,taps:[0,0],
+    spring:null,mark:leaf.center,precise:true,size:1,spill:0,bellySide:0})
   cancelInput()
-  if(!t) speak('pick')
+  clearLine()
+  if(state.startedAt===null) speak('pick')
   if(leaf.bad==='half' && !returned) teach('warn')
   if(family && !state.taught.has('finale')) {
     state.taught.add('finale')
@@ -257,14 +295,14 @@ function deal(t,returned=false) {
 }
 function start() {
   if(!ready) return
-  music.start()
-  Object.assign(state,{paused:false,startedAt:performance.now(),remaining:batch,score:0,perfect:0,pot:[],history:[],targets:[null,null],
-    streak:0,visit:0,seconds:0,singUntil:0,next:leafPlan(),taught:new Set(),quotes:new Map(),scraps:0,left:null})
+  Object.assign(state,{paused:false,startedAt:null,remaining:batch,score:0,perfect:0,pot:[],line:null,
+    streak:0,visit:0,seconds:0,singUntil:0,visits:visits(),next:leafPlan(),taught:new Set(),quotes:new Map(),scraps:0,left:null})
+  phraseIndex.burst=0
   deal(0)
   updateClock(0)
   screen('game')
   beacon('start')
-  $('textarea').hidden=true
+  $('#end textarea').hidden=true
   document.activeElement.blur()
 }
 const steps=['pick','trim','fill','fold','roll','tuck']
@@ -279,11 +317,10 @@ function advance(t) {
   state.phase++
   state.since=t
   state.hinted=false
-  const cue=steps[state.phase]
-  if(!state.faults.length && !state.family) {
-    if(cue==='fill' && state.leaf.name==='torn' && !state.leaf.bad) teach('torn')
-    else teach(cue)
-  }
+  // A fault reported by this gesture is fresh feedback for the transition.
+  if(!state.freshFault) clearLine()
+  state.freshFault=false
+  if(!state.faults.length && !state.family) teach(steps[state.phase])
   music.effect(['','fold','snip','plop','fold','fold'][state.phase])
   guide()
 }
@@ -295,6 +332,7 @@ function fault(kind,side=0) {
     state.lost+=3
   }
   speak(kind,'laughing')
+  state.freshFault=true
 }
 function result(t,kind,wait) {
   cancelInput()
@@ -309,7 +347,6 @@ function discard(t,kind) {
   if(kind==='chopped') { state.award=20; state.score+=state.award }
   else if(kind!=='returned') state.streak=0
   if(kind!=='returned') state.scraps++
-  if(state.grams) state.history.push({kind})
   speak(kind,kind==='chopped' ? 'proud' : kind==='hole' || kind==='burst' ? 'shocked' : 'laughing')
   music.effect(kind==='chopped' || kind==='shortCut' ? 'snip' : 'flat')
   if(kind==='burst' && !reduced.matches) board.animate([0,-5,4,-3,2,0].map(dx=>({transform:'translateX('+dx+'px)'})),{duration:190})
@@ -318,24 +355,23 @@ function discard(t,kind) {
 function resolveRoll(t) {
   const good=!state.faults.length
   const kind=good ? state.precise ? 'perfect' : 'good' : 'flat'
-  const first=good && state.target===null
-  if(first) state.targets[state.family]=state.target=state.size
-  state.matched=good && !first && Math.abs(state.size-state.target)<=.085
+  const first=good && !state.pot.some(item=>item.family===state.family && item.kind!=='flat')
+  const standard=Math.abs(state.size-state.target)<=.085
+  state.matched=good && !first && standard
   state.streak=good ? state.streak+1 : 0
   state.carolBonus=good && t<state.singUntil ? 50 : 0
   const series=Math.min(25,5*(state.streak-1))
   state.award=good ? (state.precise ? 150 : 100)+series+(state.matched ? 25 : 0)+state.carolBonus : 50
-  const {size,family,grams,lost,faults,spill,bellySide}=state
-  const item={kind,size,family,grams,lost,faults,spill,bellySide}
-  state.history.push(item)
+  const {size,target,family,grams,lost,faults,spill,bellySide}=state
+  const item={kind,size,target,family,grams,lost,faults,spill,bellySide}
   state.pot.push(item)
   state.score+=state.award
   if(kind==='perfect') state.perfect++
   if(good) {
-    const reaction=first ? family ? 'miniFirst' : 'first' : !state.matched ? size>state.target ? 'big' : 'tiny' :
+    const reaction=!standard ? size>target ? 'big' : 'tiny' : first ? family ? 'miniFirst' : 'first' :
       [3,5,10].includes(state.streak) ? 'streak'+state.streak : state.streak===2 ? 'serie' : kind
     speak(reaction,state.precise ? 'proud' : 'happy')
-  } else if(faults.at(-1)==='bulky') speak('bulky','laughing')
+  } else if(!state.line || state.moment.group!==faults.at(-1)) speak(faults.at(-1),'laughing')
   music.effect(kind)
   if(!reduced.matches) {
     try { navigator.vibrate?.(12) } catch { /* Optional feedback. */ }
@@ -352,7 +388,7 @@ function reveal(t) {
     for(const fault of item.faults) if(!examples.has(fault)) examples.set(fault,item)
   }
   state.examples=[...examples]
-  state.uniformity=uniformity(state.pot,state.targets)
+  state.uniformity=uniformity(state.pot)
   state.rank=rank(state.pot,state.uniformity)
   state.elapsed=Math.min(duration,Math.floor(t))
   state.projected=projection(state.pot)
@@ -393,7 +429,7 @@ function pause(dialog=true) {
   if(!active()) return
   state.pausedAt=performance.now()
   state.paused=true
-  music.pause()
+  if(state.startedAt!==null) music.pause()
   cancelInput()
   translate()
   if(dialog) showHelp()
@@ -408,7 +444,7 @@ function cut(t,at) {
   advance(t)
 }
 function amountAt(t) {
-  return Math.min(1,(t-state.hold)*state.leaf.center/(state.leaf.beats*beat))
+  return Math.min(1,(t-state.hold)/fillSeconds)
 }
 function fill(t) {
   const value=state.fill=amountAt(t)
@@ -438,7 +474,7 @@ function fold(t,side,dx) {
   if(state.folds.every(Boolean)) {
     if(!state.faults.includes('belly') && Math.abs(state.folds[0]-state.folds[1])>.14) fault('ears')
     advance(t)
-  } else { music.effect('fold'); guide() }
+  } else { state.freshFault=false; music.effect('fold'); guide() }
 }
 function stitch(t,x) {
   state.stitches.push(x)
@@ -472,6 +508,7 @@ function pressEnd(t,side) {
 }
 const board=$('#scene')
 function begin(id,x,y) {
+  startClock()
   const t=roundTime()
   if(!active() || t>=duration || state.phase===6 || (fingers.size && state.phase!==5)) return
   const side=+(x>0)
@@ -562,7 +599,7 @@ document.addEventListener('keydown',e=>{
     if(e.code==='ArrowUp') stitch(t,state.steer)
   }
   if(!dir) return
-  if(state.phase===0) discard(t,state.leaf.bad ? 'chopped' : 'returned')
+  if(state.phase===0) { startClock(); discard(t,state.leaf.bad ? 'chopped' : 'returned') }
   else if(state.phase===3) begin('foldKey',-dir*foldSpan(state),0)
   else if(state.phase===5) pressEnd(t,+(dir>0))
 })
@@ -587,12 +624,18 @@ function showHelp() {
   $('#manual').showModal()
   $('.instructions').scrollTop=0
 }
+$('#subtitles').onchange=e=>{
+  subtitles[+english]=e.target.checked
+  subtitle()
+}
 $('#help').onclick=showHelp
 $('#close').onclick=()=>$('#manual').close()
 $('#manual').onclose=()=>{
   if(state.paused) {
-    state.startedAt+=performance.now()-state.pausedAt
-    music.resume()
+    if(state.startedAt!==null) {
+      state.startedAt+=performance.now()-state.pausedAt
+      music.resume()
+    }
     state.paused=false
     document.activeElement.blur()
   }
@@ -608,7 +651,7 @@ $('#share').onclick=async()=>{
     await navigator.clipboard.writeText(message+'\n'+url)
     text('#share span',tr('Copiat!','Copied!'))
   } catch {
-    const area=$('textarea')
+    const area=$('#end textarea')
     area.hidden=false
     area.focus()
     area.value=message+'\n'+url
@@ -619,7 +662,14 @@ let pictureHeight=1080
 function makeCards() {
   const cards=$('#cards')
   cards.replaceChildren()
-  const best=[...state.quotes.values()].sort((a,b)=>b.priority-a.priority).slice(0,3)
+  const ranked=[...state.quotes.values()].sort((a,b)=>b.priority-a.priority)
+  const groups=new Set()
+  const distinct=ranked.filter(({group})=>{
+    if(groups.has(group)) return false
+    groups.add(group)
+    return true
+  })
+  const best=[...new Set([...distinct,...ranked])].slice(0,3)
   for(const moment of best) {
     const button=document.createElement('button')
     const quote=document.createElement('span')
@@ -630,7 +680,7 @@ function makeCards() {
     button.append(face,quote,$('#moment svg').cloneNode(true))
     button.onclick=()=>{
       beacon('share',{l:'picture'})
-      shareMoment(art,moment,pictureHeight)
+      shareMoment(art,moment,pictureHeight,moment.line[+english],shareURL())
     }
     cards.append(button)
   }
@@ -644,12 +694,13 @@ for(const format of document.querySelectorAll('#formats button')) {
 $('#moment').onclick=()=>{
   if(!active()) return
   pause(false)
+  $('#postcard textarea').hidden=true
   $('#postcard').showModal()
   const show=height=>{
     text('#other-format span',height===1080 ? tr('Distribuie și ca poveste','Share as a story too') : tr('Distribuie și ca pătrat','Share as a square too'))
     $('#other-format').onclick=()=>show(height===1080 ? 1920 : 1080)
     beacon('share',{l:'moment'})
-    shareMoment(art,state.moment,height,$('#postcard img'))
+    shareMoment(art,state.moment,height,state.moment.line[+english],shareURL(),$('#postcard img'))
   }
   show(pictureHeight)
 }
@@ -663,7 +714,7 @@ function frame() {
       t=roundTime()
       updateClock(t)
       hintIfIdle(t)
-      music.schedule(state.singUntil)
+      if(state.startedAt!==null) music.schedule(state.singUntil)
       if(state.hold!==null) state.amount=amountAt(t)
       const key=fingers.get('foldKey')
       if(key) key.dx=keyTravel(key,t)
