@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-ro="Calculator de sarmale: câtă carne, orez și varză îți trebuie" data-en="Sarmale calculator: how much meat, rice and cabbage you need">Calculator de sarmale: câtă carne, orez și varză îți trebuie</title>
+  <meta name="description" content="Spune câți invitați ai sau câte sarmale vrei și află câtă carne, orez, ceapă, varză și afumătură să cumperi, ce oală îți trebuie și cât fierb." data-ro="Spune câți invitați ai sau câte sarmale vrei și află câtă carne, orez, ceapă, varză și afumătură să cumperi, ce oală îți trebuie și cât fierb." data-en="Enter your number of guests or the sarmale you want, and get how much meat, rice, onion, sour cabbage and smoked meat to buy, the pot size and the cooking time.">
+  <link rel="canonical" href="https://sarmalerulez.ro/calculator/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ro_RO">
+  <meta property="og:url" content="https://sarmalerulez.ro/calculator/">
+  <meta property="og:title" content="Calculator de sarmale: câtă carne, orez și varză îți trebuie">
+  <meta property="og:description" content="Spune câți invitați ai sau câte sarmale vrei și află câtă carne, orez, ceapă, varză și afumătură să cumperi, ce oală îți trebuie și cât fierb.">
+  <meta property="og:image" content="https://sarmalerulez.ro/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Bunica aduce un platou de sarmale în bucătăria castelului.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/art/cooked.webp">
+  <link rel="stylesheet" href="/pages.css">
+  <script defer src="/reteta/language.js"></script>
+  <script defer src="/calculator/calculator.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="pot" viewBox="0 0 24 24"><path d="M4 10h16v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM1 12h3m16 0h3M3 10q9-9 18 0M10 5V3h4v2M7 14v2"/></symbol>
+    <symbol id="meat" viewBox="0 0 24 24"><path d="M8 21C0 20 1 13 6 10s5-8 11-7 7 10 2 14Q14 21 8 21Z"/><ellipse cx="15.5" cy="9" rx="3" ry="2.7"/><path d="M3 14q3 6 12 2"/></symbol>
+    <symbol id="rice" viewBox="0 0 24 24"><path d="M2 11h20q-2 9-10 9T2 11ZM4 11Q4 7 8 7q2-5 6-2 5 0 6 6M9 20v1h6v-1M9 9l1-1m3 0 1 1m2-2 1 1"/></symbol>
+    <symbol id="onion" viewBox="0 0 24 24"><path d="M11 5C10 8 3 9 3 15a9 7 0 0 0 18 0c0-6-7-7-8-10M10 5l-1-3m4 3 2-3M12 7C6 12 7 18 10 21m3-13q7 7 1 13"/></symbol>
+    <symbol id="cabbage" viewBox="0 0 24 24"><path d="M4 11Q3 7 8 6q4-6 10 0 4 1 3 7M3 10Q2 18 11 21q-1-8-8-11ZM21 10q-8 3-10 11 10 0 10-11ZM7 12q1-5 5-5t5 5m-5 3q-2-4-2-6"/></symbol>
+    <symbol id="smoke" viewBox="0 0 24 24"><path d="m2 15 9-11c4 2 6-1 11 2L13 19c-4-3-7 0-11-4Zm0 0v3q3 3 6 2l5 2 9-13V6M6 11c3 2 6 0 10 3M9 8c4 2 6-1 10 2M13 19v3"/></symbol>
+    <symbol id="tomato" viewBox="0 0 24 24"><path d="M12 8C-1 0-1 22 12 21 25 22 25 0 12 8Zm1-1 2-5M7 4l5 3 5-3M9 10l3-3 3 3M6 12l-.4 2"/></symbol>
+    <symbol id="herbs" viewBox="0 0 24 24"><path d="M5 22 17 5M14 10Q12 3 20 2q1 6-6 8ZM10 15Q2 13 5 6q6 2 5 9Zm1-1q4-6 11-3-4 7-11 3ZM7 20q6-5 11-1-6 5-11 1Z"/></symbol>
+    <symbol id="sprig" viewBox="0 0 96 60">
+      <path fill="none" stroke="#526439" stroke-width="2" d="M4 50Q43 46 71 21M31 44Q42 38 40 16M49 36Q61 44 82 39"/>
+      <path fill="#536c40" d="M25 46Q9 45 8 31Q23 32 25 46M36 41Q22 34 25 19Q38 24 36 41M46 37Q45 21 58 15Q59 30 46 37M33 45Q21 57 14 53Q21 44 33 45M51 40Q47 55 32 54Q38 43 51 40M59 42Q71 55 82 50Q71 40 59 42M65 36Q72 25 87 30Q77 39 65 36"/>
+      <path fill="#a3281c" d="M64 27Q58 17 69 8L71 16Q74 5 85 3L83 15L93 14Q86 30 70 26Z"/>
+      <circle fill="#c88622" cx="40" cy="12" r="4.5"/><circle fill="#af301f" cx="86" cy="38" r="4"/><circle fill="#c88622" cx="55" cy="52" r="3"/>
+    </symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="/"><img src="/art/happy.webp" width="44" height="44" alt="">Sarmale pentru Bunica</a>
+      <nav><a href="/" data-ro="Joc" data-en="Game">Joc</a> <i aria-hidden="true">·</i> <a href="/reteta/" data-ro="Rețeta" data-en="Recipe">Rețeta</a> <i aria-hidden="true">·</i> <a href="/calculator/" aria-current="page" data-ro="Calculator" data-en="Calculator">Calculator</a></nav>
+      <button type="button" id="language" aria-label="Switch to English" hidden><span>RO</span><span>EN</span></button>
+    </div>
+  </header>
+  <main class="wrap calculator">
+    <div class="intro">
+      <div><svg aria-hidden="true" class="sprig"><use href="#sprig"/></svg><h1 data-ro="Calculator de sarmale" data-en="Sarmale calculator">Calculator de sarmale</h1><svg aria-hidden="true" class="sprig"><use href="#sprig"/></svg></div>
+      <p><span data-ro="Câte sarmale faci pentru 12 oameni? Câtă carne iei?" data-en="How many sarmale for 12 people? How much meat should you buy?">Câte sarmale faci pentru 12 oameni? Câtă carne iei?</span> <span id="directions" hidden data-ro="Alege câți invitați ai (sau câte sarmale vrei) și cât de mari le faci, iar calculatorul îți spune ce să cumperi." data-en="Pick the number of guests (or of sarmale) and the size you roll, and the calculator gives you a shopping list.">Alege câți invitați ai (sau câte sarmale vrei) și cât de mari le faci, iar calculatorul îți spune ce să cumperi.</span></p>
+    </div>
+    <div class="planner">
+      <div class="choices paper">
+        <div id="controls" hidden>
+          <fieldset class="mode">
+            <legend class="sr" data-ro="Calculează după" data-en="Calculate by">Calculează după</legend>
+            <label><input type="radio" name="mode" value="guests" checked><span data-ro="Câți invitați?" data-en="How many guests?">Câți invitați?</span></label>
+            <label><input type="radio" name="mode" value="rolls"><span data-ro="Câte sarmale?" data-en="How many sarmale?">Câte sarmale?</span></label>
+          </fieldset>
+          <div class="quantity">
+            <button type="button" id="minus" aria-label="Scade">−</button>
+            <label id="guests-label"><span class="sr" data-ro="Câți invitați?" data-en="How many guests?">Câți invitați?</span><input id="guests" type="number" inputmode="numeric" min="1" max="200" step="1" value="12" required aria-describedby="message"><span data-ro="adulți" data-en="adults">adulți</span></label>
+            <label id="rolls-label" hidden><input id="rolls" type="number" inputmode="numeric" min="5" max="3000" step="1" value="60" required aria-describedby="message">sarmale</label>
+            <button type="button" id="plus" aria-label="Adaugă">+</button>
+          </div>
+          <p id="message" role="status"></p>
+          <fieldset class="size">
+            <legend data-ro="Cât de mari?" data-en="What size?">Cât de mari?</legend>
+            <label>
+              <input type="radio" name="size" value="mici">
+              <img src="/art/roll.webp" alt=""> <b data-ro="Mici" data-en="Small">Mici</b> <small data-ro="moldovenești" data-en="Moldovan">moldovenești</small>
+            </label>
+            <label>
+              <input type="radio" name="size" value="medii" checked>
+              <img src="/art/roll.webp" alt=""> <b data-ro="Medii" data-en="Medium">Medii</b> <small data-ro="7–8 cm" data-en="7–8 cm">7–8 cm</small>
+            </label>
+            <label>
+              <input type="radio" name="size" value="mari">
+              <img src="/art/roll.webp" alt=""> <b data-ro="Mari" data-en="Large">Mari</b> <small data-ro="lingură plină" data-en="full spoonful">lingură plină</small>
+            </label>
+          </fieldset>
+        </div>
+        <noscript><h2>Exemplu pentru 12 invitați</h2><p>Sarmale medii, de 7–8 cm</p></noscript>
+        <div class="yield" role="status">
+          <img src="/art/cooked.webp" alt="">
+          <div><strong id="count">vreo 60 de sarmale</strong> <small id="portions">5 sarmale de adult</small></div>
+        </div>
+      </div>
+      <div id="results">
+        <h2 data-ro="Lista de cumpărături" data-en="Shopping list">Lista de cumpărături</h2>
+        <dl>
+          <div class="row">
+            <dt><svg aria-hidden="true" class="icon"><use href="#meat"/></svg><span data-ro="Carne tocată" data-en="Ground meat">Carne tocată</span></dt>
+            <dd><small><span data-ro="aprox." data-en="approx.">aprox.</span></small> <b id="meat-value">1,25 kg</b></dd>
+            <dd class="note" id="meat-value-note"><span data-ro="Porc mai gras sau porc cu vită." data-en="Fatty pork or pork and beef.">Porc mai gras sau porc cu vită.</span></dd>
+          </div>
+          <div class="row">
+            <dt><svg aria-hidden="true" class="icon"><use href="#rice"/></svg><span data-ro="Orez" data-en="Rice">Orez</span></dt>
+            <dd><small><span data-ro="aprox." data-en="approx.">aprox.</span></small> <b id="rice-value">130 g</b></dd>
+            <dd class="note" id="rice-value-note"><span data-ro="Cu bob rotund, cântărit crud." data-en="Short-grain, weighed raw.">Cu bob rotund, cântărit crud.</span></dd>
+          </div>
+          <div class="row">
+            <dt><svg aria-hidden="true" class="icon"><use href="#onion"/></svg><span data-ro="Ceapă" data-en="Onion">Ceapă</span></dt>
+            <dd><small><span data-ro="aprox." data-en="approx.">aprox.</span></small> <b id="onion-value">250 g</b></dd>
+            <dd class="note" id="onion-value-note">Vreo 3 cepe medii.</dd>
+          </div>
+          <div class="row">
+            <dt><svg aria-hidden="true" class="icon"><use href="#cabbage"/></svg><span data-ro="Varză murată" data-en="Sour cabbage">Varză murată</span></dt>
+            <dd><small><span data-ro="aprox." data-en="approx.">aprox.</span></small> <b id="cabbage-value">2,5 kg</b></dd>
+            <dd class="note" id="cabbage-value-note">Vreo 3 căpățâni medii.</dd>
+          </div>
+          <div class="row">
+            <dt><svg aria-hidden="true" class="icon"><use href="#smoke"/></svg><span data-ro="Afumătură" data-en="Smoked meat">Afumătură</span></dt>
+            <dd><small><span data-ro="aprox." data-en="approx.">aprox.</span></small> <b id="smoke-value">500 g</b></dd>
+            <dd class="note" id="smoke-value-note">250–750 g, după gust.</dd>
+          </div>
+          <div class="row">
+            <dt><svg aria-hidden="true" class="icon"><use href="#tomato"/></svg><span data-ro="Suc de roșii" data-en="Tomato juice">Suc de roșii</span></dt>
+            <dd><small><span data-ro="aprox." data-en="approx.">aprox.</span></small> <b id="juice-value">500 ml</b></dd>
+            <dd class="note" id="juice-value-note"><span data-ro="Opțional, pentru sos." data-en="Optional, for the sauce.">Opțional, pentru sos.</span></dd>
+          </div>
+          <div class="row">
+            <dt><svg aria-hidden="true" class="icon"><use href="#herbs"/></svg><span data-ro="Condimente" data-en="Spices">Condimente</span></dt>
+            <dd><small><span data-ro="aprox." data-en="approx.">aprox.</span></small> <b id="spices">1½ lingurițe</b></dd>
+            <dd class="note" id="spices-note">Câte 1½ lingurițe de cimbru uscat, boia dulce și piper. Sare după gust (1¼–2 lingurițe), 2 legături de mărar și 4 foi de dafin.</dd>
+          </div>
+        </dl>
+        <dl class="cooking">
+          <div class="row">
+            <dt><svg aria-hidden="true" class="icon"><use href="#pot"/></svg><span data-ro="Oala" data-en="Pot">Oala</span></dt>
+            <dd><small><span data-ro="aprox." data-en="approx.">aprox.</span></small> <b id="pot-value">8 L</b></dd>
+            <dd class="note" id="pot-value-note"><span data-ro="Lasă 3–4 cm liberi sub buza oalei." data-en="Leave 3–4 cm of room below the rim.">Lasă 3–4 cm liberi sub buza oalei.</span></dd>
+          </div>
+          <div class="row">
+            <dt><svg aria-hidden="true" class="icon"><use href="#clock"/></svg><span data-ro="Cât fierb" data-en="Cooking time">Cât fierb</span></dt>
+            <dd><small><span data-ro="aprox." data-en="approx.">aprox.</span></small> <b id="time">2–3 ore</b></dd>
+            <dd class="note" id="time-note">Pe aragaz, la foc mic, din clipa în care încep să fiarbă. La cuptor, 3–4 ore la 150–180 °C, cu capac. În oală de lut, 4–5 ore. Sunt gata când varza se taie ușor cu furculița.</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+    <div class="prose advice">
+      <p data-ro="Cifrele vin din rețetele unor bucătari cunoscuți, puse cap la cap și rotunjite în sus, ca să nu rămâi fără umplutură la jumătatea oalei." data-en="The numbers come from recipes by well-known Romanian cooks, put side by side and rounded up, so you don't run out of filling halfway through the pot.">Cifrele vin din rețetele unor bucătari cunoscuți, puse cap la cap și rotunjite în sus, ca să nu rămâi fără umplutură la jumătatea oalei.</p>
+      <p data-ro="Cifrele sunt pentru o masă de sărbătoare, cu aperitive și ciorbă înainte. Dacă sarmalele sunt felul principal și singur, mai pune câte una-două de om. Gustă varza înainte să pui sare în umplutură." data-en="These amounts are for a holiday table, with starters and soup first. If sarmale are the whole meal, add one or two per person. Taste the cabbage before you salt the filling.">Cifrele sunt pentru o masă de sărbătoare, cu aperitive și ciorbă înainte. Dacă sarmalele sunt felul principal și singur, mai pune câte una-două de om. Gustă varza înainte să pui sare în umplutură.</p>
+      <a class="cross" href="/reteta/"><span data-ro="Rețeta de sarmale ca la bunica →" data-en="Grandma's sarmale recipe →">Rețeta de sarmale ca la bunica →</span></a>
+    </div>
+    <section class="faq prose">
+      <h2 data-ro="Întrebări frecvente" data-en="FAQ">Întrebări frecvente</h2>
+      <details>
+        <summary data-ro="Câte sarmale pun de persoană?" data-en="How many sarmale per person?">Câte sarmale pun de persoană?</summary>
+        <p data-ro="La o masă de sărbătoare, vreo 5 sarmale medii de om (între 3 și 8, după cât de pofticioși sunt invitații). Din cele mici, moldovenești, vreo 10." data-en="At a holiday meal, about 5 medium sarmale per adult (3 to 8, depending on appetites). For the small Moldovan kind, about 10.">La o masă de sărbătoare, vreo 5 sarmale medii de om (între 3 și 8, după cât de pofticioși sunt invitații). Din cele mici, moldovenești, vreo 10.</p>
+      </details>
+      <details>
+        <summary data-ro="Câtă carne îmi trebuie pentru 100 de sarmale?" data-en="How much meat for 100 sarmale?">Câtă carne îmi trebuie pentru 100 de sarmale?</summary>
+        <p data-ro="Pentru 100 de sarmale medii, vreo 2 kg de carne tocată, cu 200 g de orez și 3–4 kg de varză murată." data-en="For 100 medium sarmale, about 2 kg of ground meat, with 200 g of rice and 3–4 kg of sour cabbage.">Pentru 100 de sarmale medii, vreo 2 kg de carne tocată, cu 200 g de orez și 3–4 kg de varză murată.</p>
+      </details>
+      <details>
+        <summary data-ro="Ce oală îmi trebuie pentru 1 kg de carne?" data-en="What size pot for 1 kg of meat?">Ce oală îmi trebuie pentru 1 kg de carne?</summary>
+        <p data-ro="Cam 6 litri, cu loc pentru afumătură și 3–4 cm liberi sus. Pentru mai mult de 2–3 kg, e mai ușor cu două oale." data-en="About 6 liters, with room for the smoked meat and 3–4 cm free at the top. For more than 2–3 kg, two pots are easier.">Cam 6 litri, cu loc pentru afumătură și 3–4 cm liberi sus. Pentru mai mult de 2–3 kg, e mai ușor cu două oale.</p>
+      </details>
+      <details>
+        <summary data-ro="De ce rotunjește calculatorul în sus?" data-en="Why does it round up?">De ce rotunjește calculatorul în sus?</summary>
+        <p data-ro="Pentru că e mai bine să-ți rămână puțină umplutură (din care faci chiftele) decât să rămâi cu foi de varză goale." data-en="Because a little leftover filling (fry it as meatballs) beats a stack of empty cabbage leaves.">Pentru că e mai bine să-ți rămână puțină umplutură (din care faci chiftele) decât să rămâi cu foi de varză goale.</p>
+      </details>
+    </section>
+    <footer>
+      <img src="/art/laughing.webp" loading="lazy" width="104" height="94" alt="">
+      <h2 data-ro="Ai calculat? Acum exersează rulatul!" data-en="Done the math? Now practice your rolling!">Ai calculat? Acum exersează rulatul!</h2>
+      <a class="play" href="/"><span data-ro="Joacă Sarmale Rulez →" data-en="Play Sarmale Rulez →">Joacă Sarmale Rulez →</span></a>
+    </footer>
+  </main>
+</body>
+</html>
