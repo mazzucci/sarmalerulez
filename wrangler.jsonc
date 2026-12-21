@@ -2,5 +2,5 @@
   // Static site: Cloudflare Workers serves ./public as assets (no server code).
   "name": "sarmalerulez",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public", "not_found_handling": "single-page-application" }
+  "assets": { "directory": "./public", "not_found_handling": "none" }
 }
