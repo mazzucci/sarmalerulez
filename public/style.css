@@ -28,6 +28,7 @@ header { position:fixed; z-index:4; top:var(--top); left:4%; width:92%; display:
 :lang(ro) #language span:first-child,:lang(en) #language span:last-child { color:#4a1d0a; background:linear-gradient(#ffebac,#f8c16d) }
 #audio { margin-left:auto }
 footer { position:fixed; bottom:var(--bottom); width:100%; text-align:center; font-size:11px; color:#ffe6c2c4; text-shadow:0 1px 4px black; letter-spacing:.06em; pointer-events:none }
+footer a { pointer-events:auto; color:#ffe6c2; text-decoration:underline; text-underline-offset:2px; padding:8px 2px }
 body:not([data-view=home]) #home,body:not([data-view=end]) #end,body:not([data-view=game]) :is(#game,#stop,#stats),[data-view=game] footer { display:none }
 #home { background:linear-gradient(#19090044,transparent 28%,transparent 78%,#200802b3) }
 .hero,.menu { position:absolute; left:50%; transform:translateX(-50%) }
