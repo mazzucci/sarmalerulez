@@ -134,7 +134,7 @@ export const lines = {
   ],
   titles: [
     ['Mână de ajutor','A helping hand'],
-    ['Ucenic la sarmale','A sarmale apprentice'], // NEW
+    ['Ucenicie la sarmale','Sarmale apprenticeship'], // gender-neutral
     ['Ajutor de nădejde','Trusted helper'],
     ['Mâini pricepute','Skilled hands'],
     ['Mâini de aur','Golden hands'],
