@@ -1,5 +1,5 @@
-import { beat } from './music.js?v=202612221230'
-import { batch, blade, cutZone, foldSpan, foldTolerance, rollBase, rise, stitchY, flight, rollZone, tuckZone, spoonsFor } from './recipe.js?v=202612221230'
+import { beat } from './music.js?v=202612221232'
+import { batch, blade, cutZone, foldSpan, foldTolerance, rollBase, rise, stitchY, flight, rollZone, tuckZone, spoonsFor } from './recipe.js?v=202612221232'
 
 export const art = {}
 const background = document.querySelector('#room')
@@ -631,24 +631,11 @@ function tucking(s) {
   const width=rollLength(s)
   const press=s.amount
   const {center}=tuckZone(s)
-  // Half the drawn roll: the ends move in as the tuck closes.
-  const end=width*(1-.1*Math.min(1,press/center)-.06*Math.max(0,press-center))*.5
   // A roll being dragged to the pot follows the finger.
   const held=s.drag && s.drag.travel>=.06 ? s.drag : null
   const cx=x+(held ? held.dx*size : 0), cy=y-(held ? held.dy*size : 0)
   sarma(s,cx,cy,width*(1-.1*Math.min(1,press/center)-.06*Math.max(0,press-center)))
   if(held) return
-  // The sides are already folded in, so the untucked ends show loose leaf, not filling; it closes as you push.
-  const open=Math.max(0,1-press/center)
-  if(open>0) for(const sign of [-1,1]) {
-    ctx.save()
-    ctx.globalAlpha=.95
-    photo('leaf',cx+sign*(end+size*.02*open),cy,size*(.06+.07*open),size*.17,sign*(.35+.3*open),2)
-    ctx.restore()
-  }
-  // Too long a press squeezes rice out at the ends.
-  const spill=Math.max(0,press-center-tuckZone(s).margin)
-  if(spill>0) for(const sign of [-1,1]) photo('filling',cx+sign*(end*.98+size*.025),cy+size*.02,size*(.05+.25*spill),size*.08,sign*.4,3)
 }
 function result(t,s,land) {
   // A thrown-away leaf shakes, holds with its reason in red, then fades before the next leaf.
