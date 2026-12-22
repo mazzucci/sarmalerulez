@@ -551,7 +551,9 @@ function leaf(t,s,discard=0) {
       const goal=size*(.17+.43*s.leaf.center)
       ctx.save()
       ctx.beginPath();ctx.ellipse(0,0,goal/2,goal*.245,0,0,2*pi)
-      ctx.setLineDash([7,6]);ctx.lineWidth=2.5;ctx.strokeStyle='#fff4cc';ctx.globalAlpha=.9;ctx.stroke()
+      // A dark dashed ring with a gold core reads on the pale sauerkraut leaf.
+      ctx.setLineDash([9,6]);ctx.lineWidth=5;ctx.strokeStyle='#5a1d0b';ctx.globalAlpha=.85;ctx.stroke()
+      ctx.lineWidth=2;ctx.strokeStyle='#ffc94d';ctx.globalAlpha=1;ctx.stroke()
       ctx.restore()
       // The latest spoonful flies in from the bowl.
       const fly=clamp((t-s.spoonAt)/.25)
