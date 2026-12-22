@@ -83,6 +83,7 @@ export const lines = {
     ['Să ne mai colindați și la anul!', 'Come sing for us again next year!']
   ],
   burst: [
+    ['Asta-i sarma sau pernă?', 'Is that a cabbage roll or a pillow?'], // RESTORED (Stelian: "this is great")
     ['Aoleu, a strănutat sarmaua!', 'Goodness, the roll sneezed!'], // RESTORED
     ['Ține orezul, că fuge!', 'Catch the rice, it’s getting away!'],
     ['Poc! Artificii cu mărar!', 'Pop! Dill fireworks!'],
