@@ -19,19 +19,15 @@ export function visits(random=Math.random) {
   return [35,80,120].map(time=>time+Math.floor(random()*15)-7)
 }
 
-// Deal from a fresh bag each round. Keep the first three offers whole,
-// then leave two to four whole leaves between damaged ones.
+// Deal from a fresh bag each round.
 export function leafPlan(random=Math.random,guided=false) {
-  let dealt=0, nextBad=3, bag=[]
-  const defects=shuffle(['half','hole','split','scrap',random()<.5 ? 'hole' : 'split'],random)
+  let dealt=0, bag=[]
   const offset=Math.floor(random()*6)
   return (time,remaining)=>{
     const mini=time>=finale || remaining<normal.portions[0]
-    let bad=null
-    if(!mini && defects.length && dealt>=nextBad) {
-      bad=defects.pop()
-      nextBad=dealt+2+Math.floor(random()*3)
-    } else dealt++
+    // Every leaf is whole: without a pick step a damaged leaf could not be avoided.
+    const bad=null
+    dealt++
     let leaf=small
     if(!mini) {
       if(!bag.length) bag=shuffle([normal,normal,normal,normal,huge],random)

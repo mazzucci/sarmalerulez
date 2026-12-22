@@ -80,10 +80,15 @@ export function arrange(game) {
       size=Math.min(size,h*.242)
       y=h*.645
     } else {
-      y=Math.max(y,Math.min(h*.65,87+Math.min(236,h*.29)+size*.675))
+      // Portrait: the steps and the meter sit on the board's rim, so the board can take nearly the full width.
+      size=Math.min((w-36)/1.434,h*.285)
+      const top=88+Math.min(190,h*.225)
+      y=Math.min(Math.max(top+size*.675,h*.5),py-dish*.5-size*.675)
     }
     coach.classList.toggle('beside',compact)
     coach.style.setProperty('--board-top',Math.round(y-size*.675)+'px')
+    for(const [name,value] of [['--bl',x-size*.717],['--br',x+size*.717],['--bcy',y],['--bh',size*1.35]])
+      coach.parentElement.style.setProperty(name,Math.round(value)+'px')
     bg.save()
     bg.shadowColor='#260902ce'
     bg.shadowBlur=17
@@ -467,7 +472,7 @@ function knife(t,s,sz) {
 }
 function leaf(t,s,discard=0) {
   const dt=t-s.since
-  const place=s.phase===0 && s.since>0 && !reduced.matches ? ease(dt/.2) : 1
+  const place=s.phase===1 && dt<.2 && s.since>0 && !reduced.matches ? ease(dt/.2) : 1
   const sz=size*s.leaf.scale*(s.leaf.bad==='scrap' ? .32 : 1)
   const cut=s.cut!==null ? s.cut*sz : sz*.5
   const drag=s.drag
@@ -581,6 +586,19 @@ function rolling(s) {
 function tucking(s) {
   const width=size*.75*s.size
   const [a,b]=s.pressure
+  // Each half of the board is a tap zone; the side that is behind glows, and two pips per side count the taps.
+  for(const i of [0,1]) {
+    const sign=i ? 1 : -1
+    const hot=s.taps[i]<=s.taps[1-i]
+    ctx.save()
+    ctx.globalAlpha=hot ? .2 : .07
+    ctx.fillStyle='#fff1c4'
+    ctx.beginPath()
+    ctx.roundRect(i ? x+size*.025 : x-size*.665,y-size*.6,size*.64,size*1.2,size*.07)
+    ctx.fill()
+    ctx.restore()
+    for(const k of [0,1]) circle(x+sign*size*(.3+k*.12),y+size*.43,Math.max(6,size*.03),s.taps[i]>=(k+1)*.5 ? '#ffd35a' : '#5b2412aa')
+  }
   sarma(s,x+(a-b)*size*.04,y,width*(1-.076*(a+b)))
   for(const i of [0,1]) {
     const sign=i ? 1 : -1

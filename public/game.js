@@ -17,7 +17,6 @@ const music = new Music()
 const fingers = new Map()
 const state = { view:'home', paused:false, line:lines.hello[0] }
 let english = false
-const subtitles=[false,true]
 const mouse=matchMedia('(pointer:fine)')
 let ready = false
 const phraseIndex = {}
@@ -67,7 +66,6 @@ function translate() {
   label('#stop',tr('Pauză','Pause'))
   label('#audio',music.muted ? tr('Pornește sunetul','Unmute') : tr('Oprește sunetul','Mute'))
   text('#close span',state.paused ? tr('Continuă','Resume') : tr('Am înțeles','Got it'))
-  $('#subtitles').checked=subtitles[+english]
   subtitle()
   if(state.view==='game') guide()
   measuredText('#challenge',challenge ? invitation() :
@@ -228,8 +226,7 @@ function subtitle() {
   const line=state.line
   $(root).hidden=!line
   text(root+' strong',line ? line[+english] : '')
-  text(root+' em',line && subtitles[+english] ? line[+!english] : '')
-  $(root+' em').lang=tr('en','ro')
+  text(root+' em','')
 }
 function challengeLine() {
   return state.line && ['close','level','ahead'].includes(state.moment?.group) && roundTime()-state.spokeAt<2.4
@@ -259,6 +256,9 @@ function speak(group,face='happy') {
   state.moment={line,face,priority,group}
   if(!state.quotes.has(line)) state.quotes.set(line,state.moment)
   $('#face').src='art/'+face+'.webp'
+  $('#talk').classList.remove('said')
+  void $('#talk').offsetWidth
+  $('#talk').classList.add('said')
   $('#moment').classList.remove('glow')
   if(priority>=6) {
     void $('#moment').offsetWidth
@@ -333,6 +333,7 @@ function guide() {
   status()
   state.matchLabel=state.matched ? tr('La fel! +25','Same size! +25') : ''
   $('#guide').classList.toggle('timed',state.phase===1 || state.phase===2)
+  $('#game').classList.toggle('timed',state.phase===1 || state.phase===2)
   const labels=names()
   const kind=state.kind==='flat' ? state.faults.at(-1) : state.kind
   state.result=labels[kind]
@@ -359,15 +360,15 @@ function guide() {
       desktop ? tr('Trage prin cercuri sau dă clic pe ele de jos în sus','Drag through the circles or click them from bottom to top') :
       tr('Glisează prin cercuri sau atinge-le de jos în sus','Slide through the circles or tap from bottom to top')],
     [tr('Îndeasă capetele','Tuck both ends'),desktop ?
-      tr('Clic pe capete, pe rând · Stânga, dreapta, stânga, dreapta','Click the ends in turn · Left, right, left, right') :
-      tr('Împinge egal până la linii sau atinge capetele alternativ, de câte două ori','Push both ends to the lines or tap each twice, alternating sides')],
+      tr('Clic stânga, apoi dreapta · De câte două ori','Click left, then right · Twice on each side') :
+      tr('Atinge stânga, apoi dreapta · De câte două ori','Tap left, then right · Twice on each side')],
     [resultLabel(kind,labels),state.award ? (state.faults.length>1 ? state.faults.slice(0,-1).map(f=>labels[f]).join(' · ')+' · ' : '')+'+'+state.award+tr(' puncte',' points') :
       state.kind==='returned' ? tr('Încearcă din nou','Try again') : cost+tr(' · Ia altă foaie',' · Take another leaf')]
   ]
   $('#guide').classList.toggle('outcome',state.phase===6)
   text('#instruction',instructions[state.phase][0])
   text('#hint',instructions[state.phase][1])
-  document.querySelectorAll('.steps i').forEach((el,i)=>el.className=i===state.phase ? 'current' : i<(state.phase===6 ? state.completed : state.phase) ? 'done':'')
+  document.querySelectorAll('.steps i').forEach((el,n)=>{const i=n+1;el.className=i===state.phase ? 'current' : i<(state.phase===6 ? state.completed : state.phase) ? 'done':''})
 }
 // The round keeps time even when the browser suspends its audio context.
 function startClock() {
@@ -392,12 +393,12 @@ function deal(t,returned=false) {
   state.guided=state.firstRound && !state.pot.length && !leaf.bad
   if(!returned && state.pot.length<3) leaf.margin+=.035
   if(state.guided) leaf.margin=Math.min(.39,1-leaf.center-.04,leaf.center-.04)
-  Object.assign(state,{leaf,family,target,phase:0,carolBonus:0,matched:false,fill:0,grams:0,lost:0,
+  Object.assign(state,{leaf,family,target,phase:1,carolBonus:0,matched:false,fill:0,grams:0,lost:0,
     since:t,hinted:false,freshFault:false,kind:null,award:0,faults:[],cut:null,folds:[0,0],stitches:[],steer:0,taps:[0,0],
     spring:null,mark:leaf.center,precise:true,size:1,spill:0,bellySide:0})
   cancelInput()
   clearLine()
-  if(state.startedAt===null) speak('pick')
+  if(state.startedAt===null) speak('trim')
   if(leaf.bad==='half' && !returned) teach('warn')
   if(family && !state.taught.has('finale')) {
     state.taught.add('finale')
@@ -417,6 +418,8 @@ function start() {
   deal(0)
   updateClock(0)
   screen('game')
+  // The knife sweeps on the round clock, so it runs from the start button.
+  startClock()
   beacon('start',again ? {l:'again'} : {})
   if(!validName(by.value)) by.value=''
   resetShare()
@@ -649,7 +652,8 @@ function begin(id,x,y) {
   const t=roundTime()
   if(!active() || t>=duration || state.phase===6 || (fingers.size && state.phase!==5)) return
   const side=+(x>0)
-  if(state.phase===5 && (Math.abs(y)>.30 || Math.abs(x)<.07 || Math.abs(x)>.64 ||
+  // Tuck: each half of the board pushes its end, one finger per side.
+  if(state.phase===5 && (Math.abs(y)>.7 || Math.abs(x)<.03 || Math.abs(x)>.75 ||
       [...fingers.values()].some(p=>p.side===side))) return
   if(state.phase===3 && state.folds[side]) return
   const p={x,y,down:t,side,dx:0,dy:0,phase:state.phase,at:blade(state,t),samples:[],travel:0}
@@ -758,15 +762,21 @@ $('#audio').onclick=()=>{
 $('#stop').onclick=()=>pause()
 $('#skip').onclick=skip
 function showHelp() {
+  $('#quit').hidden=!state.paused
   $('#manual').showModal()
   $('.instructions').scrollTop=0
 }
-$('#subtitles').onchange=e=>{
-  subtitles[+english]=e.target.checked
-  subtitle()
-}
 $('#help').onclick=showHelp
 $('#close').onclick=()=>$('#manual').close()
+// Quit from the pause menu: drop the round and go home without resuming the music.
+$('#quit').onclick=()=>{
+  state.paused=false
+  state.startedAt=null
+  cancelInput()
+  music.stop()
+  $('#manual').close()
+  screen('home')
+}
 $('#manual').onclose=()=>{
   if(state.paused) {
     if(state.startedAt!==null) {

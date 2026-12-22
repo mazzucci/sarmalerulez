@@ -56,7 +56,6 @@
         <button id="start" class="primary" disabled><svg><use href="#play"/></svg><span data-ro="Hai la rulat!" data-en="Let’s roll!"></span></button>
         <button id="help" class="link"><svg><use href="#book"/></svg><span data-ro="Cum se joacă" data-en="How to play"></span></button>
         <nav class="extras"><a href="/reteta/" data-ro="Rețeta Bunicii" data-en="Bunica’s recipe"></a> · <a href="/calculator/" data-ro="Calculator" data-en="Calculator"></a></nav>
-        <p class="credit"><span data-ro="Făcut de sărbători de" data-en="Made for the holidays by"></span> <a href="https://stelianmatei.com" target="_blank" rel="noopener">Stelian Matei</a></p>
       </div>
     </section>
     <section id="game">
@@ -71,19 +70,18 @@
         </div>
         <div id="guide">
           <div id="leaf-tag"></div>
-          <canvas id="meter" width="640" height="72" aria-hidden="true"></canvas>
-          <div class="steps">
-            <i><svg><use href="#leaf"/></svg></i>
-            <i><svg><use href="#knife"/></svg></i>
-            <i><svg><use href="#spoon"/></svg></i>
-            <i><svg><use href="#fold"/></svg></i>
-            <i><svg><use href="#roll"/></svg></i>
-            <i><svg><use href="#poke"/></svg></i>
-          </div>
           <strong id="instruction" aria-live="polite"></strong>
           <span id="hint"></span>
         </div>
       </div>
+      <div class="steps" aria-hidden="true">
+        <i><svg><use href="#knife"/></svg></i>
+        <i><svg><use href="#spoon"/></svg></i>
+        <i><svg><use href="#fold"/></svg></i>
+        <i><svg><use href="#roll"/></svg></i>
+        <i><svg><use href="#poke"/></svg></i>
+      </div>
+      <canvas id="meter" width="640" height="72" aria-hidden="true"></canvas>
     </section>
     <section id="reveal">
       <div aria-live="polite"><h2></h2><strong id="pot-count"></strong></div>
@@ -159,17 +157,17 @@
   <dialog id="manual" class="paper">
     <h2 data-ro="Cum se joacă" data-en="How to play"></h2>
     <div class="instructions" tabindex="0">
-      <p data-ro="Ai 1 kg de carne și 2:30 de la prima mișcare. Numărăm tot ce ajunge în oală." data-en="You have 1 kg of meat and 2:30 from your first move. Every roll in the pot counts."></p>
+      <p data-ro="Ai 1 kg de carne și 2:30. Numărăm tot ce ajunge în oală." data-en="You have 1 kg of meat and 2:30. Every roll in the pot counts."></p>
       <ol>
-        <li><svg><use href="#leaf"/></svg><span data-ro="Păstrează foile întregi. Dă la o parte foile rupte sau găurite." data-en="Keep whole leaves. Set torn or pierced ones aside."></span></li>
-        <li><svg><use href="#spoon"/></svg><span data-ro="Taie între linii. Ține apăsat și dă drumul pe verde, lângă semnul auriu." data-en="Cut between the lines. Hold and release in green, near the gold mark."></span></li>
+        <li><svg><use href="#knife"/></svg><span data-ro="Taie cotorul când lama e între linii." data-en="Trim the rib when the blade is between the lines."></span></li>
+        <li><svg><use href="#spoon"/></svg><span data-ro="Ține apăsat și dă drumul pe verde, lângă semnul auriu." data-en="Hold and release in green, near the gold mark."></span></li>
         <li><svg><use href="#roll"/></svg><span data-ro="Îndoaie ambele margini, rulează prin cercuri și îndeasă capetele pe rând." data-en="Fold both sides, roll up through the circles and tuck the ends in turn."></span></li>
       </ol>
-      <p class="keys" data-ro="Spațiu pentru ales, tăiat și umplut · ← → pentru tocat, îndoit și îndesat · ← → și ↑ pentru rulat" data-en="Space to keep, trim and fill · ← → to chop, fold and tuck · ← → and ↑ to roll"></p>
-      <label class="subtitle-option"><input type="checkbox" id="subtitles"><span data-ro="Subtitrare în engleză" data-en="Romanian subtitles"></span></label>
+      <p class="keys" data-ro="Spațiu pentru tăiat și umplut · ← → pentru îndoit și îndesat · ← → și ↑ pentru rulat" data-en="Space to trim and fill · ← → to fold and tuck · ← → and ↑ to roll"></p>
       <small data-ro="Numărăm anonim câte jocuri se joacă, fără cookie-uri." data-en="We count games anonymously, without cookies."></small>
     </div>
     <button id="close" class="primary"><svg><use href="#play"/></svg><span></span></button>
+    <button id="quit" class="link" hidden data-ro="Ieși din joc" data-en="Quit game"></button>
   </dialog>
 </body>
 </html>

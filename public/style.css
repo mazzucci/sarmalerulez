@@ -289,8 +289,6 @@ body:not([data-view=reveal]) #reveal,[data-view=reveal] header,[data-view=reveal
 
 em:empty { display:none }
 #talk { justify-content:center }
-.subtitle-option { display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; color:#21503d; font-weight:bold; cursor:pointer }
-#subtitles { width:20px; height:20px; accent-color:#21503d; cursor:pointer }
 #manual small { display:block; margin-top:5px; color:#79432d }
 #notices #event:not(:empty) { background:#871c16; color:#fff4cc }
 #guide.outcome #instruction { font-size:clamp(16px,2.3dvh,23px) }
@@ -390,13 +388,28 @@ em:empty { display:none }
 #end .extras { white-space:normal; line-height:1.25 }
 #end .extras a { white-space:nowrap }
 
-/* Home: the credit sits in the menu's flow (a fixed footer overlapped the links on short screens) */
 [data-view=home] footer { display:none }
-.credit { margin:0 auto; text-align:center; font-size:11px; color:#ffe6c2c4; text-shadow:0 1px 4px black; letter-spacing:.06em }
-.credit a { color:#ffe6c2; text-decoration:underline; text-underline-offset:2px; padding:3px 2px; display:inline-block }
 #home .extras { margin-top:.3dvh }
 #home .extras a { padding:4px 2px }
-@media(max-height:800px) and (orientation:portrait) { .menu { top:40.5% } }
-@media(max-height:500px) { .credit { white-space:nowrap } #home h1 { margin-bottom:1dvh } }
-.credit a { position:relative }
-.credit a::after { content:""; position:absolute; inset:-9px -6px }
+@media(max-height:500px) { #home h1 { margin-bottom:1dvh } }
+/* In-game: the steps rail and the meter sit on either side of the board (scene.js sets --bl, --br, --bcy, --bh). */
+#game > .steps { position:absolute; top:var(--bcy); left:max(17px,calc(var(--bl) - 4px)); transform:translate(-50%,-50%); flex-direction:column; --gap:12px; margin:0 }
+#game > .steps i { font-size:13px; background:#173a2fe6; box-shadow:0 2px 5px #1a0802aa }
+#game > .steps i+i::before { right:auto; left:50%; bottom:calc(100% + 4px); width:1px; height:calc(var(--gap) - 8px) }
+#game > .steps .current { background:var(--gold) }
+#game > #meter { position:absolute; top:var(--bcy); left:min(calc(100% - 17px),calc(var(--br) + 4px)); width:calc(var(--bh) * .78); height:26px; transform:translate(-50%,-50%) rotate(-90deg) }
+#game:not(.timed) > #meter { display:none }
+#guide, #coach:not(.beside) #guide, .beside #guide { height:auto; min-height:0; padding-block:9px }
+#talk.said .bubble { animation:said .5s ease-out }
+#talk.said .portrait { animation:said .5s ease-out }
+@keyframes said { 0% { scale:.9; filter:brightness(1.35) } 55% { scale:1.04 } 100% { scale:1; filter:none } }
+@media(prefers-reduced-motion:reduce) { #talk.said :is(.bubble,.portrait) { animation:none } }
+/* Home, upright screens: a column. Bunica's picture takes the free space above the menu, and the links end at a fixed gap above the bottom. */
+@media(max-aspect-ratio:11/10) {
+  #home { display:flex; flex-direction:column; align-items:center; padding:calc(var(--top) + 48px) 0 calc(var(--bottom) + 3dvh) }
+  #home .hero, #home .menu { position:relative; left:auto; top:auto; bottom:auto; transform:none }
+  #home .hero { flex:1 1 0; min-height:0; width:min(106vw,58dvh); object-fit:contain; object-position:center bottom; margin-bottom:-3.5dvh }
+  #home .menu { flex:none; z-index:1 }
+}
+#quit[hidden] { display:none }
+#quit { margin:10px auto 0; color:var(--wine); text-shadow:none; font-size:15px; min-height:44px; text-decoration:underline; text-underline-offset:3px }
