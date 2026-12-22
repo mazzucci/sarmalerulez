@@ -534,6 +534,7 @@ function reveal(t) {
   } catch { /* Private browsing may disable storage. */ }
   music.stop()
   music.effect('end')
+  revealOpened=performance.now()
   screen('reveal')
 }
 function cookingCaption() {
@@ -546,6 +547,9 @@ function cookingCaption() {
   text('#verdict',stage==='hearth' ? '' : line[+english])
   $('#cook').src='art/'+(stage==='taste' ? 'taste' : state.rank>=4 ? 'proud' : 'happy')+'.webp'
 }
+// A tap or key still in flight at the final whistle must not skip the oven ending.
+let revealOpened=0
+const skip=()=>{if(performance.now()-revealOpened>1000) finish()}
 function finish() {
   if(state.view!=='reveal') return
   state.line=tips[tipIndex]
@@ -719,7 +723,7 @@ document.addEventListener('keydown',e=>{
   if(e.repeat) return
   if(state.view==='reveal' && ['Space','Enter','Escape'].includes(e.code)) {
     e.preventDefault()
-    return finish()
+    return skip()
   }
   if(!active() || e.target.closest('button')) return
   const t=roundTime()
@@ -752,7 +756,7 @@ $('#audio').onclick=()=>{
   translate()
 }
 $('#stop').onclick=()=>pause()
-$('#skip').onclick=finish
+$('#skip').onclick=skip
 function showHelp() {
   $('#manual').showModal()
   $('.instructions').scrollTop=0
