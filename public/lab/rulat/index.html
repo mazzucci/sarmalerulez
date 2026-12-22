@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#371808">
+  <title>Rulează sarmaua · Sarmale ca la Bunica</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="rulat.css">
+  <script src="rulat.js" defer></script>
+</head>
+<body>
+  <header>
+    <a href="/">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18"/></svg>
+      Înapoi la joc
+    </a>
+    <div class="modes" role="group" aria-label="Cum arată rularea">
+      <button type="button" aria-pressed="true" disabled>3D</button>
+      <button type="button" aria-pressed="false" disabled>2D</button>
+    </div>
+  </header>
+  <main>
+    <div class="title">
+      <svg viewBox="0 0 176 24" aria-hidden="true">
+        <path d="M0 12h55m66 0h55M59 12l4-4 4 4-4 4zM109 12l4-4 4 4-4 4zM76 12l12-11 12 11-12 11z"/>
+        <path fill="currentColor" d="M83 12l5-5 5 5-5 5zM70 12l3-3 3 3-3 3zM100 12l3-3 3 3-3 3z"/>
+      </svg>
+      <h1>Rulează sarmaua</h1>
+    </div>
+    <div class="board">
+      <canvas width="820" height="850" tabindex="0" role="slider" aria-label="Rularea sarmalei"
+        aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+        aria-disabled="true" aria-describedby="hint"></canvas>
+    </div>
+    <div class="controls" aria-live="polite">
+      <span id="loading">Se pregătește foaia…</span>
+      <div id="hint" hidden>
+        <svg viewBox="0 0 58 56" aria-hidden="true">
+          <path d="M11 35V6M4 13l7-7 7 7"/>
+          <path d="M28 48c-3-6-8-9-11-15-2-4 2-6 5-4l5 4V13a3.5 3.5 0 0 1 7 0v14-6a3.5 3.5 0 0 1 7 0v7-4a3.5 3.5 0 0 1 7 0v6-3a3 3 0 0 1 6 0v9c0 6-4 10-4 14H29Z"/>
+        </svg>
+        <div><strong>Glisează în sus</strong><span>În jos, ca să desfaci foaia.</span></div>
+      </div>
+      <button id="again" type="button" hidden>Încă una</button>
+    </div>
+  </main>
+</body>
+</html>
