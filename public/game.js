@@ -1,16 +1,12 @@
-import { Music } from './music.js'
-import { load, arrange, draw, boardPoint, propAt, cookingStage, drawLineup, drawSupper, art } from './scene.js'
+import { Music } from './music.js?v=202612221015'
+import { load, arrange, draw, boardPoint, propAt, cookingStage, drawLineup, drawSupper, art } from './scene.js?v=202612221015'
 import { batch, duration, minimum, meatUsed, leafPlan, visits, fillSeconds, averagePortion, sizeOf, standardSize, zone, uniformity, rank, thresholds, titleCredit,
-  blade, cutZone, foldSpan, foldTolerance, rise, stitchY, rollZone, spoonsFor, tuckPush, tuckZone, projection, flight } from './recipe.js'
-import { shareMoment, drawDiploma, shareImage } from './moment.js'
-import { lines, tips } from './lines.js'
+  blade, cutZone, foldSpan, foldTolerance, rise, stitchY, rollZone, spoonsFor, tuckPush, tuckZone, projection, flight } from './recipe.js?v=202612221015'
+import { shareMoment, drawDiploma, shareImage } from './moment.js?v=202612221015'
+import { lines, tips } from './lines.js?v=202612221015'
 
 // Set to null to omit the entire results link.
-const ENDING_LINK = {
-  href:'https://ebbfall.com/',
-  ro:['Vrei să încerci alt joc?', 'Încearcă Ebbfall →'],
-  en:['Want to try another game?', 'Check out Ebbfall →']
-}
+const ENDING_LINK = null
 
 const $ = selector => document.querySelector(selector)
 const music = new Music()
