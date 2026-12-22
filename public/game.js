@@ -1,9 +1,9 @@
-import { Music } from './music.js?v=202612221400'
-import { load, arrange, draw, boardPoint, propAt, cookingStage, drawLineup, drawSupper, art } from './scene.js?v=202612221400'
+import { Music } from './music.js?v=202612221729'
+import { load, arrange, draw, boardPoint, propAt, eggAt, burst, cookingStage, drawLineup, drawSupper, art } from './scene.js?v=202612221729'
 import { batch, duration, minimum, meatUsed, leafPlan, visits, fillSeconds, averagePortion, sizeOf, standardSize, zone, uniformity, rank, thresholds, titleCredit,
-  blade, cutZone, foldSpan, foldTolerance, rise, rollZone, spoonsFor, projection, flight } from './recipe.js?v=202612221400'
-import { shareMoment, drawDiploma, shareImage } from './moment.js?v=202612221400'
-import { lines, tips } from './lines.js?v=202612221400'
+  blade, cutZone, foldSpan, foldTolerance, rise, rollZone, spoonsFor, projection, flight } from './recipe.js?v=202612221729'
+import { shareMoment, drawDiploma, shareImage } from './moment.js?v=202612221729'
+import { lines, tips } from './lines.js?v=202612221729'
 
 // Set to null to omit the entire results link.
 const ENDING_LINK = null
@@ -735,6 +735,14 @@ function release(id,x,y) {
 }
 board.addEventListener('pointerdown',e=>{
   if(e.button!==0 || !active()) return
+  // Easter eggs in the kitchen: a sparkle and a word from Bunica, never a game input.
+  const egg=eggAt(e.clientX,e.clientY)
+  if(egg) {
+    burst(e.clientX,e.clientY,egg,performance.now()/1000)
+    speak('egg'+egg[0].toUpperCase()+egg.slice(1),'wink',true)
+    music.effect('plop')
+    return
+  }
   board.setPointerCapture(e.pointerId)
   begin(e.pointerId,...boardPoint(e))
 })

@@ -426,3 +426,4 @@ em:empty { display:none }
 #loading div { margin-top:6px; height:6px; border-radius:3px; background:#2a0f07b3; border:1px solid #e7b66780; overflow:hidden }
 #loading i { display:block; height:100%; width:0; background:linear-gradient(90deg,#f8c16d,#ffe9a8); transition:width .2s }
 #start:disabled { filter:saturate(.55) brightness(.8); cursor:progress }
+#talk { pointer-events:auto }

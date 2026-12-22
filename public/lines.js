@@ -75,6 +75,13 @@ export const lines = {
   // End of new gameplay groups
   fill: [['Pe o foaie ca asta, vreo trei linguri, maică. Nici mai mult, nici mai puțin!', 'A leaf like this takes about three spoonfuls, dear. No more, no less!']],
   take: [['Ia o foaie din teanc, maică!', 'Take a leaf from the pile, dear!']],
+  // Easter eggs: taps on the kitchen behind the board
+  eggGarlic: [['Usturoiul e pentru musafiri… cei nepoftiți!', 'The garlic is for guests… the uninvited kind!']],
+  eggDoor: [['Păi unde pleci, maică? Avem sarmale de făcut!', 'Where are you off to, dear? We’ve got sarmale to make!']],
+  eggWindow: [['Ce tot te uiți pe geam? Colindătorii vin când sunt gata sarmalele!', 'Why stare out the window? The carolers come when the sarmale are ready!']],
+  eggFire: [['Nu băga mâna în foc, maică! Focul e pentru oală.', 'Hands out of the fire, dear! The fire is for the pot.']],
+  eggTree: [['Nu scutura bradul, maică, că-s globurile de la străbunica!', 'Don’t shake the tree, dear, those are Great-Grandma’s baubles!']],
+  eggCandles: [['Lasă lumânările, că le aprindem la masă!', 'Leave the candles, we light them at dinner!']],
   practice: [['Pe prima o facem împreună, fără grabă. Ia o foaie din teanc!', 'We’ll make the first one together, no rush. Take a leaf from the pile!']],
   small: [
     ['Foaie mică, maică! Două linguri ajung.', 'Small leaf, dear! Two spoonfuls will do.'],

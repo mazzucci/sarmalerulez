@@ -1,5 +1,5 @@
-import { beat } from './music.js?v=202612221400'
-import { batch, blade, cutZone, foldSpan, frameUnit, rise, flight, spoonsFor } from './recipe.js?v=202612221400'
+import { beat } from './music.js?v=202612221729'
+import { batch, blade, cutZone, foldSpan, frameUnit, rise, flight, spoonsFor } from './recipe.js?v=202612221729'
 
 export const art = {}
 const background = document.querySelector('#room')
@@ -25,7 +25,7 @@ export async function load(progress=()=>{}) {
   async function preload(name,folder='') {
     const img = new Image()
     // Bump when a picture changes, so returning visitors fetch the new one.
-    img.src = 'art/'+folder+name+'.webp?v=2026-12-22d'
+    img.src = 'art/'+folder+name+'.webp?v=2026-12-22e'
     await img.decode()
     progress(++loaded/total)
     return img
@@ -371,6 +371,46 @@ function beckon(p,t) {
   ctx.shadowBlur=14
   ctx.stroke()
   ctx.restore()
+}
+// Easter eggs: things in the kitchen behind the board, in the kitchen picture's own 0..1 coordinates.
+const eggs=[
+  ['garlic',0,0,.15,.25],['garlic',.93,0,1,.3],
+  ['candles',.12,.17,.3,.3],
+  ['fire',.05,.3,.31,.98],
+  ['tree',0,.15,.07,1],
+  ['door',.41,.26,.59,1],
+  ['window',.73,.05,.96,.85]
+]
+export function eggAt(cx,cy) {
+  if(cy>roomHeight*.98) return null
+  // The board and the table props keep every tap for the game.
+  if(Math.abs(cx-x)<size*.75 && Math.abs(cy-y)<size*.72) return null
+  for(const p of Object.values(props)) if(p && Math.hypot(cx-p[0],cy-p[1])<p[2]) return null
+  const u=(cx-roomLeft)/roomWidth, v=cy/roomHeight
+  const hit=eggs.find(([,a,b,c,d])=>u>=a && u<=c && v>=b && v<=d)
+  return hit ? hit[0] : null
+}
+// A small burst where the egg was found: sparks, snow or twinkles.
+const bursts=[]
+export function burst(cx,cy,kind,t) {
+  const color={fire:'#ffb347',candles:'#ffe08a',window:'#ffffff',tree:'#ff6b6b',garlic:'#fff3c4',door:'#ffd27a'}[kind] || '#ffe08a'
+  for(let i=0;i<14;i++) bursts.push({x:cx,y:cy,a:i/14*2*pi+Math.random()*.4,v:40+Math.random()*70,t,color,up:kind==='fire' || kind==='candles'})
+}
+function drawBursts(t) {
+  for(let i=bursts.length-1;i>=0;i--) {
+    const b=bursts[i], age=t-b.t
+    if(age>.9 || age<0) { bursts.splice(i,1); continue }
+    const px=b.x+Math.cos(b.a)*b.v*age, py=b.y+Math.sin(b.a)*b.v*age+(b.up ? -60 : 40)*age*age
+    ctx.save()
+    ctx.globalAlpha=1-age/.9
+    ctx.fillStyle=b.color
+    ctx.shadowColor=b.color
+    ctx.shadowBlur=8
+    ctx.beginPath()
+    ctx.arc(px,py,2.6,0,2*pi)
+    ctx.fill()
+    ctx.restore()
+  }
 }
 export function boardPoint(event) {
   return [(event.clientX-x)/size,(event.clientY-y)/size]
@@ -850,7 +890,7 @@ export function drawSupper(g,s,cy,d) {
   cookedRolls(g,s,cx,cy,d)
 }
 function cookedRolls(g,s,cx,cy,d) {
-  lining(cx,cy,d*.224,s.scraps,true,g)
+  // The chopped-cabbage lining sits under the rolls and the sauce, so a cooked pot does not show it.
   packPot(s.packed,cx,cy,d,0,true,g)
 }
 
@@ -909,6 +949,7 @@ function demonstrate(t,s) {
 }
 export function draw(t,s) {
   ctx.clearRect(0,0,w,h)
+  if(bursts.length) drawBursts(performance.now()/1000)
   if(s.view==='reveal') return revealPot(t,s)
   outside(t,s)
   if(s.view!=='game') return
