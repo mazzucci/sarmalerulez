@@ -132,7 +132,8 @@ footer h2 { margin: .5em 0 .75em; font-size: 1.75rem }
 .links li { padding: 0; margin-top: 1.15em }
 .links a { font-weight: bold; display: block; width: fit-content }
 .links a::after { content: " ↗" }
-.safety small { display: block; color: var(--muted); margin-top: 1em }
+.safety small { display: block; color: var(--muted); margin-top: 1em; line-height: 2.3 }
+.safety small a { padding: 6px 0 }
 
 /* Calculator */
 .intro { text-align: center; margin: 1.6rem auto 0 }

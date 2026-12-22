@@ -398,3 +398,5 @@ em:empty { display:none }
 #home .extras a { padding:4px 2px }
 @media(max-height:800px) and (orientation:portrait) { .menu { top:40.5% } }
 @media(max-height:500px) { .credit { white-space:nowrap } #home h1 { margin-bottom:1dvh } }
+.credit a { position:relative }
+.credit a::after { content:""; position:absolute; inset:-9px -6px }
