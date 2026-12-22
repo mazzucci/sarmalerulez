@@ -1,5 +1,5 @@
-import { beat } from './music.js?v=202612221026'
-import { batch, blade, cutZone, foldSpan, foldTolerance, rollBase, rise, stitchY, flight, rollZone, tuckZone, spoonsFor } from './recipe.js?v=202612221026'
+import { beat } from './music.js?v=202612221230'
+import { batch, blade, cutZone, foldSpan, foldTolerance, rollBase, rise, stitchY, flight, rollZone, tuckZone, spoonsFor } from './recipe.js?v=202612221230'
 
 export const art = {}
 const background = document.querySelector('#room')
@@ -408,15 +408,10 @@ function sarma(item,cx,cy,width,angle=0,cooked=false,g=ctx) {
   if(has('bulky')) cabbage(.49,.06,.43,.14,.27)
   photo(key,0,0,width,height,0,shadow,g)
   for(const side of [-1,1]) {
-    if(has('open')) {
-      cabbage(.45*side,-.025,.28,.53,side*.35)
-      g.fillStyle='#62290e'
-      g.beginPath()
-      g.ellipse(.45*side*width,0,width*.072,width*.17,0,0,2*pi)
-      g.fill()
-    }
+    // Untucked ends: the leaf flares open; the filling stays wrapped inside.
+    if(has('open')) cabbage(.45*side,-.025,.28,.53,side*.35)
     const leak=has('squeeze') && item.spill===side
-    if(leak || has('open') || (has('belly') && side===(item.bellySide || item.spill))) {
+    if(leak || (has('belly') && side===(item.bellySide || item.spill))) {
       const exposed=leak ? .31 : .18
       photo(cooked?'cooked':'filling',width*side*(leak ? .53 : .44),height*(leak ? .15 : has('open') ? 0 : .31),
         width*exposed,width*.15,leak ? side*.42 : pi/2,shadow*.6,g)
@@ -636,17 +631,24 @@ function tucking(s) {
   const width=rollLength(s)
   const press=s.amount
   const {center}=tuckZone(s)
+  // Half the drawn roll: the ends move in as the tuck closes.
+  const end=width*(1-.1*Math.min(1,press/center)-.06*Math.max(0,press-center))*.5
   // A roll being dragged to the pot follows the finger.
   const held=s.drag && s.drag.travel>=.06 ? s.drag : null
   const cx=x+(held ? held.dx*size : 0), cy=y-(held ? held.dy*size : 0)
   sarma(s,cx,cy,width*(1-.1*Math.min(1,press/center)-.06*Math.max(0,press-center)))
   if(held) return
-  // The ends open while unpressed: a little filling shows until they close.
+  // The sides are already folded in, so the untucked ends show loose leaf, not filling; it closes as you push.
   const open=Math.max(0,1-press/center)
-  if(open>0) for(const sign of [-1,1]) photo('filling',x+sign*width*.47,y,size*.07*open+2,size*.13,sign*.11,3)
+  if(open>0) for(const sign of [-1,1]) {
+    ctx.save()
+    ctx.globalAlpha=.95
+    photo('leaf',cx+sign*(end+size*.02*open),cy,size*(.06+.07*open),size*.17,sign*(.35+.3*open),2)
+    ctx.restore()
+  }
   // Too long a press squeezes rice out at the ends.
   const spill=Math.max(0,press-center-tuckZone(s).margin)
-  if(spill>0) for(const sign of [-1,1]) photo('filling',x+sign*(width*.47+size*.06),y+size*.03,size*.2*spill+4,size*.1,sign*.5,3)
+  if(spill>0) for(const sign of [-1,1]) photo('filling',cx+sign*(end*.98+size*.025),cy+size*.02,size*(.05+.25*spill),size*.08,sign*.4,3)
 }
 function result(t,s,land) {
   // A thrown-away leaf shakes, holds with its reason in red, then fades before the next leaf.
