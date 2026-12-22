@@ -82,7 +82,7 @@ export function arrange(game) {
     } else {
       // Portrait: the steps and the meter sit on the board's rim, so the board can take nearly the full width.
       size=Math.min((w-36)/1.434,h*.285)
-      const top=88+Math.min(190,h*.225)
+      const top=88+Math.min(108,h*.13)
       y=Math.min(Math.max(top+size*.675,h*.5),py-dish*.5-size*.675)
     }
     coach.classList.toggle('beside',compact)
@@ -358,7 +358,8 @@ function sarma(item,cx,cy,width,angle=0,cooked=false,g=ctx) {
   g.translate(cx,cy)
   g.rotate(angle+(has('crooked') ? -.39 : 0))
   const key=cooked ? 'cooked' : 'roll'
-  const height=width*(has('bulky') ? .56 : .45)
+  // Every fault reshapes the one roll; none adds a second roll beside it.
+  const height=width*(has('bulky') ? .58 : has('belly') ? .52 : .45)
   const shadow=Math.min(7,width*.048)
   function cabbage(u,v,a,b,theta) {
     g.save()
@@ -371,13 +372,8 @@ function sarma(item,cx,cy,width,angle=0,cooked=false,g=ctx) {
     photo(cooked ? 'cooked' : 'filling',0,.27,width*.62,width*.17,.1,0,g)
   }
   if(has('ears')) for(const sign of [-1,1]) cabbage(sign*.33,-.22,.25,.43,sign*.55)
-  if(has('bulky')) {
-    cabbage(.49,.06,.43,.14,.27)
-    photo(key,-.06*width,-.1*width,.58*width,.55*width,-.25,shadow,g)
-  }
-  if(has('belly')) photo(key,.01*width,.13*width,.57*width,.48*width,.22,shadow,g)
+  if(has('bulky')) cabbage(.49,.06,.43,.14,.27)
   photo(key,0,0,width,height,0,shadow,g)
-  if(has('crooked')) photo(key,width*.23,width*.04,width*.55,height,.34,0,g)
   for(const side of [-1,1]) {
     if(has('open')) {
       cabbage(.45*side,-.025,.28,.53,side*.35)
@@ -625,7 +621,7 @@ function result(t,s,land) {
     const width=(size*.75*(1-land)+dish*.29*land)*s.size
     sarma(s,x+(px-x)*land,y+(py-y)*land-size*.21*Math.sin(pi*land),width,land*1.3)
   }
-  textBadge(s.result,x,y-size*.41)
+  textBadge(s.award ? s.result+'  +'+s.award : s.result,x,y-size*.41)
   if(s.matched) textBadge(s.matchLabel,x,y+size*.39,'#bdff98')
 }
 export function cookingStage(age,s) {
@@ -812,7 +808,7 @@ function cookedRolls(g,s,cx,cy,d) {
 // into the board. Its clock also runs before the player starts the round.
 const hand=new Path2D('M-5 22 V0 C-5 -7 5 -7 5 0 V12 Q10 8 14 13 Q20 10 23 16 Q32 14 32 24 V34 Q32 40 26 48 H1 L-14 30 C-20 22 -12 17 -5 22 Z')
 function demonstrate(t,s) {
-  if(!s.guided || s.phase===6 || s.drag) return
+  if(!(s.guided || s.hinted) || s.phase===6 || s.drag) return
   const dt=s.startedAt===null ? performance.now()/1000 : t-s.since
   const cycle=reduced.matches ? .35 : dt%1.5
   const phase=s.phase

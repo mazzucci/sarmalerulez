@@ -8,8 +8,8 @@ import { lines, tips } from './lines.js'
 // Set to null to omit the entire results link.
 const ENDING_LINK = {
   href:'https://ebbfall.com/',
-  ro:['Stelian a făcut și Ebbfall, un joc gratuit de strategie în care un regat medieval înfruntă călători în timp din 2047.', 'Joacă Ebbfall →'],
-  en:['Stelian also made Ebbfall, a free strategy game where a medieval Kingdom fights time travelers from 2047.', 'Play Ebbfall →']
+  ro:['Vrei să încerci alt joc?', 'Încearcă Ebbfall →'],
+  en:['Want to try another game?', 'Check out Ebbfall →']
 }
 
 const $ = selector => document.querySelector(selector)
@@ -71,23 +71,19 @@ function translate() {
   subtitle()
   if(state.view==='game') guide()
   measuredText('#challenge',challenge ? invitation() :
-    tr('Câte sarmale faci din 1 kg de carne?', 'How many sarmale can you make from 1 kg of meat?'))
+    tr('Câte sarmale rulezi în 2:30?', 'How many sarmale can you roll in 2:30?'))
   if(state.view==='reveal') {
     text('#pot-count',sarmale(state.pot.length)+tr(' în oală',' in the pot'))
     state.faultLabels=names()
     cookingCaption()
   }
   label('#moment',tr('Distribuie replica Bunicii','Share Bunica’s line'))
-  label('#formats',tr('Formatul imaginii','Picture format'))
   if(state.view==='end') {
-    const n=state.projected
     text('#end h2',lines.titles[state.rank][+english])
     const used=state.remaining ? (batch-state.remaining)+' g' : '1 kg'
-    text('#total',tr('Ai folosit ','You used ')+used+tr(' de carne',' of meat'))
-    const portion=averagePortion(state.pot).toLocaleString(tr('ro','en'),{maximumFractionDigits:1})
-    measuredText('#kilo',n ? sarmale(state.pot.length)+tr(' × vreo ',' × about ')+portion+
-      tr(' g → din 1 kg ți-ar ieși vreo ',' g → from 1 kg you’d get about ')+sarmale(n)+'!' :
-      tr('Oala e goală. Cu 20 g de carne în fiecare sarma, din 1 kg ies 50.', 'The pot is empty. At 20 g of meat per roll, 1 kg makes 50.'))
+    // The round's own count leads; no per-kg estimate (portions differ from kitchen to kitchen).
+    text('#total',state.pot.length ? sarmale(state.pot.length)+tr(' în oală!',' in the pot!') : tr('Oala e goală.', 'The pot is empty.'))
+    measuredText('#kilo',tr('Ai folosit ','You used ')+used+tr(' de carne',' of meat'))
     text('#score',points(state.score))
     text('time',clock(state.elapsed))
     label('time',tr('Timp de joc','Time played'))
@@ -136,12 +132,12 @@ window.addEventListener('hashchange',()=>{
   opponent=challenger()
   translate()
 })
-const yieldHint=/^(?:[1-9]\d?|100)$/.test(query.get('kg')) ? Number(query.get('kg')) : null
+const rolledHint=/^(?:[1-9]\d?|1\d\d)$/.test(query.get('n')) ? Number(query.get('n')) : null
 if(challenge && Number(rawScore)===challenge) beacon('challenge',{l:'open'})
 
 function invitation() {
   const who=opponent || tr('Cineva','Someone')
-  const estimate=yieldHint ? tr(' (vreo ',' (about ')+sarmale(yieldHint)+tr(' din 1 kg)',' from 1 kg)') : ''
+  const estimate=rolledHint ? ' ('+sarmale(rolledHint)+')' : ''
   return who+tr(' a făcut ',' scored ')+points(challenge)+estimate+tr('. Ia să te văd!', '. Can you beat that?')
 }
 function results() {
@@ -200,18 +196,18 @@ function shareURL() {
   const url=new URL('https://sarmalerulez.ro/')
   if(state.view==='end' && state.score) {
     url.searchParams.set('r',state.score)
-    if(state.projected) url.searchParams.set('kg',state.projected)
+    if(state.pot.length) url.searchParams.set('n',state.pot.length)
     const name=validName(by.value)
     if(name) url.hash='by='+encodeURIComponent(name)
   }
   return url.href
 }
 function shareText() {
-  const n=state.projected
+  const n=state.pot.length
   const quote=state.bestLine[+english]
   return [
     tr('👵 Sunt ','👵 I’m ')+lines.titles[state.rank][+english]+'!',
-    n ? tr('🥬 Din 1 kg de carne mi-ar ieși vreo ','🥬 With 1 kg of meat I could make about ')+sarmale(n) :
+    n ? tr('🥬 Am rulat ','🥬 I rolled ')+sarmale(n)+tr(' în ',' in ')+clock(state.elapsed) :
       tr('🥬 Oala mea e goală!', '🥬 My pot is empty!'),
     '⭐ '+points(state.score)+tr(' · uniformitate ',' · uniformity ')+state.uniformity+'%',
     tr('„','“')+quote+'”',
@@ -236,9 +232,12 @@ function challengeLine() {
 function explainingBonus() {
   return state.line===lines.luck[0] && roundTime()-state.spokeAt<2.6
 }
+// A line stays up long enough to read it, even when the next leaf arrives.
+const readTime=line=>1.5+line[+english].length*.045
+const reading=()=>state.line && roundTime()-state.spokeAt<readTime(state.line)
 function clearLine() {
   // Give the first song's explanation a chance to be read between gestures.
-  if(explainingBonus() || challengeLine()) return
+  if(explainingBonus() || challengeLine() || reading()) return
   state.line=null
   subtitle()
 }
@@ -267,6 +266,11 @@ function speak(group,face='happy') {
     $('#moment').classList.add('glow')
   }
   subtitle()
+}
+// Teach after the current line has been read, so a reaction is never cut off by an instruction.
+function say(group) {
+  if(reading()) state.queued={group,leaf:state.leaf}
+  else teach(group)
 }
 function teach(group) {
   if(challengeLine() || state.taught.has(group) || (explainingBonus() && steps.includes(group))) return
@@ -402,6 +406,8 @@ function deal(t,returned=false) {
   clearLine()
   if(state.startedAt===null) speak('trim')
   if(leaf.bad==='half' && !returned) teach('warn')
+  state.queued=null
+  if(!family && leaf.name!=='normal' && state.startedAt!==null) say(leaf.name)
   if(family && !state.taught.has('finale')) {
     state.taught.add('finale')
     speak('finale','wink')
@@ -442,7 +448,7 @@ function advance(t) {
   // A fault reported by this gesture is fresh feedback for the transition.
   if(!state.freshFault) clearLine()
   state.freshFault=false
-  if(!state.faults.length && !state.family) teach(steps[state.phase])
+  if(!state.faults.length && !state.family) say(steps[state.phase])
   music.effect(['','fold','snip','plop','fold','fold'][state.phase])
   guide()
 }
@@ -526,8 +532,9 @@ function reveal(t) {
   state.elapsed=Math.min(duration,Math.floor(t))
   state.projected=projection(state.pot)
   const mean=averagePortion(state.pot)
-  state.roast=mean>=24 ? lines.hearty[Math.floor(Math.random()*lines.hearty.length)] :
-    state.pot.length>=2 && mean<=16 && state.uniformity>=85 ? lines.moldova[0] : null
+  // Normal leaves hold about 25 g: well above that is hearty, well below is Moldovan-small.
+  state.roast=mean>=30 ? lines.hearty[Math.floor(Math.random()*lines.hearty.length)] :
+    state.pot.length>=2 && mean<=19 && state.uniformity>=85 ? lines.moldova[0] : null
   beacon('end',{n:state.pot.length,kg:state.projected ?? 0,u:state.uniformity,s:state.elapsed})
   state.quick=reduced.matches
   state.stage=cookingStage(0,state)
@@ -539,8 +546,9 @@ function reveal(t) {
   } catch { /* Private browsing may disable storage. */ }
   music.stop()
   music.effect('end')
-  revealOpened=performance.now()
-  screen('reveal')
+  // Straight to the results: the cooking sequence was too many screens in a row.
+  state.view='reveal'
+  finish()
 }
 function cookingCaption() {
   const stage=state.stage
@@ -817,11 +825,11 @@ const award=$('#award')
 const certificate=$('#award canvas')
 function showDiploma(height) {
   for(const button of document.querySelectorAll('#ratios button')) button.setAttribute('aria-pressed',Number(button.dataset.height)===height)
-  const yieldText=state.projected ? tr('vreo ','about ')+state.projected+tr(' din 1 kg',' from 1 kg') : tr('Oala e goală','Empty pot')
+  const yieldText=state.pot.length ? sarmale(state.pot.length)+tr(' în ',' in ')+clock(state.elapsed) : tr('Oala e goală','Empty pot')
   drawDiploma(certificate,height,art,state.portrait,(g,y,d)=>drawSupper(g,state,y,d),{
     heading:$('#award-title').textContent,title:lines.titles[state.rank][+english],yieldText,
     score:points(state.score),quality:tr('Uniformitate ','Uniformity ')+state.uniformity+'%',
-    footer:tr('Câte sarmale faci din 1 kg de carne?', 'How many sarmale can you make from 1 kg of meat?')
+    footer:tr('Câte sarmale rulezi în 2:30?', 'How many sarmale can you roll in 2:30?')
   })
 }
 $('#diploma').onclick=()=>{
@@ -837,39 +845,10 @@ $('#send-award').onclick=()=>{
   shareImage(certificate,'diploma',shareText(),shareURL(),$('#award textarea'))
 }
 let pictureHeight=1080
+// The challenge text quotes Bunica's best line of the round.
 function makeCards() {
-  const cards=$('#cards')
-  cards.replaceChildren()
   const ranked=[...state.quotes.values()].sort((a,b)=>b.priority-a.priority)
   state.bestLine=ranked[0].line
-  const groups=new Set()
-  const distinct=ranked.filter(({group})=>{
-    if(groups.has(group)) return false
-    groups.add(group)
-    return true
-  })
-  const best=[...new Set([...distinct,...ranked])].slice(0,3)
-  for(const moment of best) {
-    const button=document.createElement('button')
-    const quote=document.createElement('span')
-    const face=art[moment.face].cloneNode()
-    face.alt=''
-    quote.dataset.ro=moment.line[0]
-    quote.dataset.en=moment.line[1]
-    button.append(face,quote,$('#moment svg').cloneNode(true))
-    button.onclick=()=>{
-      if(!saveSignature()) return
-      beacon('share',{l:'picture'})
-      shareMoment(art,moment,pictureHeight,moment.line[+english],shareURL())
-    }
-    cards.append(button)
-  }
-}
-for(const format of document.querySelectorAll('#formats button')) {
-  format.onclick=()=>{
-    pictureHeight=Number(format.dataset.height)
-    for(const b of format.parentElement.children) b.setAttribute('aria-pressed',b===format)
-  }
 }
 $('#moment').onclick=()=>{
   if(!active()) return
@@ -894,6 +873,11 @@ function frame() {
       t=roundTime()
       updateClock(t)
       hintIfIdle(t)
+      if(state.queued && !reading()) {
+        const {group,leaf}=state.queued
+        state.queued=null
+        if(leaf===state.leaf && state.phase!==6) teach(group)
+      }
       if(state.startedAt!==null) music.schedule(state.singUntil)
       if(state.hold!==null) state.amount=amountAt(t)
       const key=fingers.get('foldKey')

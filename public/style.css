@@ -413,3 +413,9 @@ em:empty { display:none }
 }
 #quit[hidden] { display:none }
 #quit { margin:10px auto 0; color:var(--wine); text-shadow:none; font-size:15px; min-height:44px; text-decoration:underline; text-underline-offset:3px }
+/* Bunica teaches: the instruction panel stays only for screen readers. */
+#game #coach #guide { position:absolute; width:1px; height:1px; min-height:0; padding:0; border:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+#coach.beside { bottom:auto; top:max(calc(var(--top) + 54px),calc(var(--board-top) + 8px)) }
+#end .extras { display:flex; flex-direction:column; align-items:center; gap:2px } #end .extras .dot { display:none }
+#ending-link { text-align:center }
+#ending-link img { display:block; width:min(100%,300px); height:auto; margin:0 auto 7px; border-radius:10px; border:1px solid #a9391c55; box-shadow:0 3px 8px #4a1d0a40 }

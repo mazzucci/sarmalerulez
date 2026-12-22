@@ -2,9 +2,9 @@ const byId = id => document.getElementById(id)
 const write = (id, value) => { byId(id).textContent = value }
 const selected = name => document.querySelector('input[name="' + name + '"]:checked').value
 const sizes = {
-  mici:  { perKg: 150, perAdult: 10, cabbage: 3, litres: 7, batch: 10 },
-  medii: { perKg: 50,  perAdult: 5,  cabbage: 2, litres: 6, batch: 5 },
-  mari:  { perKg: 40,  perAdult: 4,  cabbage: 2, litres: 6, batch: 5 }
+  mici:  { perKg: 100, perAdult: 10, cabbage: 3, litres: 7, batch: 10 },
+  medii: { perKg: 40,  perAdult: 4,  cabbage: 2, litres: 6, batch: 5 },
+  mari:  { perKg: 25,  perAdult: 3,  cabbage: 2, litres: 6, batch: 5 }
 }
 
 function calculate(amount, byGuests, size) {

@@ -3,8 +3,8 @@ export const duration = 150
 export const finale = duration-25
 export const minimum = 10
 // Grams at the two edges and center of the green fill zone.
-const huge = {portions:[30,32,34], name:'huge', scale:1.13, center:.72, margin:.14}
-const normal = {portions:[18,20,22], name:'normal', scale:1, center:.54, margin:.16}
+const huge = {portions:[33,36,39], name:'huge', scale:1.13, center:.72, margin:.14}
+const normal = {portions:[23,25,27], name:'normal', scale:1, center:.54, margin:.16}
 const small = {portions:[10,11,13], name:'small', scale:.80, center:.36, margin:.15}
 export const fillSeconds=1.25
 
