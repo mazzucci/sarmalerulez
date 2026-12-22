@@ -1,5 +1,5 @@
-import { beat } from './music.js?v=202612221232'
-import { batch, blade, cutZone, foldSpan, foldTolerance, rollBase, rise, stitchY, flight, rollZone, tuckZone, spoonsFor } from './recipe.js?v=202612221232'
+import { beat } from './music.js?v=202612221239'
+import { batch, blade, cutZone, foldSpan, foldTolerance, rollBase, rise, stitchY, flight, rollZone, tuckZone, spoonsFor } from './recipe.js?v=202612221239'
 
 export const art = {}
 const background = document.querySelector('#room')
@@ -17,11 +17,11 @@ const flakes = Array.from({length:95},()=>[Math.random(),Math.random(),Math.rand
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 
 export async function load() {
-  const files = 'kitchen table board knife pot stack bowl leaf roll burst filling happy wink proud laughing shocked carolers bunica title basket hearth supper hand lid cooked taste'
+  const files = 'kitchen table board knife pot stack bowl leaf roll roll-open roll-squeezed roll-loose burst filling happy wink proud laughing shocked carolers bunica title basket hearth supper hand lid cooked taste'
   await Promise.all(files.split(' ').map(async name=>{
     const img = new Image()
     // Bump when a picture changes, so returning visitors fetch the new one.
-    img.src = 'art/'+name+'.webp?v=2026-12-22'
+    img.src = 'art/'+name+'.webp?v=2026-12-22c'
     await img.decode()
     art[name] = img
   }))
@@ -385,12 +385,13 @@ function lining(cx,cy,r,count,cooked=false,g=ctx) {
 }
 // The same composite sprite is drawn in the hand, in flight, in both pots
 // and on the cooked dish. Faults accumulate independently.
-function sarma(item,cx,cy,width,angle=0,cooked=false,g=ctx) {
+// One sarma in its state: rolled with open ends, tucked, or squeezed (a picture for each).
+function sarma(item,cx,cy,width,angle=0,cooked=false,g=ctx,look=null) {
   const has=f=>item.faults.includes(f)
   g.save()
   g.translate(cx,cy)
   g.rotate(angle+(has('crooked') ? -.39 : 0))
-  const key=cooked ? 'cooked' : 'roll'
+  const key=cooked ? 'cooked' : look || (has('squeeze') ? 'roll-squeezed' : has('open') ? 'roll-open' : 'roll')
   // Every fault reshapes the one roll; none adds a second roll beside it.
   const height=width*(has('bulky') ? .58 : has('belly') ? .52 : .45)
   const shadow=Math.min(7,width*.048)
@@ -400,23 +401,19 @@ function sarma(item,cx,cy,width,angle=0,cooked=false,g=ctx) {
     photo('leaf',u*width,v*width,a*width,b*width,theta,shadow,g)
     g.restore()
   }
-  if(has('loose')) {
+  // Rolled loose: the picture of a sarma coming undone, its roll where the tucked roll sits.
+  const undone=!cooked && !look && has('loose')
+  if(cooked && has('loose')) {
     cabbage(0,.15,1.03,.72,.12)
-    photo(cooked ? 'cooked' : 'filling',0,.27,width*.62,width*.17,.1,0,g)
+    photo('cooked',0,.27,width*.62,width*.17,.1,0,g)
   }
   if(has('ears')) for(const sign of [-1,1]) cabbage(sign*.33,-.22,.25,.43,sign*.55)
   if(has('bulky')) cabbage(.49,.06,.43,.14,.27)
-  photo(key,0,0,width,height,0,shadow,g)
-  for(const side of [-1,1]) {
-    // Untucked ends: the leaf flares open; the filling stays wrapped inside.
-    if(has('open')) cabbage(.45*side,-.025,.28,.53,side*.35)
-    const leak=has('squeeze') && item.spill===side
-    if(leak || (has('belly') && side===(item.bellySide || item.spill))) {
-      const exposed=leak ? .31 : .18
-      photo(cooked?'cooked':'filling',width*side*(leak ? .53 : .44),height*(leak ? .15 : has('open') ? 0 : .31),
-        width*exposed,width*.15,leak ? side*.42 : pi/2,shadow*.6,g)
-    }
-  }
+  if(undone) photo('roll-loose',0,height*45/230,width,height*320/230,0,shadow,g)
+  else photo(key,0,0,width,height,0,shadow,g)
+  // An overfolded side shows a little filling bulging under the leaf.
+  for(const side of [-1,1]) if(has('belly') && side===(item.bellySide || item.spill))
+    photo(cooked?'cooked':'filling',width*side*.44,height*.31,width*.18,width*.15,pi/2,shadow*.6,g)
   g.restore()
 }
 // Stand the finished rolls on end. Length shows retained grams and the
@@ -623,7 +620,7 @@ function rolling(s) {
     ctx.fillText(i+1,u,v+1)
     ctx.restore()
   }
-  sarma(s,x+size*shift,cy,rollLength(s))
+  sarma(s,x+size*shift,cy,rollLength(s),0,false,ctx,'roll-open')
 }
 // One roll length on the board from rolling to the result; the tuck closes the ends by a tenth.
 const rollLength=s=>size*.62*(s.size || 1)
@@ -634,8 +631,16 @@ function tucking(s) {
   // A roll being dragged to the pot follows the finger.
   const held=s.drag && s.drag.travel>=.06 ? s.drag : null
   const cx=x+(held ? held.dx*size : 0), cy=y-(held ? held.dy*size : 0)
-  sarma(s,cx,cy,width*(1-.1*Math.min(1,press/center)-.06*Math.max(0,press-center)))
-  if(held) return
+  // The open ends close as you push; past the green zone the roll squeezes.
+  const w=width*(1-.1*Math.min(1,press/center)-.06*Math.max(0,press-center))
+  const closed=Math.min(1,press/center), over=clamp((press-center-tuckZone(s).margin)/.12)
+  const layers=over>0 ? [['roll',1-over],['roll-squeezed',over]] : [['roll-open',1-closed],['roll',closed]]
+  for(const [look,alpha] of layers) if(alpha>.01) {
+    ctx.save()
+    ctx.globalAlpha=alpha
+    sarma(s,cx,cy,w,0,false,ctx,look)
+    ctx.restore()
+  }
 }
 function result(t,s,land) {
   // A thrown-away leaf shakes, holds with its reason in red, then fades before the next leaf.
