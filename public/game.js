@@ -16,7 +16,9 @@ const $ = selector => document.querySelector(selector)
 const music = new Music()
 const fingers = new Map()
 const state = { view:'home', paused:false, line:lines.hello[0] }
+// The language choice is shared with the recipe and calculator pages, kept in this browser only (no cookie).
 let english = false
+try { english = localStorage.getItem('sarmale.lang')==='en' } catch { /* Storage may be blocked. */ }
 const mouse=matchMedia('(pointer:fine)')
 let ready = false
 const phraseIndex = {}
@@ -752,7 +754,12 @@ document.addEventListener('keyup',e=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 window.addEventListener('resize',()=>{if(ready)arrange(state.view==='game')})
 $('#start').onclick=$('#again').onclick=start
-$('#language').onclick=()=>{english=!english; $('#language').blur(); translate()}
+$('#language').onclick=()=>{
+  english=!english
+  try { localStorage.setItem('sarmale.lang',english ? 'en' : 'ro') } catch { /* Memory only. */ }
+  $('#language').blur()
+  translate()
+}
 $('#audio').onclick=()=>{
   music.setMuted(!music.muted)
   $('#audio use').setAttribute('href',music.muted?'#silent':'#sound')
