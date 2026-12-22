@@ -32,12 +32,31 @@ export const lines = {
     ['Cu codița asta o scoatem din oală fără furculiță!', 'With that tail we can lift it out without a fork!']
   ],
   spring: [['Până peste carne, maică! Altfel sare înapoi.', 'Right over the meat, dear, or it springs back!']],
-  belly: [['A ieșit burta peste curea. Cunosc pe cineva…', 'Belly over the belt. Reminds me of someone…']],
-  ears: [['I-au crescut urechi! De-acum bârfim în șoaptă.', 'It’s grown ears! We’ll have to whisper our gossip.']],
-  crooked: [['Asta a ieșit strâmbă, parcă a jucat hora toată noaptea!', 'This one came out crooked, like it danced the hora all night!']],
-  loose: [['S-a derulat mai repede decât lista de cumpărături de Crăciun!', 'It unrolled faster than the Christmas shopping list!']],
-  open: [['A rămas deschisă la ambele capete. Trage curentul!', 'Open at both ends. What a draft!']],
-  squeeze: [['Pe-aici îndes, pe dincolo iese! Ca pasta de dinți!', 'In one end, out the other! Just like toothpaste!']],
+  belly: [
+    ['A ieșit burta peste curea. Cunosc pe cineva…', 'Belly over the belt. Reminds me of someone…'],
+    ['Asta a mâncat bine de sărbători!', 'This one has had a good holiday feast!']
+  ],
+  ears: [
+    ['I-au crescut urechi! De-acum bârfim în șoaptă.', 'It’s grown ears! We’ll have to whisper our gossip.'],
+    ['Are urechiușe! Parcă-i iepuraș, nu sarma.', 'It has little ears! More bunny than cabbage roll.']
+  ],
+  crooked: [
+    ['Asta a ieșit strâmbă, parcă a jucat hora toată noaptea!', 'This one came out crooked, like it danced the hora all night!'],
+    ['Are o cotitură, ca ulița satului!', 'It’s got a bend in it, like the village lane!'],
+    ['Parcă ai rulat-o cu mănușile pe mâini!', 'Looks like you rolled it with your mittens on!']
+  ],
+  loose: [
+    ['S-a derulat mai repede decât lista de cumpărături de Crăciun!', 'It unrolled faster than the Christmas shopping list!'],
+    ['Se desface singură, ca un cadou legat în grabă!', 'It unwraps itself, like a present tied in a hurry!']
+  ],
+  open: [
+    ['A rămas deschisă la ambele capete. Trage curentul!', 'Open at both ends. What a draft!'],
+    ['Capetele-s larg deschise, ca ușa la colindători!', 'The ends are wide open, like the door for the carolers!']
+  ],
+  squeeze: [
+    ['Pe-aici îndes, pe dincolo iese! Ca pasta de dinți!', 'In one end, out the other! Just like toothpaste!'],
+    ['Prea tare, maică! A sărit orezul ca dopul de la șampanie!', 'Too hard, dear! The rice popped out like a champagne cork!']
+  ],
   finale: [['Facem moldovenești, cât degetul mic! Altă măsură, maică!', 'Moldovan style now, tiny as a pinky! A new size, dear!']],
   miniFirst: [['Așa mici să fie toate! Să încapă două pe furculiță.', 'Keep them this tiny! Two to a fork.']],
   trim: [
@@ -50,15 +69,16 @@ export const lines = {
   tuck: [['Îndeasă capetele bine, dar nu până iese orezul! Apoi în oală cu ea.', 'Tuck the ends in firmly, but not till the rice pops out! Then into the pot.']],
   fallback: [['Acum și la celălalt capăt, să nu fugă orezul!', 'Now the other end, before the rice escapes!']],
   // End of new gameplay groups
-  fill: [['Câte o lingură, maică, nici prea mult, nici prea puțin!', 'A spoonful at a time, dear, not too much, not too little!']],
+  fill: [['Pe o foaie ca asta, vreo trei linguri, maică. Nici mai mult, nici mai puțin!', 'A leaf like this takes about three spoonfuls, dear. No more, no less!']],
   take: [['Ia o foaie din teanc, maică!', 'Take a leaf from the pile, dear!']],
+  practice: [['Pe prima o facem împreună, fără grabă. Ia o foaie din teanc!', 'We’ll make the first one together, no rush. Take a leaf from the pile!']],
   small: [
-    ['Foaie mică, maică! Se umple repede.', 'Small leaf, dear! It fills up fast.'],
-    ['Foaie mică! Numai un pic de orez.', 'Little leaf! Just a bit of rice.']
+    ['Foaie mică, maică! Două linguri ajung.', 'Small leaf, dear! Two spoonfuls will do.'],
+    ['Foaie mică! Vreo două linguri și gata.', 'Little leaf! About two spoonfuls and that’s it.']
   ],
   huge: [
-    ['Ditamai foaia! Mai încape o lingură.', 'What a big leaf! Room for another spoonful.'],
-    ['E cât fața de masă! Mai pune, mai pune!', 'It’s a tablecloth! Keep filling!']
+    ['Ditamai foaia! Vreo patru linguri îi trebuie.', 'What a big leaf! It needs about four spoonfuls.'],
+    ['E cât fața de masă! Patru linguri, maică!', 'It’s a tablecloth! Four spoonfuls, dear!']
   ],
   first: [['Așa, maică! Ia să-i facem o soră geamănă.', 'That’s it, dear! Let’s make her a twin.']], // NEW
   big: [

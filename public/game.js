@@ -15,7 +15,7 @@ const ENDING_LINK = {
 const $ = selector => document.querySelector(selector)
 const music = new Music()
 const fingers = new Map()
-const state = { view:'home', paused:false, line:lines.hello[0] }
+const state = { view:'home', paused:false, line:lines.hello[0], recent:[] }
 // The language choice is shared with the recipe and calculator pages, kept in this browser only (no cookie).
 let english = false
 try { english = localStorage.getItem('sarmale.lang')==='en' } catch { /* Storage may be blocked. */ }
@@ -71,7 +71,7 @@ function translate() {
   subtitle()
   if(state.view==='game') guide()
   measuredText('#challenge',challenge ? invitation() :
-    tr('Câte sarmale rulezi în 2:30?', 'How many sarmale can you roll in 2:30?'))
+    tr('Câte sarmale rulezi în 2:30? Contează și cât de bine le faci!', 'How many sarmale can you roll in 2:30? How well you make them counts too!'))
   if(state.view==='reveal') {
     text('#pot-count',sarmale(state.pot.length)+tr(' în oală',' in the pot'))
     state.faultLabels=names()
@@ -167,7 +167,7 @@ const by=$('#by')
 let played=false
 try {
   by.value=validName(localStorage.getItem('sarmale.by'))
-  played=!!(localStorage.getItem('sarmale.played') || localStorage.getItem('sarmale.best') || localStorage.getItem('sarmale.tip'))
+  played=!!(localStorage.getItem('sarmale.played') || localStorage.getItem('sarmale.best') || localStorage.getItem('sarmale.best2') || localStorage.getItem('sarmale.tip'))
 } catch { /* Keep both choices in this tab if device storage is blocked. */ }
 
 function saveSignature() {
@@ -247,10 +247,15 @@ const jokes=new Set([lines.chopped[1],lines.big[1],lines.trim[1],lines.trim[2],
   lines.thin[3],lines.thin[4],lines.good[3],lines.good[7],lines.perfect[7],lines.bulky[1]])
 const humour={first:4,miniFirst:4,close:5,level:5,ahead:6,ears:10,shortCut:9,squeeze:9,scrap:8,thin:7,bulky:7,split:7,
   big:6,tiny:6,returned:6,perfect:5,good:4,streak10:8,streak5:7,streak3:6,serie:6,burst:5}
-function speak(group,face='happy') {
-  const i=phraseIndex[group] ?? 0
-  const line=lines[group][i%lines[group].length]
-  phraseIndex[group]=i+1
+function speak(group,face='happy',fresh=false) {
+  const pool=lines[group], start=phraseIndex[group] ?? 0
+  let k=0
+  // A reaction skips lines heard in the last four; when all were, Bunica stays quiet.
+  if(fresh) while(k<pool.length && state.recent.includes(pool[(start+k)%pool.length])) k++
+  if(k===pool.length) return
+  const line=pool[(start+k)%pool.length]
+  phraseIndex[group]=start+k+1
+  state.recent=[...state.recent,line].slice(-4)
   const priority=favourites.has(line) ? 15 : jokes.has(line) ? 9 : humour[group] || 1
   state.line=line
   state.spokeAt=roundTime()
@@ -345,9 +350,9 @@ function guide() {
   state.result=labels[kind]
   const leaf=state.leaf
   text('#leaf-tag',leaf.bad ? tr('Foaie stricată · bună de tocat','Damaged leaf · chop it') :
-    leaf.name==='huge' ? tr('Foaie mare · ține mai mult','Large leaf · holds more') :
-    leaf.name==='small' ? tr('Foaie mică · se umple repede','Small leaf · fills up fast') :
-    tr('Foaie mijlocie · o lingură rasă','Medium leaf · one level spoonful'))
+    leaf.name==='huge' ? tr('Foaie mare · vreo 4 linguri','Large leaf · about 4 spoonfuls') :
+    leaf.name==='small' ? tr('Foaie mică · vreo 2 linguri','Small leaf · about 2 spoonfuls') :
+    tr('Foaie mijlocie · vreo 3 linguri','Medium leaf · about 3 spoonfuls'))
   const desktop=mouse.matches
   const side=state.folds[0] ? tr('Trage dreapta peste carne','Drag the right over the filling') :
     state.folds[1] ? tr('Trage stânga peste carne','Drag the left over the filling') :
@@ -378,7 +383,7 @@ function startClock() {
   music.start()
 }
 // Play time leaves out the moments a finished or thrown-away sarma is on show.
-function playTime(t) { return t-state.idle-(state.phase===6 ? t-state.since : 0) }
+function playTime(t) { return state.guided ? 0 : t-state.idle-(state.phase===6 ? t-state.since : 0) }
 function roundTime() { return state.startedAt===null ? 0 : ((state.paused ? state.pausedAt : performance.now())-state.startedAt)/1000 }
 function active() { return state.view==='game' && !state.paused }
 function cancelInput() {
@@ -388,6 +393,8 @@ function cancelInput() {
 }
 function deal(t,returned=false) {
   if(state.phase===6) state.idle+=t-state.since
+  // After the practice sarma the round clock starts from 2:30.
+  if(state.guided) state.idle=t
   const leaf=returned ? state.leaf : state.next(playTime(t),state.remaining)
   const family=+(leaf.name==='small')
   const target=standardSize(leaf)
@@ -399,7 +406,7 @@ function deal(t,returned=false) {
     spring:null,mark:leaf.center,precise:true,size:1,spill:0,bellySide:0})
   cancelInput()
   clearLine()
-  if(state.startedAt===null) speak('take')
+  if(state.startedAt===null) speak(state.guided ? 'practice' : 'take')
   if(leaf.bad==='half' && !returned) teach('warn')
   state.queued=null
   if(!family && leaf.name!=='normal' && state.startedAt!==null) say(leaf.name)
@@ -416,7 +423,7 @@ function start() {
   played=true
   try { localStorage.setItem('sarmale.played','1') } catch { /* Memory only. */ }
   Object.assign(state,{firstRound,firstGood:false,paused:false,startedAt:null,remaining:batch,score:0,perfect:0,pot:[],line:null,
-    streak:0,visit:0,seconds:0,idle:0,phase:0,singUntil:0,visits:visits(),next:leafPlan(Math.random,firstRound),taught:new Set(),quotes:new Map(),scraps:0,left:null})
+    streak:0,visit:0,seconds:0,idle:0,phase:0,guided:false,recent:[],singUntil:0,visits:visits(),next:leafPlan(Math.random,firstRound),taught:new Set(),quotes:new Map(),scraps:0,left:null})
   phraseIndex.burst=0
   deal(0)
   updateClock(0)
@@ -455,7 +462,7 @@ function fault(kind,side=0) {
     state.spill=side
     state.lost+=3
   }
-  speak(kind,'laughing')
+  speak(kind,'laughing',true)
   state.freshFault=true
 }
 function result(t,kind,wait) {
@@ -478,7 +485,7 @@ function discard(t,kind) {
   if(kind==='chopped') { state.award=20; state.score+=state.award }
   else if(kind!=='returned') state.streak=0
   if(kind!=='returned') state.scraps++
-  speak(kind,kind==='chopped' ? 'proud' : kind==='hole' || kind==='burst' ? 'shocked' : 'laughing')
+  speak(kind,kind==='chopped' ? 'proud' : kind==='hole' || kind==='burst' ? 'shocked' : 'laughing',true)
   music.effect(kind==='chopped' || kind==='shortCut' ? 'snip' : 'flat')
   if(kind==='burst' && !reduced.matches) board.animate([0,-5,4,-3,2,0].map(dx=>({transform:'translateX('+dx+'px)'})),{duration:190})
   result(t,kind,kind==='chopped' || kind==='returned' ? .10 : 1.5)
@@ -505,8 +512,8 @@ function resolveRoll(t) {
     }
     const reaction=!standard ? size>target ? 'big' : 'tiny' : first ? family ? 'miniFirst' : 'first' :
       [3,5,10].includes(state.streak) ? 'streak'+state.streak : state.streak===2 ? 'serie' : kind
-    speak(reaction,state.precise ? 'proud' : 'happy')
-  } else if(!state.line || state.moment.group!==faults.at(-1)) speak(faults.at(-1),'laughing')
+    speak(reaction,state.precise ? 'proud' : 'happy',true)
+  } else if(!state.line || state.moment.group!==faults.at(-1)) speak(faults.at(-1),'laughing',true)
   music.effect(kind)
   if(!reduced.matches) {
     try { navigator.vibrate?.(12) } catch { /* Optional feedback. */ }
@@ -536,9 +543,10 @@ function reveal(t) {
   state.stage=cookingStage(0,state)
   state.best=0
   try {
-    const best=Number(localStorage.getItem('sarmale.best'))
+    // Records from before the December 22 scoring changes stay under the old key.
+    const best=Number(localStorage.getItem('sarmale.best2'))
     if(Number.isSafeInteger(best) && best>0) state.best=best
-    if(state.score>state.best) localStorage.setItem('sarmale.best',String(state.score))
+    if(state.score>state.best) localStorage.setItem('sarmale.best2',String(state.score))
   } catch { /* Private browsing may disable storage. */ }
   music.stop()
   music.effect('end')
@@ -568,6 +576,9 @@ function finish() {
   $('#end img').src='art/'+state.portrait+'.webp'
   makeCards()
   screen('end')
+  // A tap still in flight at the final whistle must not press a results button.
+  document.body.dataset.settling=''
+  setTimeout(()=>delete document.body.dataset.settling,1000)
   $('.result').scrollTop=0
 }
 function pause(dialog=true) {
@@ -825,7 +836,7 @@ function showDiploma(height) {
   for(const button of document.querySelectorAll('#ratios button')) button.setAttribute('aria-pressed',Number(button.dataset.height)===height)
   const yieldText=state.pot.length ? sarmale(state.pot.length)+tr(' în ',' in ')+clock(state.elapsed) : tr('Oala e goală','Empty pot')
   drawDiploma(certificate,height,art,state.portrait,(g,y,d)=>drawSupper(g,state,y,d),{
-    heading:$('#award-title').textContent,title:lines.titles[state.rank][+english],yieldText,
+    heading:$('#award-title').textContent,title:(validName(by.value) ? validName(by.value)+' — ' : '')+lines.titles[state.rank][+english],yieldText,
     score:points(state.score),quality:tr('Uniformitate ','Uniformity ')+state.uniformity+'%',
     footer:tr('Câte sarmale rulezi în 2:30?', 'How many sarmale can you roll in 2:30?')
   })
