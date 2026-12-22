@@ -315,7 +315,7 @@ function status() {
   text('#count',state.pot.length)
 }
 function updateClock(t) {
-  const left=Math.max(0,Math.ceil(duration-t))
+  const left=Math.max(0,Math.ceil(duration-playTime(t)))
   if(left!==state.left) {
     state.left=left
     text('#clock-left',clock(left))
@@ -380,6 +380,8 @@ function startClock() {
   state.startedAt=performance.now()
   music.start()
 }
+// Play time leaves out the moments a finished or thrown-away sarma is on show.
+function playTime(t) { return t-state.idle-(state.phase===6 ? t-state.since : 0) }
 function roundTime() { return state.startedAt===null ? 0 : ((state.paused ? state.pausedAt : performance.now())-state.startedAt)/1000 }
 function active() { return state.view==='game' && !state.paused }
 function cancelInput() {
@@ -389,7 +391,8 @@ function cancelInput() {
   state.drag=null
 }
 function deal(t,returned=false) {
-  const leaf=returned ? state.leaf : state.next(t,state.remaining)
+  if(state.phase===6) state.idle+=t-state.since
+  const leaf=returned ? state.leaf : state.next(playTime(t),state.remaining)
   const family=+(leaf.name==='small')
   const target=standardSize(leaf)
   state.guided=state.firstRound && !state.pot.length && !leaf.bad
@@ -417,7 +420,7 @@ function start() {
   played=true
   try { localStorage.setItem('sarmale.played','1') } catch { /* Memory only. */ }
   Object.assign(state,{firstRound,firstGood:false,paused:false,startedAt:null,remaining:batch,score:0,perfect:0,pot:[],line:null,
-    streak:0,visit:0,seconds:0,singUntil:0,visits:visits(),next:leafPlan(Math.random,firstRound),taught:new Set(),quotes:new Map(),scraps:0,left:null})
+    streak:0,visit:0,seconds:0,idle:0,phase:0,singUntil:0,visits:visits(),next:leafPlan(Math.random,firstRound),taught:new Set(),quotes:new Map(),scraps:0,left:null})
   phraseIndex.burst=0
   deal(0)
   updateClock(0)
@@ -481,7 +484,7 @@ function discard(t,kind) {
   speak(kind,kind==='chopped' ? 'proud' : kind==='hole' || kind==='burst' ? 'shocked' : 'laughing')
   music.effect(kind==='chopped' || kind==='shortCut' ? 'snip' : 'flat')
   if(kind==='burst' && !reduced.matches) board.animate([0,-5,4,-3,2,0].map(dx=>({transform:'translateX('+dx+'px)'})),{duration:190})
-  result(t,kind,kind==='chopped' || kind==='returned' ? .10 : .53)
+  result(t,kind,kind==='chopped' || kind==='returned' ? .10 : 1.5)
 }
 function resolveRoll(t) {
   const good=!state.faults.length
@@ -511,7 +514,7 @@ function resolveRoll(t) {
   if(!reduced.matches) {
     try { navigator.vibrate?.(12) } catch { /* Optional feedback. */ }
   }
-  result(t,kind,state.family ? .15 : good ? .37 : .57)
+  result(t,kind,state.family ? .6 : good ? .95 : 1.2)
 }
 function reveal(t) {
   cancelInput()
@@ -525,7 +528,7 @@ function reveal(t) {
   state.examples=[...examples]
   state.uniformity=uniformity(state.pot)
   state.rank=rank(state.pot,state.uniformity)
-  state.elapsed=Math.min(duration,Math.floor(t))
+  state.elapsed=Math.min(duration,Math.floor(playTime(t)))
   state.projected=projection(state.pot)
   const mean=averagePortion(state.pot)
   // Normal leaves hold about 25 g: well above that is hearty, well below is Moldovan-small.
@@ -650,7 +653,7 @@ const board=$('#scene')
 function begin(id,x,y) {
   startClock()
   const t=roundTime()
-  if(!active() || t>=duration || state.phase===6 || fingers.size) return
+  if(!active() || playTime(t)>=duration || state.phase===6 || fingers.size) return
   const side=+(x>0)
   if(state.phase===3 && state.folds[side]) return
   const p={x,y,down:t,side,dx:0,dy:0,phase:state.phase,at:blade(state,t),samples:[],travel:0}
@@ -675,7 +678,7 @@ function move(p,x,y) {
 }
 function release(id,x,y) {
   const p=fingers.get(id), t=roundTime()
-  if(!p || !active() || p.phase!==state.phase || t>=duration) return
+  if(!p || !active() || p.phase!==state.phase || playTime(t)>=duration) return
   updateClock(t)
   move(p,x,y)
   fingers.delete(id)
@@ -722,7 +725,7 @@ document.addEventListener('keydown',e=>{
   if(!active() || e.target.closest('button')) return
   const t=roundTime()
   if(e.code==='Escape') { e.preventDefault(); return pause() }
-  if(t>=duration || fingers.size) return
+  if(playTime(t)>=duration || fingers.size) return
   if(e.code==='Space' && (state.phase<3 || state.phase===5)) { e.preventDefault(); begin('key',0,0) }
   const dir=e.code==='ArrowRight' ? 1 : e.code==='ArrowLeft' ? -1 : 0
   if(state.phase===4) {
@@ -861,7 +864,7 @@ function frame() {
       if(state.hold!==null) state.amount=amountAt(t)
       const key=fingers.get('foldKey')
       if(key) key.dx=keyTravel(key,t)
-      if(t>=duration) reveal(t)
+      if(playTime(t)>=duration) reveal(t)
       else if(state.phase===6 && t-state.since>=state.show+flight(state)) {
         if(state.remaining<minimum) reveal(t)
         else {

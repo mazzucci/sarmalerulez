@@ -87,8 +87,9 @@ export function rank(pot,match) {
 // Geometry uses board units, shared by input and canvas. The moving edge
 // of the knife travels from the stem up the leaf and back without a timeout.
 export function blade(s,t) {
-  const pass=s.family ? .60 : 1.05
-  return .51-.54*(1-Math.abs((Math.max(0,t-s.since-(s.family ? .03 : .12))/pass)%2-1))
+  // One steady on-screen speed: the sweep is drawn at the leaf's scale.
+  const pass=1.05*s.leaf.scale
+  return .51-.54*(1-Math.abs((Math.max(0,t-s.since-.12)/pass)%2-1))
 }
 export const cutMargin=.098
 export const cutZone=s=>s.guided ? .214 : cutMargin

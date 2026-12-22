@@ -20,7 +20,8 @@ export async function load() {
   const files = 'kitchen table board knife pot stack bowl leaf roll burst filling happy wink proud laughing shocked carolers bunica title basket hearth supper hand lid cooked taste'
   await Promise.all(files.split(' ').map(async name=>{
     const img = new Image()
-    img.src = 'art/'+name+'.webp'
+    // Bump when a picture changes, so returning visitors fetch the new one.
+    img.src = 'art/'+name+'.webp?v=2026-12-22'
     await img.decode()
     art[name] = img
   }))
@@ -82,7 +83,7 @@ export function arrange(game) {
     } else {
       // Portrait: the steps and the meter sit on the board's rim, so the board can take nearly the full width.
       size=Math.min((w-36)/1.434,h*.285)
-      const top=88+Math.min(108,h*.13)
+      const top=88+Math.min(108,h*.13)+32
       y=Math.min(Math.max(top+size*.675,h*.5),py-dish*.5-size*.675)
     }
     coach.classList.toggle('beside',compact)
@@ -515,7 +516,9 @@ function leaf(t,s,discard=0) {
     const width=size*2*foldTolerance(s)
     if(s.phase===3 || s.hold!==null) {
       const d=s.phase===3 ? width : size*(.17+.43*s.amount)
-      photo('filling',0,0,d,d*.49,0,6)
+      // An overfolded flap squeezes the filling toward the open side, still in one piece.
+      const pushed=s.phase===3 && s.spill
+      photo('filling',pushed ? s.spill*sz*.1 : 0,0,d*(pushed ? 1.3 : 1),d*.49,0,6)
     }
     if(s.phase===3) {
       for(let i=0;i<2;i++) {
@@ -526,7 +529,6 @@ function leaf(t,s,discard=0) {
         ctx.restore()
         if(!s.folds[i]) arrow(sign*foldSpan(s)*size*(1-clamp(folds[i])),0,i ? pi : 0,size/228)
       }
-      if(s.spill) photo('filling',s.spill*sz*.29,.055*sz,.21*sz,.12*sz)
       circle(0,0,6,'#944421')
     }
   }
@@ -595,6 +597,14 @@ function tucking(s) {
   if(spill>0) for(const sign of [-1,1]) photo('filling',x+sign*(width*.47+size*.06),y+size*.03,size*.2*spill+4,size*.1,sign*.5,3)
 }
 function result(t,s,land) {
+  // A thrown-away leaf shakes, holds with its reason in red, then fades before the next leaf.
+  const lost=!s.award && s.kind!=='returned'
+  const dt=t-s.since
+  ctx.save()
+  if(lost && !reduced.matches) {
+    ctx.translate(Math.sin(dt*42)*7*Math.max(0,1-dt/.45),0)
+    ctx.globalAlpha=clamp((s.show+flight(s)-dt)/.35)
+  }
   if(s.kind==='burst') photo('burst',x,y,size*.86,size*.59,.12,9)
   else if(s.kind==='thin') {
     // Just cabbage: a roll of the usual length, flat and thin.
@@ -605,7 +615,8 @@ function result(t,s,land) {
     const width=rollLength(s)*.9*(1-land)+dish*.29*land*s.size
     sarma(s,x+(px-x)*land,y+(py-y)*land-size*.21*Math.sin(pi*land),width,land*1.3)
   }
-  textBadge(s.award ? s.result+'  +'+s.award : s.result,x,y-size*.41)
+  ctx.restore()
+  textBadge(s.award ? s.result+'  +'+s.award : s.result,x,y-size*.41,lost ? '#ffb4a2' : undefined)
   if(s.matched) textBadge(s.matchLabel,x,y+size*.39,'#bdff98')
 }
 export function cookingStage(age,s) {

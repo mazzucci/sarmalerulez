@@ -50,7 +50,7 @@ h1 span::after,.says::after { transform:scaleX(-1) }
 #stats img { width:2em; transform:rotate(-20deg) }
 #stats svg { color:var(--gold); width:1em }
 time { font-weight:bold }
-#coach { position:absolute; left:50%; transform:translateX(-50%); bottom:calc(100% - var(--board-top) + 7px); width:min(94%,490px); display:grid; gap:7px }
+#coach { position:absolute; left:50%; transform:translateX(-50%); bottom:calc(100% - var(--board-top) + 38px); width:min(94%,490px); display:grid; gap:7px }
 #talk { display:flex; align-items:center; gap:10px }
 .portrait { width:min(23vw,11dvh,128px); aspect-ratio:1; flex-shrink:0; border-radius:50%; background:radial-gradient(#fbd984,#914021); border:3px solid #ffdb8c; overflow:hidden; box-shadow:0 3px 9px #270c03aa }
 .portrait img { width:119%; margin:0 -9.5% }
@@ -397,7 +397,8 @@ em:empty { display:none }
 #game > .steps i { font-size:13px; background:#173a2fe6; box-shadow:0 2px 5px #1a0802aa }
 #game > .steps i+i::before { right:auto; left:50%; bottom:calc(100% + 4px); width:1px; height:calc(var(--gap) - 8px) }
 #game > .steps .current { background:var(--gold) }
-#game > #meter { position:absolute; top:var(--bcy); left:min(calc(100% - 17px),calc(var(--br) + 4px)); width:calc(var(--bh) * .78); height:26px; transform:translate(-50%,-50%) rotate(-90deg) }
+/* The meter lies across the top of the board, clear of a right thumb on the board. */
+#game > #meter { position:absolute; top:calc(var(--bcy) - var(--bh) / 2 - 17px); left:calc((var(--bl) + var(--br)) / 2); width:min(calc((var(--br) - var(--bl)) * .82),340px); height:24px; transform:translate(-50%,-50%) }
 #game:not(.timed) > #meter { display:none }
 #guide, #coach:not(.beside) #guide, .beside #guide { height:auto; min-height:0; padding-block:9px }
 #talk.said .bubble { animation:said .5s ease-out }
