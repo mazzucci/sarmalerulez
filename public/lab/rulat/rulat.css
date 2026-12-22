@@ -43,7 +43,7 @@ button, a {
   border-radius: 40px;
 }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px }
-a, .modes {
+a, .modes, .sizes {
   display: flex;
   align-items: center;
   height: 44px;
@@ -53,9 +53,10 @@ a, .modes {
 }
 a { padding: 0 16px 0 12px; gap: 8px }
 a svg { width: 20px; color: var(--gold); stroke-width: 2.5 }
-.modes { padding: 4px; border-radius: 40px }
-.modes button { height: 100%; min-width: 47px; color: #f7ddbe }
-.modes [aria-pressed=true] { color: #49200e; background: linear-gradient(#ffe8ab, #efb65c); box-shadow: 0 1px 4px #1b0805 }
+.modes, .sizes { padding: 4px; border-radius: 40px }
+.modes button, .sizes button { height: 100%; min-width: 47px; color: #f7ddbe }
+button[aria-pressed=true] { color: #49200e; background: linear-gradient(#ffe8ab, #efb65c); box-shadow: 0 1px 4px #1b0805 }
+.sizes button { min-width: 77px; padding: 0 14px; font-size: 14px }
 main {
   display: grid;
   place-items: center;
@@ -64,8 +65,7 @@ main {
   text-shadow: 0 2px 3px #280902, 0 3px 12px #1d0603a8;
 }
 .title { padding-top: min(5dvh, 48px); text-align: center }
-.title svg { width: 42%; max-width: 170px; color: var(--gold); stroke-width: 1.6; margin: 0 auto 10px }
-h1 { font: bold clamp(31px, min(10.2vw, 5.6dvh), 60px)/1.1 Georgia, serif; margin: 0; letter-spacing: -.025em }
+h1 { font: bold clamp(31px, min(9.3vw, 5.6dvh), 60px)/1.1 Georgia, serif; margin: 0; letter-spacing: -.025em }
 .board {
   width: var(--board);
   aspect-ratio: 820/850;
@@ -73,40 +73,42 @@ h1 { font: bold clamp(31px, min(10.2vw, 5.6dvh), 60px)/1.1 Georgia, serif; margi
   filter: drop-shadow(0 10px 12px #1f0806a3);
 }
 canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; border-radius: 9% }
+canvas[data-step="0"] { cursor: pointer }
 canvas:active { cursor: grabbing }
 canvas[aria-disabled=true] { cursor: default }
 .controls {
   height: 100%;
   display: grid;
-  align-items: center;
-  padding-bottom: min(5dvh, 46px);
+  place-items: center;
+  align-content: center;
+  gap: clamp(14px, 3dvh, 30px);
+  padding-bottom: env(safe-area-inset-bottom);
   font-size: clamp(15px, 1.8dvh, 18px);
 }
 #hint { display: flex; gap: 16px; align-items: center }
 #hint svg { color: var(--gold); width: clamp(44px, 6.4dvh, 66px); stroke-width: 2.4; filter: drop-shadow(0 2px 2px #220704) }
-#hint svg path:first-child { animation: slide 1.75s ease-in-out infinite }
 @keyframes slide { 0%, 65%, 100% { transform: translateY(6px) } 35% { transform: translateY(-3px) } }
-@media (prefers-reduced-motion: reduce) { #hint svg path:first-child { animation: none } }
+
 strong { display: block; font: bold clamp(22px, 3.1dvh, 32px)/1.25 Georgia, serif; margin-bottom: 3px }
 #hint span { color: #ffdfad }
-#again {
+.action {
   position: relative;
   border: 2px solid var(--gold);
-  padding: 0 50px;
+  padding: 0 36px;
   height: clamp(50px, 7.5dvh, 68px);
   background: linear-gradient(#e54831, #c72919 35%, #ab100d 95%);
   font: bold clamp(22px, 3dvh, 30px) Georgia, serif;
   text-shadow: 0 2px #7b1907;
   box-shadow: inset 0 2px 3px #fff5, 0 4px #651408, 0 7px 13px #27090499;
 }
-#again::after { content: ""; position: absolute; inset: 5px; border: 1.5px dashed #ffe2a6c4; border-radius: inherit }
-#again:active { transform: translateY(2px) }
+.action::after { content: ""; position: absolute; inset: 5px; border: 1.5px dashed #ffe2a6c4; border-radius: inherit }
+.action:active { transform: translateY(2px) }
 @media (hover: hover) { a:hover, button:hover { filter: brightness(1.13) } }
 @media (max-aspect-ratio: 1/1) {
   :root { --board: min(97vw, 58dvh) }
   .title { padding-top: 54px }
 }
-@media (max-height: 680px) { .title svg { display: none } }
+
 @media (max-height: 580px) and (orientation: portrait) {
   :root { --board: min(97vw, 55dvh) }
 }
@@ -115,7 +117,8 @@ strong { display: block; font: bold clamp(22px, 3.1dvh, 32px)/1.25 Georgia, seri
   main { width: 98%; grid-template-rows: 1fr 1fr; grid-template-columns: 1fr auto; gap: 16px }
   .board { grid-area: 1 / 2 / 3 / 3 }
   header { right: calc(var(--board) + 4vw); top: 10px }
-  .title { align-self: end; padding: 0 }
+  .title { align-self: end; padding: 0 0 min(3dvh, 12px) }
+  .sizes button { min-width: 60px; font-size: 13px; padding: 0 10px }
   h1 { font-size: min(5vw, 9dvh) }
   .controls { align-self: start; height: auto; padding: 0 }
   #hint { gap: 8px; font-size: 13px }
@@ -123,4 +126,61 @@ strong { display: block; font: bold clamp(22px, 3.1dvh, 32px)/1.25 Georgia, seri
   strong { font-size: 19px }
   a { font-size: 13px; padding: 0 9px; gap: 4px }
   .modes button { min-width: 38px }
+}
+ol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto clamp(9px, 1.6dvh, 16px);
+  padding: 0;
+  list-style: none;
+  gap: 38px;
+  color: #ffe4b1;
+}
+li {
+  width: 28px;
+  height: 28px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 1px solid #dfa762;
+  background: #431e0e;
+  border-radius: 50%;
+  font: bold 16px Georgia, serif;
+  box-shadow: 0 2px 4px #27050288;
+}
+li + li::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  width: 40px;
+  height: 1px;
+  background: #dfa762;
+}
+li[aria-current], li.past {
+  color: #502509;
+  background: linear-gradient(#ffe9b7, #eeb35d);
+  text-shadow: none;
+}
+li[aria-current] { outline: 1px solid var(--gold); outline-offset: 3px }
+#fill { display: flex; align-items: center; gap: 13px; padding: 0 30px 0 20px }
+#fill img { filter: drop-shadow(0 3px 2px #4b0f07a0); transform: rotate(-12deg) }
+#hint #up, #hint.roll #left, #hint.roll #right, #hint.left #right, #hint.right #left { display: none }
+#hint.roll #up { display: block; animation: slide 1.75s ease-in-out infinite }
+#left, #right { animation: fold 1.75s ease-in-out infinite }
+#right { --direction: -1 }
+@keyframes fold { 0%, 65%, 100% { transform: none } 35% { transform: translateX(calc(5px * var(--direction, 1))) } }
+@media (prefers-reduced-motion: reduce) { #hint svg path { animation: none !important } }
+@media (max-height: 740px) {
+  ol { display: none }
+  .controls { gap: 14px }
+  .sizes { height: 40px }
+}
+@media (min-width: 580px) and (min-height: 581px) and (max-height: 820px) {
+  :root { --board: 57dvh }
+}
+@media (max-width: 350px), (max-height: 480px) {
+  #fill { padding: 0 20px; gap: 7px; font-size: 19px }
+  #fill img { width: 46px; height: auto }
+  #hint { font-size: 13px; gap: 9px }
 }
