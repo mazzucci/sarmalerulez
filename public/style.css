@@ -386,3 +386,12 @@ em:empty { display:none }
 .extras { white-space:nowrap; margin:.6dvh auto 0; text-align:center; font-size:clamp(13px,1.7dvh,15px); color:#ffe6c2; text-shadow:0 1px 4px #1d0500 }
 .extras a { color:#ffe6c2; text-decoration:underline; text-underline-offset:2px; display:inline-block; padding:6px 2px }
 #end .extras, #end .extras a { color:var(--wine); text-shadow:none }
+
+/* Home: the credit sits in the menu's flow (a fixed footer overlapped the links on short screens) */
+[data-view=home] footer { display:none }
+.credit { margin:0 auto; text-align:center; font-size:11px; color:#ffe6c2c4; text-shadow:0 1px 4px black; letter-spacing:.06em }
+.credit a { color:#ffe6c2; text-decoration:underline; text-underline-offset:2px; padding:3px 2px; display:inline-block }
+#home .extras { margin-top:.3dvh }
+#home .extras a { padding:4px 2px }
+@media(max-height:800px) and (orientation:portrait) { .menu { top:40.5% } }
+@media(max-height:500px) { .credit { white-space:nowrap } #home h1 { margin-bottom:1dvh } }
