@@ -1,5 +1,5 @@
-import { beat } from './music.js?v=202612221239'
-import { batch, blade, cutZone, foldSpan, foldTolerance, rollBase, rise, stitchY, flight, rollZone, tuckZone, spoonsFor } from './recipe.js?v=202612221239'
+import { beat } from './music.js?v=202612221249'
+import { batch, blade, cutZone, foldSpan, foldTolerance, rollBase, rise, stitchY, flight, rollZone, spoonsFor } from './recipe.js?v=202612221249'
 
 export const art = {}
 const background = document.querySelector('#room')
@@ -219,7 +219,6 @@ function ingredients(t,s) {
   const toPot=s.kind && s.kind!=='chopped' && s.award && !reduced.matches
   const d = dish*(1+(toPot ? .06*Math.sin(land*pi) : 0))
   props.pot=[px,py,d*.5]
-  if(s.view==='game' && s.phase===5 && s.taps) beckon(props.pot,t)
   photo('pot',px,py,d,d,0,13)
   ctx.save()
   ctx.beginPath()
@@ -258,7 +257,7 @@ function arrow(cx,cy,angle,scale) {
 const bladePosition=(s,t)=>s.drag?.at ?? blade(s,t)
 function meter(t,s) {
   const cutting=s.phase===1
-  const zone=s.phase===5 ? tuckZone(s) : s.leaf
+  const zone=s.leaf
   const center=cutting ? (.51-s.leaf.fork)/.54 : zone.center
   const margin=cutting ? cutZone(s)/.54 : zone.margin
   const value=cutting ? (.51-bladePosition(s,t))/.54 : s.amount
@@ -624,22 +623,20 @@ function rolling(s) {
 }
 // One roll length on the board from rolling to the result; the tuck closes the ends by a tenth.
 const rollLength=s=>size*.62*(s.size || 1)
-function tucking(s) {
-  const width=rollLength(s)
-  const press=s.amount
-  const {center}=tuckZone(s)
-  // A roll being dragged to the pot follows the finger.
+// Each end of the roll is open or tucked on its own; an open end glows for a push.
+function tucking(t,s) {
+  const width=rollLength(s)*.92
   const held=s.drag && s.drag.travel>=.06 ? s.drag : null
   const cx=x+(held ? held.dx*size : 0), cy=y-(held ? held.dy*size : 0)
-  // The open ends close as you push; past the green zone the roll squeezes.
-  const w=width*(1-.1*Math.min(1,press/center)-.06*Math.max(0,press-center))
-  const closed=Math.min(1,press/center), over=clamp((press-center-tuckZone(s).margin)/.12)
-  const layers=over>0 ? [['roll',1-over],['roll-squeezed',over]] : [['roll-open',1-closed],['roll',closed]]
-  for(const [look,alpha] of layers) if(alpha>.01) {
+  const squeezed=s.faults.includes('squeeze')
+  for(const i of [0,1]) {
     ctx.save()
-    ctx.globalAlpha=alpha
-    sarma(s,cx,cy,w,0,false,ctx,look)
+    ctx.beginPath()
+    ctx.rect(i ? cx : cx-width, cy-width, width, width*2)
+    ctx.clip()
+    sarma(s,cx,cy,width,0,false,ctx,squeezed ? 'roll-squeezed' : s.ends[i] ? 'roll-open' : 'roll')
     ctx.restore()
+    if(s.ends[i] && !held) beckon([cx+(i ? 1 : -1)*width*.44,cy,size*.13],t)
   }
 }
 function result(t,s,land) {
@@ -877,7 +874,7 @@ function demonstrate(t,s) {
       press=drag>0 && drag<1
     }
   } else if(phase===5) {
-    if(s.amount>=tuckZone(s).center-tuckZone(s).margin && props.pot) [u,v]=toBoard(props.pot)
+    u=(s.ends[0] ? -1 : 1)*rollLength(s)*.92*.44/size
   }
   const scale=Math.max(.64,Math.min(1.22,size/205))
   ctx.save()
@@ -912,9 +909,9 @@ export function draw(t,s) {
   if(s.view!=='game') return
   const land=ingredients(t,s)
   if(s.phase>=1 && s.phase<=3) leaf(t,s)
-  if(s.phase===1 || s.phase===5) meter(t,s)
+  if(s.phase===1) meter(t,s)
   if(s.phase===4) rolling(s)
-  if(s.phase===5) tucking(s)
+  if(s.phase===5) tucking(t,s)
   if(s.phase===6) result(t,s,land)
   demonstrate(t,s)
 }

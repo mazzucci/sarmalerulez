@@ -66,7 +66,11 @@ export const lines = {
   ],
   fold: [['Adu amândouă marginile peste carne, tot atât de mult.', 'Bring both sides equally far over the meat.']],
   roll: [['Rulează în sus, după cum se curbează foaia.', 'Roll upwards, following the bend in the leaf.']],
-  tuck: [['Îndeasă capetele bine, dar nu până iese orezul! Apoi în oală cu ea.', 'Tuck the ends in firmly, but not till the rice pops out! Then into the pot.']],
+  tuck: [['Împinge-i capătul, maică, că-i iese orezul!', 'Push that end in, dear, or the rice will escape!']],
+  shortFold: [
+    ['Prea puțin, maică! Pe-acolo o să-i fugă orezul.', 'Too short, dear! The rice will run out that way.'],
+    ['Așa scurt? Rămâne capătul deschis ca ușa la șură!', 'That short? The end will stay open like a barn door!']
+  ],
   fallback: [['Acum și la celălalt capăt, să nu fugă orezul!', 'Now the other end, before the rice escapes!']],
   // End of new gameplay groups
   fill: [['Pe o foaie ca asta, vreo trei linguri, maică. Nici mai mult, nici mai puțin!', 'A leaf like this takes about three spoonfuls, dear. No more, no less!']],

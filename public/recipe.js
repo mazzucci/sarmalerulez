@@ -100,9 +100,6 @@ export const stitchRadius=.12
 export const rollZone=s=>s.guided ? .25 : stitchRadius
 // Filling comes a spoonful at a time: about 2 for a small leaf, 3 for a medium, 4 for a large one.
 export const spoonsFor=leaf=>leaf.name==='small' ? 2 : leaf.name==='huge' ? 4 : 3
-// Tucking comes a push at a time; about four pushes close the ends.
-export const tuckPush=.16
-export const tuckZone=s=>({center:.6,margin:s.guided ? .2 : .13})
 
 export const rollBase=.26
 export const stitchY=(s,i)=>rollBase-rise(s)*(i+1)/2
