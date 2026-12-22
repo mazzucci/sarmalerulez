@@ -5,5 +5,5 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 /art/*
   Cache-Control: public, max-age=0, must-revalidate
-/og.png
+/og.jpg
   Cache-Control: public, max-age=86400

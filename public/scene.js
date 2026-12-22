@@ -1,5 +1,5 @@
 import { beat } from './music.js'
-import { batch, fillSeconds, blade, cutZone, foldSpan, foldTolerance, rollBase, rise, stitchY, flight, rollZone, tuckSeconds, tuckZone } from './recipe.js'
+import { batch, blade, cutZone, foldSpan, foldTolerance, rollBase, rise, stitchY, flight, rollZone, tuckZone, spoonsFor } from './recipe.js'
 
 export const art = {}
 const background = document.querySelector('#room')
@@ -207,12 +207,19 @@ function ingredients(t,s) {
   const sy = compact ? h*.88 : wide ? h*.57 : py
   const sx = compact ? x : x-aside
   const r = compact ? dish*.68 : wide ? Math.min(dish*.79,w*.178) : Math.min(w*.263,dish*.84)
+  props.stack=[sx,sy,r*.58]
+  if(s.view==='game' && s.phase===0) beckon(props.stack,t)
   photo('stack',sx,sy,r,r,-.19,10)
   if(s.scraps) lining(sx-r*.12,sy+r*.46,r*.24,s.scraps)
-  bowl(compact ? px : wide ? x-aside*1.43 : x+aside,compact ? h*.807 : wide ? h*.767 : sy,r,s)
+  const bx=compact ? px : wide ? x-aside*1.43 : x+aside, by=compact ? h*.807 : wide ? h*.767 : sy
+  props.bowl=[bx,by,r*.58]
+  if(s.view==='game' && s.phase===2) beckon(props.bowl,t)
+  bowl(bx,by,r,s)
   const land = s.phase===6 ? clamp((t-s.since-s.show)/flight(s)) : 1
   const toPot=s.kind && s.kind!=='chopped' && s.award && !reduced.matches
   const d = dish*(1+(toPot ? .06*Math.sin(land*pi) : 0))
+  props.pot=[px,py,d*.5]
+  if(s.view==='game' && s.phase===5 && s.taps) beckon(props.pot,t)
   photo('pot',px,py,d,d,0,13)
   ctx.save()
   ctx.beginPath()
@@ -337,6 +344,30 @@ function sidePlate(cx,cy,r) {
   ctx.restore()
 }
 
+// The table props the player taps: the pile of leaves, the bowl of filling, the pot.
+const props={stack:null,bowl:null,pot:null}
+export function propAt(u,v) {
+  const cx=x+u*size, cy=y+v*size
+  for(const [name,p] of Object.entries(props)) if(p && Math.hypot(cx-p[0],cy-p[1])<p[2]) return name
+  return null
+}
+const toBoard=p=>[(p[0]-x)/size,(p[1]-y)/size]
+export const propCenter=name=>props[name] && toBoard(props[name])
+// A soft pulsing ring marks the prop to tap next.
+function beckon(p,t) {
+  if(!p) return
+  const pulse=reduced.matches ? .5 : .5+.5*Math.sin(t*5)
+  ctx.save()
+  ctx.beginPath()
+  ctx.arc(p[0],p[1],p[2]*(.98+.06*pulse),0,2*pi)
+  ctx.lineWidth=4+3*pulse
+  ctx.strokeStyle='#ffd86b'
+  ctx.globalAlpha=.55+.4*pulse
+  ctx.shadowColor='#ffcf55'
+  ctx.shadowBlur=14
+  ctx.stroke()
+  ctx.restore()
+}
 export function boardPoint(event) {
   return [(event.clientX-x)/size,(event.clientY-y)/size]
 }
@@ -470,12 +501,14 @@ function knife(t,s,sz) {
 }
 function leaf(t,s,discard=0) {
   const dt=t-s.since
-  const place=s.phase===1 && dt<.2 && s.since>0 && !reduced.matches ? ease(dt/.2) : 1
+  const place=s.phase===1 && dt<.35 && !reduced.matches && props.stack ? ease(dt/.35) : 1
+  const from=props.stack ? toBoard(props.stack) : [0,0]
   const sz=size*s.leaf.scale*(s.leaf.bad==='scrap' ? .32 : 1)
   const cut=s.cut!==null ? s.cut*sz : sz*.5
   const drag=s.drag
   ctx.save()
-  ctx.translate(x+size*((s.phase===0 ? drag?.dx || 0 : 0)-.56*(1-place)-discard*.62),y-size*(.48*(1-place)+.48*discard))
+  ctx.translate(x+size*(from[0]*(1-place)-discard*.62),y+size*(from[1]*(1-place)-.48*discard))
+  if(place<1) ctx.scale(.45+.55*place,.45+.55*place)
   ctx.rotate(-.16*(1-place)-discard*.8)
   ctx.scale(1-discard*.75,1-discard*.75)
   const folds=s.folds.map((d,i)=>{
@@ -514,7 +547,20 @@ function leaf(t,s,discard=0) {
   } else if(s.phase===1) knife(t,s,sz)
   else if(s.phase===2 || s.phase===3) {
     const width=size*2*foldTolerance(s)
-    if(s.phase===3 || s.hold!==null) {
+    if(s.phase===2) {
+      const goal=size*(.17+.43*s.leaf.center)
+      ctx.save()
+      ctx.beginPath();ctx.ellipse(0,0,goal/2,goal*.245,0,0,2*pi)
+      ctx.setLineDash([7,6]);ctx.lineWidth=2.5;ctx.strokeStyle='#fff4cc';ctx.globalAlpha=.9;ctx.stroke()
+      ctx.restore()
+      // The latest spoonful flies in from the bowl.
+      const fly=clamp((t-s.spoonAt)/.25)
+      if(fly<1 && props.bowl) {
+        const [bu,bv]=toBoard(props.bowl)
+        photo('filling',bu*size*(1-fly),bv*size*(1-fly)-Math.sin(fly*pi)*size*.25,size*.12,size*.06,0,4)
+      }
+    }
+    if(s.phase===3 || (s.phase===2 && s.amount>0)) {
       const d=s.phase===3 ? width : size*(.17+.43*s.amount)
       // An overfolded flap squeezes the filling toward the open side, still in one piece.
       const pushed=s.phase===3 && s.spill
@@ -586,9 +632,13 @@ function rolling(s) {
 const rollLength=s=>size*.62*(s.size || 1)
 function tucking(s) {
   const width=rollLength(s)
-  const press=s.hold!==null ? s.amount : 0
+  const press=s.amount
   const {center}=tuckZone(s)
-  sarma(s,x,y,width*(1-.1*Math.min(1,press/center)-.06*Math.max(0,press-center)))
+  // A roll being dragged to the pot follows the finger.
+  const held=s.drag && s.drag.travel>=.06 ? s.drag : null
+  const cx=x+(held ? held.dx*size : 0), cy=y-(held ? held.dy*size : 0)
+  sarma(s,cx,cy,width*(1-.1*Math.min(1,press/center)-.06*Math.max(0,press-center)))
+  if(held) return
   // The ends open while unpressed: a little filling shows until they close.
   const open=Math.max(0,1-press/center)
   if(open>0) for(const sign of [-1,1]) photo('filling',x+sign*width*.47,y,size*.07*open+2,size*.13,sign*.11,3)
@@ -812,8 +862,11 @@ function demonstrate(t,s) {
   if(phase===1) {
     v=s.leaf.fork*s.leaf.scale
     press=Math.abs(bladePosition(s,t)-s.leaf.fork)<.065
+  } else if(phase===0 || (phase===2 && s.spoons<spoonsFor(s.leaf))) {
+    ;[u,v]=toBoard(props[phase ? 'bowl' : 'stack'] || [x,y,0])
   } else if(phase===2) {
-    press=cycle>=.18 && cycle<.18+s.mark*fillSeconds
+    u=-foldSpan(s)*(1-drag)
+    press=drag>0 && drag<1
   } else if(phase===3) {
     const side=s.folds[0] ? 1 : s.folds[1] || reduced.matches ? -1 : Math.floor(dt/1.5)%2 ? 1 : -1
     u=side*foldSpan(s)*(1-drag)
@@ -828,7 +881,7 @@ function demonstrate(t,s) {
       press=drag>0 && drag<1
     }
   } else if(phase===5) {
-    press=cycle>=.18 && cycle<.18+tuckZone(s).center*tuckSeconds
+    if(s.amount>=tuckZone(s).center-tuckZone(s).margin && props.pot) [u,v]=toBoard(props.pot)
   }
   const scale=Math.max(.64,Math.min(1.22,size/205))
   ctx.save()
@@ -862,8 +915,8 @@ export function draw(t,s) {
   outside(t,s)
   if(s.view!=='game') return
   const land=ingredients(t,s)
-  if(s.phase<=3) leaf(t,s)
-  if(s.phase===1 || s.phase===2 || s.phase===5) meter(t,s)
+  if(s.phase>=1 && s.phase<=3) leaf(t,s)
+  if(s.phase===1 || s.phase===5) meter(t,s)
   if(s.phase===4) rolling(s)
   if(s.phase===5) tucking(s)
   if(s.phase===6) result(t,s,land)

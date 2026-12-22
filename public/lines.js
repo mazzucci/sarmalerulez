@@ -34,8 +34,8 @@ export const lines = {
   spring: [['Până peste carne, maică! Altfel sare înapoi.', 'Right over the meat, dear, or it springs back!']],
   belly: [['A ieșit burta peste curea. Cunosc pe cineva…', 'Belly over the belt. Reminds me of someone…']],
   ears: [['I-au crescut urechi! De-acum bârfim în șoaptă.', 'It’s grown ears! We’ll have to whisper our gossip.']],
-  crooked: [['A luat-o pe ocolite, ca bunicu’ pe lângă cârciumă!', 'Took the scenic route, just like Grandpa past the pub!']],
-  loose: [['S-a derulat! Parcă-i covorul de la nuntă.', 'It unrolled! Just like the wedding carpet.']],
+  crooked: [['Asta a ieșit strâmbă, parcă a jucat hora toată noaptea!', 'This one came out crooked, like it danced the hora all night!']],
+  loose: [['S-a derulat mai repede decât lista de cumpărături de Crăciun!', 'It unrolled faster than the Christmas shopping list!']],
   open: [['A rămas deschisă la ambele capete. Trage curentul!', 'Open at both ends. What a draft!']],
   squeeze: [['Pe-aici îndes, pe dincolo iese! Ca pasta de dinți!', 'In one end, out the other! Just like toothpaste!']],
   finale: [['Facem moldovenești, cât degetul mic! Altă măsură, maică!', 'Moldovan style now, tiny as a pinky! A new size, dear!']],
@@ -47,10 +47,11 @@ export const lines = {
   ],
   fold: [['Adu amândouă marginile peste carne, tot atât de mult.', 'Bring both sides equally far over the meat.']],
   roll: [['Rulează în sus, după cum se curbează foaia.', 'Roll upwards, following the bend in the leaf.']],
-  tuck: [['Îndeasă capetele bine, maică, dar nu până iese orezul!', 'Tuck the ends in firmly, dear, but not till the rice pops out!']],
+  tuck: [['Îndeasă capetele bine, dar nu până iese orezul! Apoi în oală cu ea.', 'Tuck the ends in firmly, but not till the rice pops out! Then into the pot.']],
   fallback: [['Acum și la celălalt capăt, să nu fugă orezul!', 'Now the other end, before the rice escapes!']],
   // End of new gameplay groups
-  fill: [['Nici prea mult, nici prea puțin, maică!', 'Not too much, not too little, dear!']],
+  fill: [['Câte o lingură, maică, nici prea mult, nici prea puțin!', 'A spoonful at a time, dear, not too much, not too little!']],
+  take: [['Ia o foaie din teanc, maică!', 'Take a leaf from the pile, dear!']],
   small: [
     ['Foaie mică, maică! Se umple repede.', 'Small leaf, dear! It fills up fast.'],
     ['Foaie mică! Numai un pic de orez.', 'Little leaf! Just a bit of rice.']

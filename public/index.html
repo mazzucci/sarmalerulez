@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Sarmale pentru Bunica</title>
-  <meta name="description" content="Un joc de Crăciun: rulează sarmale pentru Bunica pe ritm de colind, în bucătăria unui castel din Transilvania. Gratuit, în browser, pe telefon.">
+  <title>Sarmale ca la Bunica</title>
+  <meta name="description" content="Un joc de Crăciun: rulează sarmale ca la Bunica, pe ritm de colind, în bucătăria unui castel din Transilvania. Gratuit, în browser, pe telefon.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://sarmalerulez.ro/">
   <link rel="canonical" href="https://sarmalerulez.ro/">
-  <meta property="og:title" content="Sarmale pentru Bunica 🎄">
+  <meta property="og:title" content="Sarmale ca la Bunica 🎄">
   <meta property="og:description" content="În bucătăria castelului, Bunica ține ritmul. Câte sarmale rulezi în 2:30?">
-  <meta property="og:image" content="https://sarmalerulez.ro/og.png">
+  <meta property="og:image" content="https://sarmalerulez.ro/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Bunica aduce un platou de sarmale în bucătăria castelului.">
@@ -51,7 +51,7 @@
     <section id="home">
       <img class="hero" src="art/bunica.webp" alt="">
       <div class="menu">
-        <h1><img src="art/title.webp" alt="Sarmale pentru Bunica"><span data-ro="pentru" data-en="for"></span></h1>
+        <h1><img src="art/title.webp" alt="Sarmale ca la Bunica"><span data-ro="ca la" data-en="à la"></span></h1>
         <div id="challenge"></div>
         <button id="start" class="primary" disabled><svg><use href="#play"/></svg><span data-ro="Hai la rulat!" data-en="Let’s roll!"></span></button>
         <button id="help" class="link"><svg><use href="#book"/></svg><span data-ro="Cum se joacă" data-en="How to play"></span></button>
@@ -73,13 +73,6 @@
           <strong id="instruction" aria-live="polite"></strong>
           <span id="hint"></span>
         </div>
-      </div>
-      <div class="steps" aria-hidden="true">
-        <i><svg><use href="#knife"/></svg></i>
-        <i><svg><use href="#spoon"/></svg></i>
-        <i><svg><use href="#fold"/></svg></i>
-        <i><svg><use href="#roll"/></svg></i>
-        <i><svg><use href="#poke"/></svg></i>
       </div>
       <canvas id="meter" width="640" height="72" aria-hidden="true"></canvas>
     </section>
@@ -152,11 +145,11 @@
     <div class="instructions" tabindex="0">
       <p data-ro="Ai 1 kg de carne și 2:30. Numărăm tot ce ajunge în oală." data-en="You have 1 kg of meat and 2:30. Every roll in the pot counts."></p>
       <ol>
-        <li><svg><use href="#knife"/></svg><span data-ro="Taie cotorul când lama e între linii." data-en="Trim the rib when the blade is between the lines."></span></li>
-        <li><svg><use href="#spoon"/></svg><span data-ro="Ține apăsat și dă drumul pe verde, lângă semnul auriu." data-en="Hold and release in green, near the gold mark."></span></li>
-        <li><svg><use href="#roll"/></svg><span data-ro="Îndoaie ambele margini, rulează prin cercuri și ține apăsat ca să îndeși capetele." data-en="Fold both sides, roll up through the circles and hold to tuck the ends."></span></li>
+        <li><svg><use href="#leaf"/></svg><span data-ro="Ia o foaie din teanc și taie cotorul când lama e între linii." data-en="Take a leaf from the pile and trim the rib when the blade is between the lines."></span></li>
+        <li><svg><use href="#spoon"/></svg><span data-ro="Pune umplutură din castron, lingură cu lingură, până la conturul punctat." data-en="Spoon filling from the bowl, one spoonful at a time, up to the dotted outline."></span></li>
+        <li><svg><use href="#roll"/></svg><span data-ro="Îndoaie marginile, rulează prin cercuri, îndeasă capetele până la verde și pune sarmaua în oală." data-en="Fold the sides, roll up through the circles, tuck the ends up to green and put the roll in the pot."></span></li>
       </ol>
-      <p class="keys" data-ro="Spațiu pentru tăiat, umplut și îndesat · ← → pentru îndoit · ← → și ↑ pentru rulat" data-en="Space to trim, fill and tuck · ← → to fold · ← → and ↑ to roll"></p>
+      <p class="keys" data-ro="Spațiu pentru foaie, tăiat, umplut și îndesat · ← → pentru îndoit · ← → și ↑ pentru rulat · Enter pentru oală" data-en="Space to take, trim, fill and tuck · ← → to fold · ← → and ↑ to roll · Enter for the pot"></p>
       <small data-ro="Numărăm anonim câte jocuri se joacă, fără cookie-uri." data-en="We count games anonymously, without cookies."></small>
     </div>
     <button id="close" class="primary"><svg><use href="#play"/></svg><span></span></button>

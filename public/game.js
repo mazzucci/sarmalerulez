@@ -1,7 +1,7 @@
 import { Music } from './music.js'
-import { load, arrange, draw, boardPoint, cookingStage, drawLineup, drawSupper, art } from './scene.js'
+import { load, arrange, draw, boardPoint, propAt, cookingStage, drawLineup, drawSupper, art } from './scene.js'
 import { batch, duration, minimum, meatUsed, leafPlan, visits, fillSeconds, averagePortion, sizeOf, standardSize, zone, uniformity, rank, thresholds, titleCredit,
-  blade, cutZone, foldSpan, foldTolerance, rise, stitchY, rollZone, tuckSeconds, tuckZone, projection, flight } from './recipe.js'
+  blade, cutZone, foldSpan, foldTolerance, rise, stitchY, rollZone, spoonsFor, tuckPush, tuckZone, projection, flight } from './recipe.js'
 import { shareMoment, drawDiploma, shareImage } from './moment.js'
 import { lines, tips } from './lines.js'
 
@@ -61,7 +61,7 @@ try {
 
 function translate() {
   document.documentElement.lang = tr('ro','en')
-  document.title = tr('Sarmale pentru Bunica','Sarmale for Bunica')
+  document.title = tr('Sarmale ca la Bunica','Sarmale à la Bunica')
   $('h1 img').alt = document.title
   document.querySelectorAll('[data-ro]').forEach(el=>el.textContent=english ? el.dataset.en : el.dataset.ro)
   label('#language',tr('Switch to English','Schimbă în română'))
@@ -338,8 +338,8 @@ function updateClock(t) {
 function guide() {
   status()
   state.matchLabel=state.matched ? tr('La fel! +25','Same size! +25') : ''
-  $('#guide').classList.toggle('timed',[1,2,5].includes(state.phase))
-  $('#game').classList.toggle('timed',[1,2,5].includes(state.phase))
+  $('#guide').classList.toggle('timed',[1,5].includes(state.phase))
+  $('#game').classList.toggle('timed',[1,5].includes(state.phase))
   const labels=names()
   const kind=state.kind==='flat' ? state.faults.at(-1) : state.kind
   state.result=labels[kind]
@@ -354,25 +354,22 @@ function guide() {
     tr('Trage fiecare margine la mijlocul cărnii','Drag each side to the middle of the filling')
   const cost=state.grams ? '−'+state.grams+' g' : tr('Fără carne pierdută','No meat lost')
   const instructions=[
-    [tr('Alege foaia','Choose the leaf'),desktop ?
-      tr('Clic pe foaia întreagă · Trage lateral foile rupte sau găurite','Click a whole leaf · Drag torn or pierced leaves sideways') :
-      tr('Atinge foaia întreagă · Glisează lateral foile rupte sau găurite','Tap a whole leaf · Swipe torn or pierced leaves sideways')],
+    [tr('Ia o foaie','Take a leaf'),tr('Atinge teancul de foi','Tap the pile of leaves')],
     [tr('Taie cotorul','Trim the rib'),desktop ? tr('Clic când lama e între linii','Click when the blade is between the lines') :
       tr('Atinge când lama e între cele două linii','Tap when the blade is between the lines')],
-    [tr('Pune umplutura','Add filling'),tr('Ține apăsat · Dă drumul pe verde, cât mai aproape de auriu','Hold · Release in green, close to gold')],
+    [tr('Pune umplutura','Add filling'),tr('Atinge castronul, lingură cu lingură, până la conturul punctat · Apoi îndoaie marginile','Tap the bowl, a spoonful at a time, up to the dotted outline · Then fold the sides')],
     [tr('Îndoaie marginile','Fold the sides'),side],
     [tr('Rulează în sus','Roll upwards'),state.stitches.length ?
       (desktop ? tr('Acum clic pe cercul de sus','Now click the top circle') : tr('Acum atinge cercul de sus','Now tap the top circle')) :
       desktop ? tr('Trage prin cercuri sau dă clic pe ele de jos în sus','Drag through the circles or click them from bottom to top') :
       tr('Glisează prin cercuri sau atinge-le de jos în sus','Slide through the circles or tap from bottom to top')],
-    [tr('Îndeasă capetele','Tuck both ends'),tr('Ține apăsat · Dă drumul pe verde','Hold · Release in green')],
+    [tr('Îndeasă capetele','Tuck both ends'),tr('Atinge sarmaua de câteva ori, până la verde · Apoi atinge oala','Tap the roll a few times, up to green · Then tap the pot')],
     [resultLabel(kind,labels),state.award ? (state.faults.length>1 ? state.faults.slice(0,-1).map(f=>labels[f]).join(' · ')+' · ' : '')+'+'+state.award+tr(' puncte',' points') :
       state.kind==='returned' ? tr('Încearcă din nou','Try again') : cost+tr(' · Ia altă foaie',' · Take another leaf')]
   ]
   $('#guide').classList.toggle('outcome',state.phase===6)
   text('#instruction',instructions[state.phase][0])
   text('#hint',instructions[state.phase][1])
-  document.querySelectorAll('.steps i').forEach((el,n)=>{const i=n+1;el.className=i===state.phase ? 'current' : i<(state.phase===6 ? state.completed : state.phase) ? 'done':''})
 }
 // The round keeps time even when the browser suspends its audio context.
 function startClock() {
@@ -387,7 +384,6 @@ function active() { return state.view==='game' && !state.paused }
 function cancelInput() {
   fingers.clear()
   state.hold=null
-  state.amount=0
   state.drag=null
 }
 function deal(t,returned=false) {
@@ -398,12 +394,12 @@ function deal(t,returned=false) {
   state.guided=state.firstRound && !state.pot.length && !leaf.bad
   if(!returned && state.pot.length<3) leaf.margin+=.035
   if(state.guided) leaf.margin=Math.min(.39,1-leaf.center-.04,leaf.center-.04)
-  Object.assign(state,{leaf,family,target,phase:1,carolBonus:0,matched:false,fill:0,grams:0,lost:0,
+  Object.assign(state,{leaf,family,target,phase:0,amount:0,spoons:0,spoonAt:-9,taps:0,tapAt:-9,carolBonus:0,matched:false,fill:0,grams:0,lost:0,
     since:t,hinted:false,freshFault:false,kind:null,award:0,faults:[],cut:null,folds:[0,0],stitches:[],steer:0,
     spring:null,mark:leaf.center,precise:true,size:1,spill:0,bellySide:0})
   cancelInput()
   clearLine()
-  if(state.startedAt===null) speak('trim')
+  if(state.startedAt===null) speak('take')
   if(leaf.bad==='half' && !returned) teach('warn')
   state.queued=null
   if(!family && leaf.name!=='normal' && state.startedAt!==null) say(leaf.name)
@@ -432,7 +428,7 @@ function start() {
   resetShare()
   document.activeElement.blur()
 }
-const steps=['pick','trim','fill','fold','roll','tuck']
+const steps=['take','trim','fill','fold','roll','tuck']
 function hintIfIdle(t) {
   if(state.phase===6 || fingers.size || state.hinted || t-Math.max(state.since,state.spokeAt)<2.6) return
   state.hinted=true
@@ -442,6 +438,7 @@ function hintIfIdle(t) {
 function advance(t) {
   cancelInput()
   state.phase++
+  state.amount=0
   state.since=t
   state.hinted=false
   // A fault reported by this gesture is fresh feedback for the transition.
@@ -591,11 +588,22 @@ function cut(t,at) {
   if(Math.abs(diff)>.065) state.precise=false
   advance(t)
 }
-function amountAt(t) {
-  return Math.min(1,(t-state.hold)/(state.phase===5 ? tuckSeconds : fillSeconds))
+// One spoonful from the bowl: about a third of a medium leaf's filling, give or take.
+function spoon(t) {
+  state.amount=Math.min(1.25,state.amount+state.leaf.center/spoonsFor(state.leaf)*(.78+Math.random()*.44))
+  state.spoons++
+  state.spoonAt=t
+  music.effect('plop')
+}
+// One push on the roll's ends.
+function push(t) {
+  state.amount=Math.min(1.25,state.amount+tuckPush*(.8+Math.random()*.4))
+  state.taps++
+  state.tapAt=t
+  music.effect('fold')
 }
 function fill(t) {
-  const value=state.fill=amountAt(t)
+  const value=state.fill=state.amount
   state.grams=Math.min(state.remaining,meatUsed(state.leaf,value))
   state.remaining-=state.grams
   if(state.leaf.bad==='hole') return discard(t,'hole')
@@ -641,9 +649,8 @@ function roll(t,samples) {
   advance(t)
 }
 function tuck(t) {
-  const value=amountAt(t)
+  const value=state.amount
   const {center,margin}=tuckZone(state)
-  state.hold=null
   if(value<center-margin) fault('open')
   else if(value>center+margin) fault('squeeze',value>center+margin*2 ? -1 : 1)
   if(Math.abs(value-center)>.35*margin) state.precise=false
@@ -654,13 +661,23 @@ function begin(id,x,y) {
   startClock()
   const t=roundTime()
   if(!active() || playTime(t)>=duration || state.phase===6 || fingers.size) return
+  const prop=propAt(x,y)
+  // The table: take a leaf from the pile, spoon filling from the bowl, finish in the pot.
+  if(state.phase===0) { if(prop==='stack' || id==='key') advance(t); return }
+  if(state.phase===2) {
+    if(prop==='bowl' || id==='key') return spoon(t)
+    if(!state.spoons) return
+    fill(t)
+    if(state.phase!==3) return
+  }
+  // Tuck: a tap pushes the ends; a tap on the pot, or a drag of the roll onto it, finishes.
+  if(state.phase===5 && (prop==='pot' || id==='enter')) return tuck(t)
+  if(state.phase===5 && id==='key') return push(t)
   const side=+(x>0)
   if(state.phase===3 && state.folds[side]) return
   const p={x,y,down:t,side,dx:0,dy:0,phase:state.phase,at:blade(state,t),samples:[],travel:0}
   fingers.set(id,p)
-  // Filling and tucking are both a press held anywhere on the board.
-  if(state.phase===2 || state.phase===5) state.hold=t
-  if(state.phase!==5) state.drag=p
+  state.drag=p
 }
 function move(p,x,y) {
   const dx=x-p.x,dy=p.y-y
@@ -685,15 +702,14 @@ function release(id,x,y) {
   state.drag=null
   const {side,dx,dy,travel}=p
   switch(p.phase) {
-    case 0:
-      if(Math.abs(dx)>.21 && Math.abs(dx)>Math.abs(dy)) return discard(t,state.leaf.bad ? 'chopped' : 'returned')
-      if(travel<(state.guided ? .19 : .10)) advance(t)
-      break
     case 1:
       if(travel<(state.guided ? .19 : .11)) cut(t,p.at)
       break
-    case 2: fill(t); break
     case 3: fold(t,side,dx*(side ? -1 : 1)); break
+    case 5:
+      if(travel<.06) push(t)
+      else if(propAt(x,y)==='pot') tuck(t)
+      break
     case 4:
       if(state.stitches.length && travel>=.08) return
       if(travel<.08) {
@@ -701,7 +717,6 @@ function release(id,x,y) {
       } else if(dy<rise(state)-(state.guided ? .18 : .045)) roll(t,null)
       else roll(t,[p.samples[0],dx])
       break
-    case 5: tuck(t)
   }
 }
 board.addEventListener('pointerdown',e=>{
@@ -727,13 +742,14 @@ document.addEventListener('keydown',e=>{
   if(e.code==='Escape') { e.preventDefault(); return pause() }
   if(playTime(t)>=duration || fingers.size) return
   if(e.code==='Space' && (state.phase<3 || state.phase===5)) { e.preventDefault(); begin('key',0,0) }
+  if(e.code==='Enter' && state.phase===5) { e.preventDefault(); begin('enter',0,0) }
   const dir=e.code==='ArrowRight' ? 1 : e.code==='ArrowLeft' ? -1 : 0
   if(state.phase===4) {
     if(dir) state.steer=Math.max(-.45,Math.min(.45,state.steer+dir*.09))
     if(e.code==='ArrowUp') stitch(t,state.steer)
   }
   if(!dir) return
-  if(state.phase===0) { startClock(); discard(t,state.leaf.bad ? 'chopped' : 'returned') }
+  if(state.phase===2 && state.spoons) { fill(t); if(state.phase===3) begin('foldKey',-dir*foldSpan(state),0) }
   else if(state.phase===3) begin('foldKey',-dir*foldSpan(state),0)
 })
 document.addEventListener('keyup',e=>{
@@ -861,7 +877,6 @@ function frame() {
         if(leaf===state.leaf && state.phase!==6) teach(group)
       }
       if(state.startedAt!==null) music.schedule(state.singUntil)
-      if(state.hold!==null) state.amount=amountAt(t)
       const key=fingers.get('foldKey')
       if(key) key.dx=keyTravel(key,t)
       if(playTime(t)>=duration) reveal(t)

@@ -1,4 +1,4 @@
-# Sarmale pentru Bunica
+# Sarmale ca la Bunica
 
 A Christmas mini-game: roll sarmale for Bunica on the beat, in the kitchen of a Transylvanian castle. Live at https://sarmalerulez.ro/.
 
