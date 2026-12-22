@@ -1,5 +1,5 @@
-import { beat } from './music.js?v=202612221015'
-import { batch, blade, cutZone, foldSpan, foldTolerance, rollBase, rise, stitchY, flight, rollZone, tuckZone, spoonsFor } from './recipe.js?v=202612221015'
+import { beat } from './music.js?v=202612221018'
+import { batch, blade, cutZone, foldSpan, foldTolerance, rollBase, rise, stitchY, flight, rollZone, tuckZone, spoonsFor } from './recipe.js?v=202612221018'
 
 export const art = {}
 const background = document.querySelector('#room')
