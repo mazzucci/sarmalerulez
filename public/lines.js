@@ -65,7 +65,7 @@ export const lines = {
     ['Doar vârful, că nu-i tunsoare!', 'Just the tip, it’s not a haircut!']
   ],
   fold: [['Adu amândouă marginile peste carne, tot atât de mult.', 'Bring both sides equally far over the meat.']],
-  roll: [['Rulează în sus, după cum se curbează foaia.', 'Roll upwards, following the bend in the leaf.']],
+  roll: [['Rulează drept în sus, maică, dintr-o mișcare!', 'Roll straight up in one smooth slide, dear!']],
   tuck: [['Împinge-i capătul, maică, că-i iese orezul!', 'Push that end in, dear, or the rice will escape!']],
   shortFold: [
     ['Prea puțin, maică! Pe-acolo o să-i fugă orezul.', 'Too short, dear! The rice will run out that way.'],

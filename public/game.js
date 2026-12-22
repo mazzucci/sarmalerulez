@@ -1,9 +1,9 @@
-import { Music } from './music.js?v=202612221249'
-import { load, arrange, draw, boardPoint, propAt, cookingStage, drawLineup, drawSupper, art } from './scene.js?v=202612221249'
+import { Music } from './music.js?v=202612221353'
+import { load, arrange, draw, boardPoint, propAt, cookingStage, drawLineup, drawSupper, art } from './scene.js?v=202612221353'
 import { batch, duration, minimum, meatUsed, leafPlan, visits, fillSeconds, averagePortion, sizeOf, standardSize, zone, uniformity, rank, thresholds, titleCredit,
-  blade, cutZone, foldSpan, foldTolerance, rise, stitchY, rollZone, spoonsFor, projection, flight } from './recipe.js?v=202612221249'
-import { shareMoment, drawDiploma, shareImage } from './moment.js?v=202612221249'
-import { lines, tips } from './lines.js?v=202612221249'
+  blade, cutZone, foldSpan, foldTolerance, rise, rollZone, spoonsFor, projection, flight } from './recipe.js?v=202612221353'
+import { shareMoment, drawDiploma, shareImage } from './moment.js?v=202612221353'
+import { lines, tips } from './lines.js?v=202612221353'
 
 // Set to null to omit the entire results link.
 const ENDING_LINK = null
@@ -360,10 +360,7 @@ function guide() {
       tr('Atinge când lama e între cele două linii','Tap when the blade is between the lines')],
     [tr('Pune umplutura','Add filling'),tr('Atinge castronul, lingură cu lingură, până la conturul punctat · Apoi îndoaie marginile','Tap the bowl, a spoonful at a time, up to the dotted outline · Then fold the sides')],
     [tr('Îndoaie marginile','Fold the sides'),side],
-    [tr('Rulează în sus','Roll upwards'),state.stitches.length ?
-      (desktop ? tr('Acum clic pe cercul de sus','Now click the top circle') : tr('Acum atinge cercul de sus','Now tap the top circle')) :
-      desktop ? tr('Trage prin cercuri sau dă clic pe ele de jos în sus','Drag through the circles or click them from bottom to top') :
-      tr('Glisează prin cercuri sau atinge-le de jos în sus','Slide through the circles or tap from bottom to top')],
+    [tr('Rulează în sus','Roll upwards'),tr('Glisează în sus, drept','Slide straight up')],
     [tr('Îndeasă capătul','Tuck the end'),tr('Atinge capătul deschis ca să-l împingi înăuntru','Tap the open end to push it in')],
     [resultLabel(kind,labels),state.award ? (state.faults.length>1 ? state.faults.slice(0,-1).map(f=>labels[f]).join(' · ')+' · ' : '')+'+'+state.award+tr(' puncte',' points') :
       state.kind==='returned' ? tr('Încearcă din nou','Try again') : cost+tr(' · Ia altă foaie',' · Take another leaf')]
@@ -398,7 +395,8 @@ function deal(t,returned=false) {
   if(!returned && state.pot.length<3) leaf.margin+=.035
   if(state.guided) leaf.margin=Math.min(.39,1-leaf.center-.04,leaf.center-.04)
   Object.assign(state,{leaf,family,target,phase:0,amount:0,spoons:0,spoonAt:-9,taps:0,tapAt:-9,carolBonus:0,matched:false,fill:0,grams:0,lost:0,
-    since:t,hinted:false,freshFault:false,kind:null,award:0,faults:[],cut:null,folds:[0,0],stitches:[],steer:0,
+    since:t,hinted:false,freshFault:false,kind:null,award:0,faults:[],cut:null,folds:[0,0],lastSide:1,
+    roll:0,slides:0,drift:0,rolledAt:null,
     spring:null,mark:leaf.center,precise:true,size:1,spill:0,bellySide:0,ends:[false,false]})
   cancelInput()
   clearLine()
@@ -651,19 +649,14 @@ function fold(t,side,dx) {
     advance(t)
   } else { state.freshFault=false; music.effect('fold'); guide() }
 }
-function stitch(t,x) {
-  state.stitches.push(x)
-  state.steer=x
-  if(state.stitches.length===2) roll(t,state.stitches)
-  else { music.effect('fold'); guide() }
-}
-function roll(t,samples) {
-  if(!samples) fault('loose')
-  else {
-    const error=Math.max(...state.leaf.route.map((x,i)=>Math.abs(samples[i]-x)))
-    if(error>rollZone(state)) fault('crooked')
-    if(error>.075) state.precise=false
-  }
+function roll(t,delta) {
+  state.roll=Math.max(0,Math.min(1,state.roll+delta))
+  if(state.roll<1-1e-6) return
+  state.roll=1
+  state.rolledAt=t
+  if(state.slides>1 || state.drift>.075) state.precise=false
+  if(state.slides>3) fault('loose')
+  if(state.drift>rollZone(state)) fault('crooked')
   // Closed ends: Bunica takes it to the pot. An open end waits for the player to push it in.
   if(state.ends.some(Boolean)) advance(t)
   else { cancelInput(); resolveRoll(t) }
@@ -680,7 +673,13 @@ function begin(id,x,y) {
   if(!active() || playTime(t)>=duration || state.phase===6 || fingers.size) return
   const prop=propAt(x,y)
   // The table: take a leaf from the pile, spoon filling from the bowl, finish in the pot.
-  if(state.phase===0) { if(prop==='stack' || id==='key') advance(t); return }
+  if(state.phase===0) {
+    if(prop==='stack' || id==='key') {
+      state.takenAt=t
+      advance(t)
+    }
+    return
+  }
   if(state.phase===2) {
     if(prop==='bowl' || id==='key') return spoon(t)
     if(!state.spoons) return
@@ -691,7 +690,8 @@ function begin(id,x,y) {
   if(state.phase===5 && (prop==='pot' || id==='enter')) return tuck(t)
   const side=+(x>0)
   if(state.phase===3 && state.folds[side]) return
-  const p={x,y,down:t,side,dx:0,dy:0,phase:state.phase,at:blade(state,t),samples:[],travel:0}
+  if(state.phase===3) state.lastSide=side
+  const p={x,y,down:t,side,dx:0,dy:0,phase:state.phase,at:blade(state,t),sliding:false,travel:0}
   fingers.set(id,p)
   state.drag=p
 }
@@ -699,12 +699,17 @@ function move(p,x,y) {
   const dx=x-p.x,dy=p.y-y
   p.travel=Math.max(p.travel,Math.hypot(dx,dy))
   if(p.phase===4) {
-    // Interpolate sparse pointer events, retaining the last upward crossing.
-    for(const i of [0,1]) {
-      const h=rise(state)*(i+1)/2
-      if(dy<h) delete p.samples[i]
-      else if(p.dy<h) p.samples[i]=p.dx+(dx-p.dx)*(h-p.dy)/(dy-p.dy)
+    const t=roundTime()
+    if(playTime(t)>=duration) return
+    // Use each movement once, including the last one on pointerup. Count
+    // strokes that actually turn the leaf, so a tap isn't a restart.
+    const delta=(dy-p.dy)/rise(state)
+    if(!p.sliding && (delta>0 || (delta<0 && state.roll>0))) {
+      p.sliding=true
+      state.slides++
     }
+    state.drift=Math.max(state.drift,Math.abs(dx))
+    roll(t,delta)
   }
   p.dx=dx
   p.dy=dy
@@ -716,7 +721,7 @@ function release(id,x,y) {
   move(p,x,y)
   fingers.delete(id)
   state.drag=null
-  const {side,dx,dy,travel}=p
+  const {side,dx,travel}=p
   switch(p.phase) {
     case 1:
       if(travel<(state.guided ? .19 : .11)) cut(t,p.at)
@@ -725,13 +730,6 @@ function release(id,x,y) {
     case 5:
       if(travel<.06) push(t,side)
       else if(propAt(x,y)==='pot') tuck(t)
-      break
-    case 4:
-      if(state.stitches.length && travel>=.08) return
-      if(travel<.08) {
-        if(Math.abs(y-stitchY(state,state.stitches.length))<(state.guided ? .19 : .115)) stitch(t,x)
-      } else if(dy<rise(state)-(state.guided ? .18 : .045)) roll(t,null)
-      else roll(t,[p.samples[0],dx])
       break
   }
 }
@@ -748,7 +746,7 @@ board.addEventListener('pointerup',e=>release(e.pointerId,...boardPoint(e)))
 board.addEventListener('pointercancel',e=>{if(fingers.has(e.pointerId)) cancelInput()})
 board.addEventListener('contextmenu',e=>e.preventDefault())
 document.addEventListener('keydown',e=>{
-  if(e.repeat) return
+  if(e.repeat && !(state.phase===4 && e.code==='ArrowUp')) return
   if(state.view==='reveal' && ['Space','Enter','Escape'].includes(e.code)) {
     e.preventDefault()
     return skip()
@@ -760,9 +758,9 @@ document.addEventListener('keydown',e=>{
   if(e.code==='Space' && state.phase<3) { e.preventDefault(); begin('key',0,0) }
   if(e.code==='Enter' && state.phase===5) { e.preventDefault(); begin('enter',0,0) }
   const dir=e.code==='ArrowRight' ? 1 : e.code==='ArrowLeft' ? -1 : 0
-  if(state.phase===4) {
-    if(dir) state.steer=Math.max(-.45,Math.min(.45,state.steer+dir*.09))
-    if(e.code==='ArrowUp') stitch(t,state.steer)
+  if(state.phase===4 && e.code==='ArrowUp') {
+    e.preventDefault()
+    roll(t,1/8)
   }
   if(!dir) return
   if(state.phase===2 && state.spoons) { fill(t); if(state.phase===3) begin('foldKey',-dir*foldSpan(state),0) }

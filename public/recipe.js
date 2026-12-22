@@ -36,10 +36,7 @@ export function leafPlan(random=Math.random,guided=false) {
       leaf=bad ? normal : bag.pop()
       if(remaining<leaf.portions[0]) leaf=small
     }
-    const dir=(dealt+offset)%2 ? -1 : 1
-    const route=dealt<=3 ? [0,0] : leaf===small ? [.07*dir,.14*dir] :
-      dealt>8 && dealt%3!==0 ? [.17*dir,0] : [.09*dir,.18*dir]
-    return {...leaf,bad,route,fork:dealt<=4 ? .25 : [.19,.25,.30][(offset+dealt)%3]}
+    return {...leaf,bad,fork:dealt<=4 ? .25 : [.19,.25,.30][(offset+dealt)%3]}
   }
 }
 
@@ -84,10 +81,9 @@ export function rank(pot,match) {
   return value ? thresholds.filter(min=>value>=min).length : 0
 }
 
-// Geometry uses board units, shared by input and canvas. The moving edge
-// of the knife travels from the stem up the leaf and back without a timeout.
+// The knife and meter share the original timing scale. Only the drawing
+// projects this sweep onto the short section of rib below the filling.
 export function blade(s,t) {
-  // One steady on-screen speed: the sweep is drawn at the leaf's scale.
   const pass=1.05*s.leaf.scale
   return .51-.54*(1-Math.abs((Math.max(0,t-s.since-.12)/pass)%2-1))
 }
@@ -95,12 +91,11 @@ export const cutMargin=.098
 export const cutZone=s=>s.guided ? .214 : cutMargin
 export const foldSpan=s=>s.leaf.scale*.43
 export const foldTolerance=s=>.125+.12*s.fill
-export const rise=s=>s.family ? .41 : .50
-export const stitchRadius=.12
-export const rollZone=s=>s.guided ? .25 : stitchRadius
+// In the 832 px render, the log moves from row 659 to row 154.
+export const frameUnit=s=>s.leaf.scale/768
+export const rise=s=>505*frameUnit(s)
+export const rollZone=s=>s.guided ? .25 : .12
 // Filling comes a spoonful at a time: about 2 for a small leaf, 3 for a medium, 4 for a large one.
 export const spoonsFor=leaf=>leaf.name==='small' ? 2 : leaf.name==='huge' ? 4 : 3
 
-export const rollBase=.26
-export const stitchY=(s,i)=>rollBase-rise(s)*(i+1)/2
 export const flight=s=>s.family ? .14 : .29

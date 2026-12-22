@@ -1,5 +1,5 @@
-import { beat } from './music.js?v=202612221249'
-import { batch, blade, cutZone, foldSpan, foldTolerance, rollBase, rise, stitchY, flight, rollZone, spoonsFor } from './recipe.js?v=202612221249'
+import { beat } from './music.js?v=202612221353'
+import { batch, blade, cutZone, foldSpan, frameUnit, rise, flight, spoonsFor } from './recipe.js?v=202612221353'
 
 export const art = {}
 const background = document.querySelector('#room')
@@ -16,15 +16,29 @@ const slots = [[0,.222],[-.137,.108],[.137,.108],[-.143,0],[.143,0],[-.137,-.115
 const flakes = Array.from({length:95},()=>[Math.random(),Math.random(),Math.random()])
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 
+// The lab's 832 x 832 render is cropped per layer. Keep the crop origins
+// in render pixels so every frame shares the same board transform.
+const frames={}
+const lastDrag=41
 export async function load() {
-  const files = 'kitchen table board knife pot stack bowl leaf roll roll-open roll-squeezed roll-loose burst filling happy wink proud laughing shocked carolers bunica title basket hearth supper hand lid cooked taste'
-  await Promise.all(files.split(' ').map(async name=>{
+  const files = 'kitchen table board knife pot stack bowl leaf roll roll-open roll-squeezed roll-loose burst filling happy wink proud laughing shocked carolers basket hearth supper hand lid cooked taste'
+  async function preload(name,folder='') {
     const img = new Image()
     // Bump when a picture changes, so returning visitors fetch the new one.
-    img.src = 'art/'+name+'.webp?v=2026-12-22c'
+    img.src = 'art/'+folder+name+'.webp?v=2026-12-22d'
     await img.decode()
-    art[name] = img
-  }))
+    return img
+  }
+  const frame=name=>preload(name,'rulat/')
+  const sequence=(prefix,start,count)=>Promise.all(Array.from({length:count},(_,i)=>
+    frame(prefix+String(start+i).padStart(2,'0'))))
+  // Frame zero is composed in the player's fold order. The last settling
+  // frame is identical to 41, so reuse its decoded image.
+  const [flat,base,left,right,roll]=await Promise.all([
+    frame('flat'), frame('base'), sequence('l',0,24), sequence('r',0,24), sequence('',1,46),
+    ...files.split(' ').map(async name=>{ art[name]=await preload(name) })
+  ])
+  Object.assign(frames,{flat,base,flaps:[left,right],roll:[null,...roll,roll[lastDrag-1]]})
 }
 function fit(canvas) {
   const dpr = Math.min(devicePixelRatio,2)
@@ -287,31 +301,18 @@ function meter(t,s) {
   ctx.strokeStyle='#52220e';ctx.lineWidth=3;ctx.stroke()
   ctx.fillStyle='#fff';ctx.fill()
 }
-// Project each loose flap around its crease, revealing the shaded underside.
-function flap(side,progress,sz) {
-  if (progress<=0) return
-  ctx.save()
-  ctx.scale(side,1)
-  const fold = .235*sz
-  const angle = Math.min(1,progress)*pi*.94
-  const span = Math.cos(angle)*Math.max(1,progress)
-  ctx.translate(fold,0)
-  ctx.scale(span,1+.065*Math.sin(angle))
-  ctx.beginPath()
-  ctx.rect(-1,-sz/2,.27*sz,sz)
-  ctx.clip()
-  // Leave a soft highlight on the rounded crease.
-  ctx.filter = span < 0 ? 'brightness(0.86)' : 'none'
-  ctx.drawImage(art.leaf,-sz/2-fold,-sz/2,sz,sz)
-  if(span<0) {
-    const light=ctx.createLinearGradient(0,0,.092*sz,0)
-    light.addColorStop(0,'#612c094d')
-    light.addColorStop(.34,'#fff4b34d')
-    light.addColorStop(1,'#fff4b300')
-    ctx.fillStyle=light
-    ctx.fillRect(0,-sz*.383,sz*.092,sz*.748)
-  }
-  ctx.restore()
+// Projected edge positions through the turn, followed by three overfolds.
+const edges=[0,4,9,15,22,31,44,60,79,101,126,155,186,218,251,284,315,342,364,378,384,394,403,412]
+function foldFrame(progress) {
+  const px=progress*edges[20]
+  return edges.findIndex((edge,i)=>i===edges.length-1 || px<=(edge+edges[i+1])/2)
+}
+function flap(side,i,k) {
+  const image=frames.flaps[side][i]
+  // Only the lifting flap needs a contact shadow. Blurring all three
+  // overlapping faces darkens the seams and costs several ms on mobile.
+  const shadow=i>0 && i<20 ? 2+5*Math.sin(pi*i/20) : 0
+  frameImage(image,side ? 832-image.width : 0,128,k,shadow)
 }
 function textBadge(str,cx,cy,color='#ffdd7e') {
   ctx.save()
@@ -476,162 +477,163 @@ function maskLeaf(s,sz) {
   }
   ctx.clip('evenodd')
 }
-function knife(t,s,sz) {
+// The leaf bounds are (23,92)–(809,788). Place their midpoint at
+// the board origin, even as the visible part shrinks during rolling.
+const logY=659-440
+const topY=154-440
+function frameImage(image,u,v,k,shadow=7) {
+  if(shadow) {
+    ctx.save()
+    ctx.shadowColor='#3e13038f'
+    ctx.shadowBlur=shadow
+    ctx.shadowOffsetY=shadow*.6
+    ctx.shadowOffsetX=1
+  }
+  ctx.drawImage(image,(u-416)*k,(v-440)*k,image.width*k,image.height*k)
+  if(shadow) ctx.restore()
+}
+const ribY=pos=>344-120*(.51-pos)/.54
+function knife(t,s,k) {
   const pos=bladePosition(s,t)
   const aligned=Math.abs(pos-s.leaf.fork)<=cutZone(s)
   for(const sign of [-1,1]) {
-    const v=(s.leaf.fork+sign*cutZone(s))*sz
-    line([[-sz*.255,v],[sz*.255,v]],'#49200e',6)
-    line([[-sz*.255,v],[sz*.255,v]],aligned?'#b6ff8e':'#ffecab',3,aligned ? [] : [6,5])
+    const v=ribY(s.leaf.fork+sign*cutZone(s))*k
+    const points=[[-80*k,v],[80*k,v]]
+    line(points,'#49200e',5)
+    line(points,aligned?'#b6ff8e':'#ffecab',2,aligned ? [] : [5,4])
   }
-  const v=pos*sz
-  line([[-sz*.20,v],[sz*.14,v]],'#461a0c',5)
-  line([[-sz*.20,v],[sz*.14,v]],'#fff',2.5)
-  photo('knife',sz*.29,v,sz*.15,sz*.64,-pi/2,6)
-  arrow(-.36*sz,v,0,.59)
+  const v=ribY(pos)*k
+  line([[-59*k,v],[52*k,v]],'#461a0c',4)
+  line([[-59*k,v],[52*k,v]],'#fff',2)
+  photo('knife',207*k,v,91*k,410*k,-pi/2,5)
+  arrow(-137*k,v,0,.59)
+}
+// Clip just a wedge of the rib. Use the same path for the falling tip.
+function stem(cut,k,keep) {
+  ctx.beginPath()
+  if(keep) ctx.rect(-420*k,-440*k,840*k,832*k)
+  ctx.moveTo(-65*k,370*k)
+  ctx.lineTo(0,cut*k)
+  ctx.lineTo(65*k,370*k)
+  ctx.closePath()
+  ctx.clip('evenodd')
+}
+function filling(t,s,k) {
+  const v=logY*k
+  const fly=clamp((t-s.spoonAt)/.25)
+  if(s.amount) {
+    const growth=Math.sqrt(s.amount/s.leaf.center)
+    photo('filling',0,v,382*k*growth,150*k*growth,0,5)
+  }
+  ctx.save()
+  ctx.beginPath()
+  ctx.roundRect(-175*k,v-67*k,350*k,134*k,62*k)
+  ctx.setLineDash([7,5]);ctx.lineWidth=4;ctx.strokeStyle='#5a1d0b';ctx.stroke()
+  ctx.lineWidth=2;ctx.strokeStyle='#ffda75';ctx.stroke()
+  ctx.restore()
+  if(fly<1 && props.bowl) {
+    const [bu,bv]=toBoard(props.bowl)
+    photo('filling',bu*size*(1-fly),bv*size*(1-fly)+v*fly-Math.sin(fly*pi)*size*.25,size*.12,size*.06,0,4)
+  }
+}
+function layers(t,s,k,close=0) {
+  frameImage(frames.base,184,0,k,0)
+  for(const i of [1-s.lastSide,s.lastSide]) {
+    const sign=i ? 1 : -1
+    let distance=s.folds[i]
+    if(!distance && s.drag?.side===i && s.phase===3) distance=-sign*s.drag.dx
+    else if(!distance && s.spring?.side===i) distance=s.spring.dx*(1-ease((t-s.spring.t)/.28))
+    const progress=Math.max(0,distance/foldSpan(s))
+    flap(i,foldFrame(progress+(1-progress)*close),k)
+    if(s.phase===3 && !s.folds[i]) arrow(sign*foldSpan(s)*size*(1-clamp(progress)),logY*k,i ? pi : 0,size/228)
+  }
 }
 function leaf(t,s,discard=0) {
   const dt=t-s.since
-  const place=s.phase===1 && dt<.35 && !reduced.matches && props.stack ? ease(dt/.35) : 1
+  const place=reduced.matches || !props.stack ? 1 : ease((t-s.takenAt)/.35)
   const from=props.stack ? toBoard(props.stack) : [0,0]
-  const sz=size*s.leaf.scale*(s.leaf.bad==='scrap' ? .32 : 1)
-  const cut=s.cut!==null ? s.cut*sz : sz*.5
-  const drag=s.drag
+  const k=size*frameUnit(s)*(s.leaf.bad==='scrap' ? .32 : 1)
+  const cut=ribY(s.cut)
   ctx.save()
   ctx.translate(x+size*(from[0]*(1-place)-discard*.62),y+size*(from[1]*(1-place)-.48*discard))
   if(place<1) ctx.scale(.45+.55*place,.45+.55*place)
   ctx.rotate(-.16*(1-place)-discard*.8)
   ctx.scale(1-discard*.75,1-discard*.75)
-  const folds=s.folds.map((d,i)=>{
-    if(d) return d/foldSpan(s)
-    if(s.phase===3 && drag?.side===i) return Math.max(0,drag.dx*(i ? -1 : 1)/foldSpan(s))
-    if(s.spring?.side===i) return Math.max(0,s.spring.dx*(1-ease((t-s.spring.t)/.28))/foldSpan(s))
-    return 0
-  })
   ctx.save()
-  ctx.beginPath()
-  ctx.rect((folds[0] ? -.235 : -.5)*sz,-sz/2,sz*(1-(folds[0]? .265:0)-(folds[1]? .265:0)),sz/2+cut)
-  ctx.clip()
-  maskLeaf(s,sz)
-  photo('leaf',0,0,sz)
+  if(s.leaf.bad) maskLeaf(s,size*s.leaf.scale)
+  if(s.cut!==null) stem(cut,k,true)
+  if(s.phase===3) layers(t,s,k)
+  else frameImage(frames.flat,0,0,k)
   ctx.restore()
-  if(s.cut!==null && (s.phase===2 || s.kind==='shortCut')) {
+  if(s.cut!==null && (s.phase===2 || s.kind==='shortCut') && dt<.53) {
     const fall=ease(dt/.53)
     ctx.save()
-    ctx.translate(-fall*sz*.17,fall*sz*.16)
-    ctx.globalAlpha=1-fall*.84
-    ctx.beginPath()
-    ctx.rect(-sz/2,cut,sz,sz)
-    ctx.clip()
-    photo('leaf',0,0,sz)
+    ctx.translate(-fall*130*k,fall*120*k)
+    ctx.globalAlpha=1-fall
+    stem(cut,k,false)
+    frameImage(frames.flat,0,0,k)
     ctx.restore()
-    line([[-sz*.26,cut],[sz*.26,cut]],'#fff2bc',2)
-    if(dt<.16) photo('knife',sz*.19,cut,sz*.15,sz*.64,-pi/2,6)
+    if(dt<.16) photo('knife',207*k,cut*k,91*k,410*k,-pi/2,5)
   }
-  if(s.phase===0) {
-    const a=.23*size,b=.115*size
-    ctx.beginPath()
-    ctx.roundRect(-a,-b,2*a,2*b,b)
-    ctx.strokeStyle='#46220caa';ctx.lineWidth=4;ctx.stroke()
-    ctx.setLineDash([6,5]);ctx.lineWidth=2;ctx.strokeStyle='#fff4ca';ctx.stroke()
-    ctx.setLineDash([])
-  } else if(s.phase===1) knife(t,s,sz)
-  else if(s.phase===2 || s.phase===3) {
-    const width=size*2*foldTolerance(s)
-    if(s.phase===2) {
-      const goal=size*(.17+.43*s.leaf.center)
-      ctx.save()
-      ctx.beginPath();ctx.ellipse(0,0,goal/2,goal*.245,0,0,2*pi)
-      // A dark dashed ring with a gold core reads on the pale sauerkraut leaf.
-      ctx.setLineDash([9,6]);ctx.lineWidth=5;ctx.strokeStyle='#5a1d0b';ctx.globalAlpha=.85;ctx.stroke()
-      ctx.lineWidth=2;ctx.strokeStyle='#ffc94d';ctx.globalAlpha=1;ctx.stroke()
-      ctx.restore()
-      // The latest spoonful flies in from the bowl.
-      const fly=clamp((t-s.spoonAt)/.25)
-      if(fly<1 && props.bowl) {
-        const [bu,bv]=toBoard(props.bowl)
-        photo('filling',bu*size*(1-fly),bv*size*(1-fly)-Math.sin(fly*pi)*size*.25,size*.12,size*.06,0,4)
-      }
-    }
-    if(s.phase===3 || (s.phase===2 && s.amount>0)) {
-      const d=s.phase===3 ? width : size*(.17+.43*s.amount)
-      // An overfolded flap squeezes the filling toward the open side, still in one piece.
-      const pushed=s.phase===3 && s.spill
-      photo('filling',pushed ? s.spill*sz*.1 : 0,0,d*(pushed ? 1.3 : 1),d*.49,0,6)
-    }
-    if(s.phase===3) {
-      for(let i=0;i<2;i++) {
-        const sign=i ? 1 : -1
-        ctx.save()
-        ctx.beginPath();ctx.rect(-sz,-sz,sz*2,sz+cut);ctx.clip()
-        flap(sign,folds[i],sz)
-        ctx.restore()
-        if(!s.folds[i]) arrow(sign*foldSpan(s)*size*(1-clamp(folds[i])),0,i ? pi : 0,size/228)
-      }
-      circle(0,0,6,'#944421')
-    }
-  }
+  if(s.phase===1) knife(t,s,k)
+  if(s.phase===2) filling(t,s,k)
   ctx.restore()
   if(s.kind==='hole' || s.kind==='split') {
     const k=ease(dt/.49)
     photo('filling',x+size*.1*k,y+size*.39*k,size*.42,size*.19,.21*k,6)
   }
 }
-function rolling(s) {
-  const route=[0,...s.leaf.route]
-  const progress=s.drag ? clamp(s.drag.dy/rise(s)) : s.stitches.length/2
-  const shift=s.drag ? s.drag.dx : s.steer
-  const base=y+size*rollBase
-  const top=base-size*rise(s)
-  const path=q=>{
-    const i=q>.5 ? 1 : 0
-    return x+size*(route[i]+(route[i+1]-route[i])*(q*2-i))
+function rolling(t,s) {
+  const k=size*frameUnit(s)
+  const progress=s.roll*lastDrag
+  const frame=Math.round(progress)
+  ctx.save()
+  ctx.translate(x,y)
+  ctx.save()
+  // Keep the actual overlap and open sides on release. As the lower edge
+  // turns under, it takes up the slack and hides the cut.
+  if(frame<3) {
+    const cut=ribY(s.cut)
+    stem(cut+(350-cut)*progress/3,k,true)
   }
-  const strip=size*.54
-  const hStrip=base-top+size*.19
-  const img=art.leaf
-  const cy=base-progress*size*rise(s)
-  // Draw the folded strip along the same path used for the two crossings.
-  for(let j=0;j<48;j++) {
-    const v=top-size*.19+j*hStrip/48
-    if(v>cy) break
-    const u=path(clamp((base-v)/(base-top)))
-    ctx.drawImage(img,img.width*.24,img.height*(.02+j*.78/48),img.width*.52,img.height*.78/48,
-      u-strip/2,v,strip,hStrip/48+1)
-  }
-  const points=route.map((u,i)=>[x+u*size,base-i*rise(s)*size/2])
-  // Keep the whole route visible from the first frame, even on pale leaves.
-  line(points,'#482312',compact ? 8 : 13)
-  line(points,'#ffdd79',compact ? 4 : 7)
-  line(points,'#702718',compact ? 2 : 3,[2,6])
-  for(let i=0;i<2;i++) {
-    const [u,v]=points[i+1]
-    const sample=s.drag?.samples[i] ?? s.stitches[i]
-    const color=sample===undefined ? '#743419' : Math.abs(sample-route[i+1])<=rollZone(s) ? '#1d7746' : '#c83619'
-    const radius=compact ? Math.max(10,size*.09) : size*.094
-    circle(u,v,radius+2,'#ffdf80','#512411')
-    circle(u,v,radius-1,color)
+  const closing=frame===1 && s.folds.some(d=>foldFrame(d/foldSpan(s))!==20)
+  if(!frame || closing) layers(t,s,k,clamp(progress))
+  else frameImage(frames.roll[frame],184,0,k)
+  ctx.restore()
+  if(!s.drag) arrow(0,logY*k-rise(s)*size*s.roll,-pi/2,size/228)
+  ctx.restore()
+}
+const rollLength=s=>size*.62*s.size
+// Match the 424 px silhouette to the opaque 90% of roll.webp. Show the
+// final bounce in place, then bring the sprite to the center for inspection.
+function finishedRoll(t,s) {
+  const k=size*frameUnit(s)
+  const age=reduced.matches ? 1 : Math.max(0,t-s.rolledAt)
+  const settle=ease((age-.16)/.23)
+  const cy=y+topY*k*(1-settle)
+  const width=472*k*(1-settle)+rollLength(s)*.9*settle
+  const blend=clamp((age-.12)/.08)
+  if(blend<1) {
     ctx.save()
-    ctx.fillStyle='#fff6ce'
-    ctx.font='bold '+Math.round(radius*1.38)+'px Arial,sans-serif'
-    ctx.textAlign='center'
-    ctx.textBaseline='middle'
-    ctx.fillText(i+1,u,v+1)
+    ctx.globalAlpha=1-blend*blend
+    ctx.translate(x,cy-topY*k)
+    const frame=lastDrag+Math.min(6,Math.floor(age/.022))
+    frameImage(frames.roll[frame],184,0,k)
     ctx.restore()
   }
-  sarma(s,x+size*shift,cy,rollLength(s),0,false,ctx,'roll-open')
+  return {cy,width,blend,settle}
 }
-// One roll length on the board from rolling to the result; the tuck closes the ends by a tenth.
-const rollLength=s=>size*.62*(s.size || 1)
 // Each end of the roll is open or tucked on its own; an open end glows for a push.
 function tucking(t,s) {
-  const width=rollLength(s)*.92
+  const {cy:base,width,blend}=finishedRoll(t,s)
+  if(!blend) return
   const held=s.drag && s.drag.travel>=.06 ? s.drag : null
-  const cx=x+(held ? held.dx*size : 0), cy=y-(held ? held.dy*size : 0)
+  const cx=x+(held ? held.dx*size : 0), cy=base-(held ? held.dy*size : 0)
   const squeezed=s.faults.includes('squeeze')
   for(const i of [0,1]) {
     ctx.save()
     ctx.beginPath()
+    ctx.globalAlpha=blend
     ctx.rect(i ? cx : cx-width, cy-width, width, width*2)
     ctx.clip()
     sarma(s,cx,cy,width,0,false,ctx,squeezed ? 'roll-squeezed' : s.ends[i] ? 'roll-open' : 'roll')
@@ -648,6 +650,7 @@ function result(t,s,land) {
     ctx.translate(Math.sin(dt*42)*7*Math.max(0,1-dt/.45),0)
     ctx.globalAlpha=clamp((s.show+flight(s)-dt)/.35)
   }
+  let labelAlpha=1
   if(s.kind==='burst') photo('burst',x,y,size*.86,size*.59,.12,9)
   else if(s.kind==='thin') {
     // Just cabbage: a roll of the usual length, flat and thin.
@@ -655,12 +658,17 @@ function result(t,s,land) {
   } else if(s.kind==='chopped' || !s.award) {
     leaf(t,s,s.kind==='returned' ? Math.sin(land*pi)*.69 : land)
   } else {
-    const width=rollLength(s)*.9*(1-land)+dish*.29*land*s.size
-    sarma(s,x+(px-x)*land,y+(py-y)*land-size*.21*Math.sin(pi*land),width,land*1.3)
+    const {cy,width,blend,settle}=finishedRoll(t,s)
+    ctx.globalAlpha=blend
+    labelAlpha=settle
+    sarma(s,x+(px-x)*land,cy+(py-cy)*land-size*.21*Math.sin(pi*land),width*(1-land)+dish*.29*land*s.size,land*1.3)
   }
   ctx.restore()
+  ctx.save()
+  ctx.globalAlpha=labelAlpha
   textBadge(s.award ? s.result+'  +'+s.award : s.result,x,y-size*.41,lost ? '#ffb4a2' : undefined)
   if(s.matched) textBadge(s.matchLabel,x,y+size*.39,'#bdff98')
+  ctx.restore()
 }
 export function cookingStage(age,s) {
   if(!s.pot.length) return age<(s.quick ? .55 : 1.6) ? 'empty' : 'end'
@@ -853,28 +861,21 @@ function demonstrate(t,s) {
   let u=0,v=0,press=cycle>.29 && cycle<.64
   const drag=clamp((cycle-.24)/.86)
   if(phase===1) {
-    v=s.leaf.fork*s.leaf.scale
+    v=ribY(s.leaf.fork)*frameUnit(s)
     press=Math.abs(bladePosition(s,t)-s.leaf.fork)<.065
   } else if(phase===0 || (phase===2 && s.spoons<spoonsFor(s.leaf))) {
     ;[u,v]=toBoard(props[phase ? 'bowl' : 'stack'] || [x,y,0])
-  } else if(phase===2) {
-    u=-foldSpan(s)*(1-drag)
-    press=drag>0 && drag<1
-  } else if(phase===3) {
+  } else if(phase===2 || phase===3) {
     const side=s.folds[0] ? 1 : s.folds[1] || reduced.matches ? -1 : Math.floor(dt/1.5)%2 ? 1 : -1
     u=side*foldSpan(s)*(1-drag)
+    v=logY*frameUnit(s)
     press=drag>0 && drag<1
   } else if(phase===4) {
-    if(s.stitches.length) {
-      u=s.leaf.route[1]
-      v=stitchY(s,1)
-    } else {
-      u=s.leaf.route[0]*Math.min(drag*2,1)+(s.leaf.route[1]-s.leaf.route[0])*Math.max(0,drag*2-1)
-      v=rollBase-rise(s)*drag
-      press=drag>0 && drag<1
-    }
+    v=logY*frameUnit(s)-rise(s)*(s.roll+(1-s.roll)*drag)
+    press=drag>0 && drag<1
   } else if(phase===5) {
-    u=(s.ends[0] ? -1 : 1)*rollLength(s)*.92*.44/size
+    if(!reduced.matches && t-s.rolledAt<.39) return
+    u=(s.ends[0] ? -1 : 1)*rollLength(s)*.9*.44/size
   }
   const scale=Math.max(.64,Math.min(1.22,size/205))
   ctx.save()
@@ -910,7 +911,7 @@ export function draw(t,s) {
   const land=ingredients(t,s)
   if(s.phase>=1 && s.phase<=3) leaf(t,s)
   if(s.phase===1) meter(t,s)
-  if(s.phase===4) rolling(s)
+  if(s.phase===4) rolling(t,s)
   if(s.phase===5) tucking(t,s)
   if(s.phase===6) result(t,s,land)
   demonstrate(t,s)
