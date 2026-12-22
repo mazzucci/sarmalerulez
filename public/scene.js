@@ -1,5 +1,5 @@
-import { beat } from './music.js?v=202612221353'
-import { batch, blade, cutZone, foldSpan, frameUnit, rise, flight, spoonsFor } from './recipe.js?v=202612221353'
+import { beat } from './music.js?v=202612221400'
+import { batch, blade, cutZone, foldSpan, frameUnit, rise, flight, spoonsFor } from './recipe.js?v=202612221400'
 
 export const art = {}
 const background = document.querySelector('#room')
@@ -20,15 +20,19 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 // in render pixels so every frame shares the same board transform.
 const frames={}
 const lastDrag=41
-export async function load() {
+export async function load(progress=()=>{}) {
   const files = 'kitchen table board knife pot stack bowl leaf roll roll-open roll-squeezed roll-loose burst filling happy wink proud laughing shocked carolers basket hearth supper hand lid cooked taste'
   async function preload(name,folder='') {
     const img = new Image()
     // Bump when a picture changes, so returning visitors fetch the new one.
     img.src = 'art/'+folder+name+'.webp?v=2026-12-22d'
     await img.decode()
+    progress(++loaded/total)
     return img
   }
+  // Progress for the loading bar: every picture counts once.
+  let loaded=0
+  const total=2+24+24+46+files.split(' ').length
   const frame=name=>preload(name,'rulat/')
   const sequence=(prefix,start,count)=>Promise.all(Array.from({length:count},(_,i)=>
     frame(prefix+String(start+i).padStart(2,'0'))))

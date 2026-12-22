@@ -421,3 +421,8 @@ em:empty { display:none }
 #ending-link { text-align:center }
 #ending-link img { display:block; width:min(100%,300px); height:auto; margin:0 auto 7px; border-radius:10px; border:1px solid #a9391c55; box-shadow:0 3px 8px #4a1d0a40 }
 [data-settling] #end, [data-settling] #end * { pointer-events:none !important }
+#loading { margin:1.2dvh auto 0; width:min(78%,300px); text-align:center; font-size:13px; color:#ffe6c2; text-shadow:0 1px 4px #1d0500 }
+#loading b { font-variant-numeric:tabular-nums }
+#loading div { margin-top:6px; height:6px; border-radius:3px; background:#2a0f07b3; border:1px solid #e7b66780; overflow:hidden }
+#loading i { display:block; height:100%; width:0; background:linear-gradient(90deg,#f8c16d,#ffe9a8); transition:width .2s }
+#start:disabled { filter:saturate(.55) brightness(.8); cursor:progress }
