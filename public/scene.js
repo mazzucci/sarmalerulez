@@ -1,5 +1,5 @@
 import { beat } from './music.js'
-import { batch, fillSeconds, blade, cutZone, foldSpan, foldTolerance, rollBase, rise, stitchY, pushLength, flight, rollZone } from './recipe.js'
+import { batch, fillSeconds, blade, cutZone, foldSpan, foldTolerance, rollBase, rise, stitchY, flight, rollZone, tuckSeconds, tuckZone } from './recipe.js'
 
 export const art = {}
 const background = document.querySelector('#room')
@@ -250,8 +250,9 @@ function arrow(cx,cy,angle,scale) {
 const bladePosition=(s,t)=>s.drag?.at ?? blade(s,t)
 function meter(t,s) {
   const cutting=s.phase===1
-  const center=cutting ? (.51-s.leaf.fork)/.54 : s.leaf.center
-  const margin=cutting ? cutZone(s)/.54 : s.leaf.margin
+  const zone=s.phase===5 ? tuckZone(s) : s.leaf
+  const center=cutting ? (.51-s.leaf.fork)/.54 : zone.center
+  const margin=cutting ? cutZone(s)/.54 : zone.margin
   const value=cutting ? (.51-bladePosition(s,t))/.54 : s.amount
   const ctx=gauge, width=300
   ctx.setTransform(2,0,0,2,20,20)
@@ -268,7 +269,7 @@ function meter(t,s) {
     ctx.fillStyle='#fff8cc';ctx.fillRect(edge*width-1,0,2,16)
   }
   ctx.restore()
-  if(!cutting) {
+  if(s.phase===2) {
     const mark=s.mark*width
     ctx.beginPath()
     ctx.moveTo(mark,-7);ctx.lineTo(mark+7,1);ctx.lineTo(mark,9);ctx.lineTo(mark-7,1);ctx.closePath()
@@ -577,48 +578,31 @@ function rolling(s) {
     ctx.fillText(i+1,u,v+1)
     ctx.restore()
   }
-  sarma(s,x+size*shift,cy,size*.51)
+  sarma(s,x+size*shift,cy,rollLength(s))
 }
+// One roll length on the board from rolling to the result; the tuck closes the ends by a tenth.
+const rollLength=s=>size*.62*(s.size || 1)
 function tucking(s) {
-  const width=size*.75*s.size
-  const [a,b]=s.pressure
-  // Each half of the board is a tap zone; the side that is behind glows, and two pips per side count the taps.
-  for(const i of [0,1]) {
-    const sign=i ? 1 : -1
-    const hot=s.taps[i]<=s.taps[1-i]
-    ctx.save()
-    ctx.globalAlpha=hot ? .2 : .07
-    ctx.fillStyle='#fff1c4'
-    ctx.beginPath()
-    ctx.roundRect(i ? x+size*.025 : x-size*.665,y-size*.6,size*.64,size*1.2,size*.07)
-    ctx.fill()
-    ctx.restore()
-    for(const k of [0,1]) circle(x+sign*size*(.3+k*.12),y+size*.43,Math.max(6,size*.03),s.taps[i]>=(k+1)*.5 ? '#ffd35a' : '#5b2412aa')
-  }
-  sarma(s,x+(a-b)*size*.04,y,width*(1-.076*(a+b)))
-  for(const i of [0,1]) {
-    const sign=i ? 1 : -1
-    const pressure=s.pressure[i]
-    const bulge=1-pressure+Math.max(0,s.pressure[1-i]-pressure)*1.35
-    const offset=Math.max(width*.41+size*.025,size*.26)
-    const cx=x+sign*(offset-pressure*pushLength(s)*size)
-    const stop=x+sign*(offset-pushLength(s)*size)
-    if(bulge>0) photo('filling',cx+sign*size*bulge*.052,y,size*.148*bulge,size*.14,sign*.11,3)
-    line([[stop,y-.144*size],[stop,y+.144*size]],'#59220d',5)
-    line([[stop,y-.144*size],[stop,y+.144*size]],'#ffe39c',2,[4,5])
-    circle(cx,y,Math.max(15,size*.082),pressure>=(s.guided ? .55 : .86) ? '#22774a' : '#782916')
-    arrow(cx,y,i ? pi : 0,size/534)
-  }
+  const width=rollLength(s)
+  const press=s.hold!==null ? s.amount : 0
+  const {center}=tuckZone(s)
+  sarma(s,x,y,width*(1-.1*Math.min(1,press/center)-.06*Math.max(0,press-center)))
+  // The ends open while unpressed: a little filling shows until they close.
+  const open=Math.max(0,1-press/center)
+  if(open>0) for(const sign of [-1,1]) photo('filling',x+sign*width*.47,y,size*.07*open+2,size*.13,sign*.11,3)
+  // Too long a press squeezes rice out at the ends.
+  const spill=Math.max(0,press-center-tuckZone(s).margin)
+  if(spill>0) for(const sign of [-1,1]) photo('filling',x+sign*(width*.47+size*.06),y+size*.03,size*.2*spill+4,size*.1,sign*.5,3)
 }
 function result(t,s,land) {
   if(s.kind==='burst') photo('burst',x,y,size*.86,size*.59,.12,9)
   else if(s.kind==='thin') {
-    sidePlate(x,y,size*.33)
-    photo('roll',x,y,size*.46,size*.104,-.26,6)
+    // Just cabbage: a roll of the usual length, flat and thin.
+    photo('roll',x,y,rollLength(s)*.9,rollLength(s)*.18,0,6)
   } else if(s.kind==='chopped' || !s.award) {
     leaf(t,s,s.kind==='returned' ? Math.sin(land*pi)*.69 : land)
   } else {
-    const width=(size*.75*(1-land)+dish*.29*land)*s.size
+    const width=rollLength(s)*.9*(1-land)+dish*.29*land*s.size
     sarma(s,x+(px-x)*land,y+(py-y)*land-size*.21*Math.sin(pi*land),width,land*1.3)
   }
   textBadge(s.award ? s.result+'  +'+s.award : s.result,x,y-size*.41)
@@ -833,9 +817,7 @@ function demonstrate(t,s) {
       press=drag>0 && drag<1
     }
   } else if(phase===5) {
-    const [a,b]=s.taps
-    const side=a>b ? 1 : -1
-    u=side*(Math.max(.3075*s.size+.025,.26)-Math.min(a,b)*pushLength(s))
+    press=cycle>=.18 && cycle<.18+tuckZone(s).center*tuckSeconds
   }
   const scale=Math.max(.64,Math.min(1.22,size/205))
   ctx.save()
@@ -870,7 +852,7 @@ export function draw(t,s) {
   if(s.view!=='game') return
   const land=ingredients(t,s)
   if(s.phase<=3) leaf(t,s)
-  if(s.phase===1 || s.phase===2) meter(t,s)
+  if(s.phase===1 || s.phase===2 || s.phase===5) meter(t,s)
   if(s.phase===4) rolling(s)
   if(s.phase===5) tucking(s)
   if(s.phase===6) result(t,s,land)

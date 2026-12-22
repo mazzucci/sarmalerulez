@@ -97,8 +97,9 @@ export const foldTolerance=s=>.125+.12*s.fill
 export const rise=s=>s.family ? .41 : .50
 export const stitchRadius=.12
 export const rollZone=s=>s.guided ? .25 : stitchRadius
-export const pushLength=s=>s.family ? .115 : .15
-export const squeezeLimit=s=>.86-.12*deviation(s.leaf,s.fill)
+// Tuck by holding: the ends close as the press lasts; release in the green zone.
+export const tuckSeconds=1.1
+export const tuckZone=s=>({center:.6,margin:s.guided ? .2 : .13})
 
 export const rollBase=.26
 export const stitchY=(s,i)=>rollBase-rise(s)*(i+1)/2

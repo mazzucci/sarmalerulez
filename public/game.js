@@ -1,7 +1,7 @@
 import { Music } from './music.js'
 import { load, arrange, draw, boardPoint, cookingStage, drawLineup, drawSupper, art } from './scene.js'
 import { batch, duration, minimum, meatUsed, leafPlan, visits, fillSeconds, averagePortion, sizeOf, standardSize, zone, uniformity, rank, thresholds, titleCredit,
-  blade, cutZone, foldSpan, foldTolerance, rise, stitchY, rollZone, pushLength, squeezeLimit, projection, flight } from './recipe.js'
+  blade, cutZone, foldSpan, foldTolerance, rise, stitchY, rollZone, tuckSeconds, tuckZone, projection, flight } from './recipe.js'
 import { shareMoment, drawDiploma, shareImage } from './moment.js'
 import { lines, tips } from './lines.js'
 
@@ -338,8 +338,8 @@ function updateClock(t) {
 function guide() {
   status()
   state.matchLabel=state.matched ? tr('La fel! +25','Same size! +25') : ''
-  $('#guide').classList.toggle('timed',state.phase===1 || state.phase===2)
-  $('#game').classList.toggle('timed',state.phase===1 || state.phase===2)
+  $('#guide').classList.toggle('timed',[1,2,5].includes(state.phase))
+  $('#game').classList.toggle('timed',[1,2,5].includes(state.phase))
   const labels=names()
   const kind=state.kind==='flat' ? state.faults.at(-1) : state.kind
   state.result=labels[kind]
@@ -365,9 +365,7 @@ function guide() {
       (desktop ? tr('Acum clic pe cercul de sus','Now click the top circle') : tr('Acum atinge cercul de sus','Now tap the top circle')) :
       desktop ? tr('Trage prin cercuri sau dă clic pe ele de jos în sus','Drag through the circles or click them from bottom to top') :
       tr('Glisează prin cercuri sau atinge-le de jos în sus','Slide through the circles or tap from bottom to top')],
-    [tr('Îndeasă capetele','Tuck both ends'),desktop ?
-      tr('Clic stânga, apoi dreapta · De câte două ori','Click left, then right · Twice on each side') :
-      tr('Atinge stânga, apoi dreapta · De câte două ori','Tap left, then right · Twice on each side')],
+    [tr('Îndeasă capetele','Tuck both ends'),tr('Ține apăsat · Dă drumul pe verde','Hold · Release in green')],
     [resultLabel(kind,labels),state.award ? (state.faults.length>1 ? state.faults.slice(0,-1).map(f=>labels[f]).join(' · ')+' · ' : '')+'+'+state.award+tr(' puncte',' points') :
       state.kind==='returned' ? tr('Încearcă din nou','Try again') : cost+tr(' · Ia altă foaie',' · Take another leaf')]
   ]
@@ -386,11 +384,9 @@ function roundTime() { return state.startedAt===null ? 0 : ((state.paused ? stat
 function active() { return state.view==='game' && !state.paused }
 function cancelInput() {
   fingers.clear()
-  state.unevenSince=null
   state.hold=null
   state.amount=0
   state.drag=null
-  state.pressure=[...state.taps]
 }
 function deal(t,returned=false) {
   const leaf=returned ? state.leaf : state.next(t,state.remaining)
@@ -400,7 +396,7 @@ function deal(t,returned=false) {
   if(!returned && state.pot.length<3) leaf.margin+=.035
   if(state.guided) leaf.margin=Math.min(.39,1-leaf.center-.04,leaf.center-.04)
   Object.assign(state,{leaf,family,target,phase:1,carolBonus:0,matched:false,fill:0,grams:0,lost:0,
-    since:t,hinted:false,freshFault:false,kind:null,award:0,faults:[],cut:null,folds:[0,0],stitches:[],steer:0,taps:[0,0],
+    since:t,hinted:false,freshFault:false,kind:null,award:0,faults:[],cut:null,folds:[0,0],stitches:[],steer:0,
     spring:null,mark:leaf.center,precise:true,size:1,spill:0,bellySide:0})
   cancelInput()
   clearLine()
@@ -593,7 +589,7 @@ function cut(t,at) {
   advance(t)
 }
 function amountAt(t) {
-  return Math.min(1,(t-state.hold)/fillSeconds)
+  return Math.min(1,(t-state.hold)/(state.phase===5 ? tuckSeconds : fillSeconds))
 }
 function fill(t) {
   const value=state.fill=amountAt(t)
@@ -642,34 +638,25 @@ function roll(t,samples) {
   advance(t)
 }
 function tuck(t) {
-  const [a,b]=state.pressure
-  if(Math.abs(a-b)>squeezeLimit(state)) fault('squeeze',a>b ? 1 : -1)
-  else if(Math.min(a,b)<(state.guided ? .55 : .86)) fault('open')
-  if(Math.abs(a-b)>.22) state.precise=false
+  const value=amountAt(t)
+  const {center,margin}=tuckZone(state)
+  state.hold=null
+  if(value<center-margin) fault('open')
+  else if(value>center+margin) fault('squeeze',value>center+margin*2 ? -1 : 1)
+  if(Math.abs(value-center)>.35*margin) state.precise=false
   resolveRoll(t)
-}
-function pressEnd(t,side) {
-  state.taps[side]=Math.min(1,state.taps[side]+.5)
-  state.pressure=[...state.taps]
-  const [a,b]=state.taps
-  if(a+b>=2 || Math.abs(a-b)>squeezeLimit(state)) return tuck(t)
-  music.effect('plop')
-  if(a+b===.5 && !state.faults.length && !state.family) teach('fallback')
 }
 const board=$('#scene')
 function begin(id,x,y) {
   startClock()
   const t=roundTime()
-  if(!active() || t>=duration || state.phase===6 || (fingers.size && state.phase!==5)) return
+  if(!active() || t>=duration || state.phase===6 || fingers.size) return
   const side=+(x>0)
-  // Tuck: each half of the board pushes its end, one finger per side.
-  if(state.phase===5 && (Math.abs(y)>.7 || Math.abs(x)<.03 || Math.abs(x)>.75 ||
-      [...fingers.values()].some(p=>p.side===side))) return
   if(state.phase===3 && state.folds[side]) return
   const p={x,y,down:t,side,dx:0,dy:0,phase:state.phase,at:blade(state,t),samples:[],travel:0}
   fingers.set(id,p)
-  if(state.phase===2) state.hold=t
-  if(state.phase===5 && fingers.size===2) for(const finger of fingers.values()) finger.pair=true
+  // Filling and tucking are both a press held anywhere on the board.
+  if(state.phase===2 || state.phase===5) state.hold=t
   if(state.phase!==5) state.drag=p
 }
 function move(p,x,y) {
@@ -682,10 +669,6 @@ function move(p,x,y) {
       if(dy<h) delete p.samples[i]
       else if(p.dy<h) p.samples[i]=p.dx+(dx-p.dx)*(h-p.dy)/(dy-p.dy)
     }
-  }
-  if(p.phase===5) {
-    const push=dx*(p.side ? -1 : 1)/pushLength(state)
-    state.pressure[p.side]=Math.max(0,Math.min(1,state.taps[p.side]+push))
   }
   p.dx=dx
   p.dy=dy
@@ -715,10 +698,7 @@ function release(id,x,y) {
       } else if(dy<rise(state)-(state.guided ? .18 : .045)) roll(t,null)
       else roll(t,[p.samples[0],dx])
       break
-    case 5:
-      if(fingers.size) return
-      if(!p.pair && travel<(state.guided ? .10 : .035)) pressEnd(t,side)
-      else tuck(t)
+    case 5: tuck(t)
   }
 }
 board.addEventListener('pointerdown',e=>{
@@ -743,7 +723,7 @@ document.addEventListener('keydown',e=>{
   const t=roundTime()
   if(e.code==='Escape') { e.preventDefault(); return pause() }
   if(t>=duration || fingers.size) return
-  if(e.code==='Space' && state.phase<3) { e.preventDefault(); begin('key',0,0) }
+  if(e.code==='Space' && (state.phase<3 || state.phase===5)) { e.preventDefault(); begin('key',0,0) }
   const dir=e.code==='ArrowRight' ? 1 : e.code==='ArrowLeft' ? -1 : 0
   if(state.phase===4) {
     if(dir) state.steer=Math.max(-.45,Math.min(.45,state.steer+dir*.09))
@@ -752,7 +732,6 @@ document.addEventListener('keydown',e=>{
   if(!dir) return
   if(state.phase===0) { startClock(); discard(t,state.leaf.bad ? 'chopped' : 'returned') }
   else if(state.phase===3) begin('foldKey',-dir*foldSpan(state),0)
-  else if(state.phase===5) pressEnd(t,+(dir>0))
 })
 document.addEventListener('keyup',e=>{
   if(e.code==='Space') release('key',0,0)
@@ -882,15 +861,6 @@ function frame() {
       if(state.hold!==null) state.amount=amountAt(t)
       const key=fingers.get('foldKey')
       if(key) key.dx=keyTravel(key,t)
-      // A pair of touch events arrives one pointer at a time. Allow that small
-      // skew, but once filling has escaped, catching up cannot put it back.
-      if(state.phase===5 && fingers.size && t<duration) {
-        if(Math.abs(state.pressure[0]-state.pressure[1])<=squeezeLimit(state)) state.unevenSince=null
-        else {
-          state.unevenSince ??= t
-          if(t-state.unevenSince>(state.guided ? .32 : .10)) tuck(t)
-        }
-      }
       if(t>=duration) reveal(t)
       else if(state.phase===6 && t-state.since>=state.show+flight(state)) {
         if(state.remaining<minimum) reveal(t)

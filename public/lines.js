@@ -47,7 +47,7 @@ export const lines = {
   ],
   fold: [['Adu amândouă marginile peste carne, tot atât de mult.', 'Bring both sides equally far over the meat.']],
   roll: [['Rulează în sus, după cum se curbează foaia.', 'Roll upwards, following the bend in the leaf.']],
-  tuck: [['Îndeasă pe rând, maică, la fel din fiecare parte!', 'Tuck each end in turn, dear, the same on both sides!']],
+  tuck: [['Îndeasă capetele bine, maică, dar nu până iese orezul!', 'Tuck the ends in firmly, dear, but not till the rice pops out!']],
   fallback: [['Acum și la celălalt capăt, să nu fugă orezul!', 'Now the other end, before the rice escapes!']],
   // End of new gameplay groups
   fill: [['Nici prea mult, nici prea puțin, maică!', 'Not too much, not too little, dear!']],
