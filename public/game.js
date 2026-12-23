@@ -1,9 +1,9 @@
-import { Music } from './music.js?v=202612221729'
-import { load, arrange, draw, boardPoint, propAt, eggAt, burst, cookingStage, drawLineup, drawSupper, art } from './scene.js?v=202612221729'
+import { Music } from './music.js?v=202612230714'
+import { load, arrange, draw, boardPoint, propAt, eggAt, burst, cookingStage, drawLineup, drawSupper, art } from './scene.js?v=202612230714'
 import { batch, duration, minimum, meatUsed, leafPlan, visits, fillSeconds, averagePortion, sizeOf, standardSize, zone, uniformity, rank, thresholds, titleCredit,
-  blade, cutZone, foldSpan, foldTolerance, rise, rollZone, spoonsFor, projection, flight } from './recipe.js?v=202612221729'
-import { shareMoment, drawDiploma, shareImage } from './moment.js?v=202612221729'
-import { lines, tips } from './lines.js?v=202612221729'
+  blade, cutZone, foldSpan, foldTolerance, rise, rollZone, spoonsFor, projection, flight } from './recipe.js?v=202612230714'
+import { shareMoment, drawDiploma, shareImage } from './moment.js?v=202612230714'
+import { lines, tips } from './lines.js?v=202612230714'
 
 // Set to null to omit the entire results link.
 const ENDING_LINK = null
@@ -33,9 +33,12 @@ function measuredText(selector,value) {
 }
 const sarmale = n => n===1 ? tr('o sarma','1 sarma') : n+tr(n%100>=20 || n%100===0 && n ? ' de sarmale':' sarmale',' sarmale')
 
+// Automated test runs set sarmale.test, so their events are labeled and real players' rounds all count.
+let testRun=false
+try { testRun=localStorage.getItem('sarmale.test')==='1' } catch { /* Storage may be blocked. */ }
 function beacon(k,fields) {
   try {
-    navigator.sendBeacon('/api/e',JSON.stringify({k,lang:tr('ro','en'),...fields}))
+    navigator.sendBeacon('/api/e',JSON.stringify({k,lang:tr('ro','en'),...fields,...(testRun ? {l:'pmtest'} : {})}))
   } catch { /* Counters are optional, including in private browsers. */ }
 }
 
