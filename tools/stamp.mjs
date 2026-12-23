@@ -8,5 +8,5 @@ const stamp = (file, pattern) => {
 }
 for (const file of readdirSync('public').filter(f => f.endsWith('.js'))) stamp(file, /from '\.\/([\w-]+)\.js(?:\?v=\w+)?'/g)
 stamp('index.html', /src="(game)\.js(?:\?v=\w+)?"/g)
-for (const page of ['reteta/index.html','calculator/index.html']) stamp(page, /src="\/(?:reteta|calculator)\/([\w-]+)\.js(?:\?v=\w+)?"/g)
+for (const page of ['reteta/index.html','calculator/index.html']) stamp(page, /src="\/(?:reteta\/|calculator\/)?([\w-]+)\.js(?:\?v=\w+)?"/g)
 console.log('stamped', tag)

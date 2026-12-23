@@ -1,9 +1,10 @@
-import { Music } from './music.js?v=202612230714'
-import { load, arrange, draw, boardPoint, propAt, eggAt, burst, cookingStage, drawLineup, drawSupper, art } from './scene.js?v=202612230714'
+import { Music } from './music.js?v=202612230727'
+import { load, arrange, draw, boardPoint, propAt, eggAt, burst, cookingStage, drawLineup, drawSupper, art } from './scene.js?v=202612230727'
 import { batch, duration, minimum, meatUsed, leafPlan, visits, fillSeconds, averagePortion, sizeOf, standardSize, zone, uniformity, rank, thresholds, titleCredit,
-  blade, cutZone, foldSpan, foldTolerance, rise, rollZone, spoonsFor, projection, flight } from './recipe.js?v=202612230714'
-import { shareMoment, drawDiploma, shareImage } from './moment.js?v=202612230714'
-import { lines, tips } from './lines.js?v=202612230714'
+  blade, cutZone, foldSpan, foldTolerance, rise, rollZone, spoonsFor, projection, flight } from './recipe.js?v=202612230727'
+import { shareMoment, drawDiploma, shareImage } from './moment.js?v=202612230727'
+import { lines, tips } from './lines.js?v=202612230727'
+import { countVisit } from './visit.js?v=202612230727'
 
 // Set to null to omit the entire results link.
 const ENDING_LINK = null
@@ -133,6 +134,7 @@ window.addEventListener('hashchange',()=>{
 })
 const rolledHint=/^(?:[1-9]\d?|1\d\d)$/.test(query.get('n')) ? Number(query.get('n')) : null
 if(challenge && Number(rawScore)===challenge) beacon('challenge',{l:'open'})
+countVisit('game')
 
 function invitation() {
   const who=opponent || tr('Cineva','Someone')

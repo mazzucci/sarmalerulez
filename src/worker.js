@@ -1,6 +1,8 @@
 // Anonymous game counters: no cookies, no identifiers, no IP addresses stored.
 // The page sends small beacons to /api/e; everything else is the static site in ./public.
-const KINDS = new Set(['start', 'end', 'share', 'challenge', 'ebbfall']);
+const KINDS = new Set(['start', 'end', 'share', 'challenge', 'ebbfall', 'visit']);
+const PAGES = new Set(['game', 'recipe', 'calculator']);
+const SOURCE = /^[a-z0-9.-]{1,40}$/;
 const LABEL = /^[a-z0-9_-]{1,24}$/;
 const num = (v, max) => (Number.isFinite(v) ? Math.max(0, Math.min(max, Math.round(v))) : 0);
 
@@ -18,7 +20,8 @@ export default {
     const lang = e.lang === 'en' ? 'en' : 'ro';
     env.EVENTS?.writeDataPoint({
       indexes: [e.k],
-      blobs: [e.k, label, lang, request.cf?.country || ''],
+      // blob5: the page of a visit; blob6: the referring site or app (a host name, never a path).
+      blobs: [e.k, label, lang, request.cf?.country || '', PAGES.has(e.p) ? e.p : '', typeof e.r === 'string' && SOURCE.test(e.r) ? e.r : ''],
       doubles: [num(e.n, 999), num(e.kg, 999), num(e.u, 100), num(e.s, 999)]
     });
     return new Response(null, { status: 204 });
