@@ -21,7 +21,7 @@
   <meta property="og:image:alt" content="Bunica aduce un platou de sarmale în bucătăria castelului.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="style.css">
-  <script type="module" src="game.js?v=202612230805"></script>
+  <script type="module" src="game.js?v=202612231844"></script>
 </head>
 <body data-view="home">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -54,14 +54,14 @@
   </header>
   <main>
     <section id="home">
-      <img class="hero" src="art/bunica.webp" alt="">
+      <img class="hero" src="art/bunica.webp" alt="Bunica, zâmbind, cu un platou de sarmale">
       <div class="menu">
-        <h1><img src="art/title.webp" alt="Sarmale ca la Bunica"><span data-ro="ca la" data-en="à la"></span></h1>
+        <h1><img src="art/title.webp" alt="Sarmale ca la Bunica"><span data-ro="ca la" data-en="à la">ca la</span></h1>
         <div id="challenge"></div>
-        <button id="start" class="primary" disabled><svg><use href="#play"/></svg><span data-ro="Hai la rulat!" data-en="Let’s roll!"></span></button>
-        <div id="loading" hidden role="progressbar" aria-label="Se încarcă"><span data-ro="Se pregătește bucătăria…" data-en="Getting the kitchen ready…"></span> <b>0%</b><div><i></i></div></div>
-        <button id="help" class="link"><svg><use href="#book"/></svg><span data-ro="Cum se joacă" data-en="How to play"></span></button>
-        <nav class="extras"><a href="/reteta/" data-ro="Rețeta Bunicii" data-en="Bunica’s recipe"></a> · <a href="/calculator/" data-ro="Calculator" data-en="Calculator"></a></nav>
+        <button id="start" class="primary" disabled><svg><use href="#play"/></svg><span data-ro="Hai la rulat!" data-en="Let’s roll!">Hai la rulat!</span></button>
+        <div id="loading" hidden role="progressbar" aria-label="Se încarcă"><span data-ro="Se pregătește bucătăria…" data-en="Getting the kitchen ready…">Se pregătește bucătăria…</span> <b>0%</b><div><i></i></div></div>
+        <button id="help" class="link"><svg><use href="#book"/></svg><span data-ro="Cum se joacă" data-en="How to play">Cum se joacă</span></button>
+        <nav class="extras"><a href="/reteta/" data-ro="Rețeta Bunicii" data-en="Bunica’s recipe">Rețeta Bunicii</a> · <a href="/calculator/" data-ro="Calculator" data-en="Calculator">Calculator</a></nav>
       </div>
     </section>
     <section id="game">
@@ -85,7 +85,7 @@
     <section id="reveal">
       <div aria-live="polite"><h2></h2><strong id="pot-count"></strong></div>
       <div class="caption"><img id="cook" alt="Bunica"><p id="verdict"></p></div>
-      <button id="skip"><span data-ro="Sari la rezultat ›" data-en="Skip to results ›"></span></button>
+      <button id="skip"><span data-ro="Sari la rezultat ›" data-en="Skip to results ›">Sari la rezultat ›</span></button>
     </section>
     <section id="end" class="paper">
       <img src="art/laughing.webp" alt="Bunica">
@@ -100,29 +100,29 @@
             <div id="quality"></div>
             <canvas id="lineup" width="960" height="156" role="img"></canvas>
             <dl>
-              <div><dt data-ro="Cea mai mică" data-en="Smallest"></dt><dd id="smallest"></dd></div>
-              <div><dt data-ro="Media în oală" data-en="Avg. in pot"></dt><dd id="average"></dd></div>
-              <div><dt data-ro="Cea mai mare" data-en="Largest"></dt><dd id="largest"></dd></div>
+              <div><dt data-ro="Cea mai mică" data-en="Smallest">Cea mai mică</dt><dd id="smallest"></dd></div>
+              <div><dt data-ro="Media în oală" data-en="Avg. in pot">Media în oală</dt><dd id="average"></dd></div>
+              <div><dt data-ro="Cea mai mare" data-en="Largest">Cea mai mare</dt><dd id="largest"></dd></div>
             </dl>
             <div id="quirks"></div>
             <div id="roast"></div>
           </div>
           <div id="best"></div>
           <div id="progress"><span></span><progress></progress></div>
-          <label id="signature"><span data-ro="Prenume în link (opțional)" data-en="First name in link (optional)"></span>
+          <label id="signature"><span data-ro="Prenume în link (opțional)" data-en="First name in link (optional)">Prenume în link (opțional)</span>
             <input id="by" autocomplete="off" spellcheck="false" dir="auto" aria-describedby="name-error">
           </label>
-          <small id="name-error" hidden data-ro="Cel mult 12 litere, cu cratimă între prenume." data-en="Up to 12 characters, letters and hyphens only."></small>
+          <small id="name-error" hidden data-ro="Cel mult 12 litere, cu cratimă între prenume." data-en="Up to 12 characters, letters and hyphens only.">Cel mult 12 litere, cu cratimă între prenume.</small>
           <div class="actions">
-            <button id="share" class="primary"><span data-ro="Provoacă familia!" data-en="Challenge your family!"></span></button>
-            <button id="diploma"><span data-ro="Diploma de Crăciun" data-en="Christmas diploma"></span></button>
+            <button id="share" class="primary"><span data-ro="Provoacă familia!" data-en="Challenge your family!">Provoacă familia!</span></button>
+            <button id="diploma"><span data-ro="Diploma de Crăciun" data-en="Christmas diploma">Diploma de Crăciun</span></button>
           </div>
           <textarea readonly hidden></textarea>
-          <button class="link" id="again"><svg><use href="#play"/></svg><span data-ro="Încă o tură" data-en="Play again"></span></button>
-          <nav class="extras"><a href="/reteta/" data-ro="Acum fă-le de-adevăratelea: rețeta Bunicii" data-en="Now make them for real: Bunica’s recipe"></a> <span class="dot">·</span> <a href="/calculator/" data-ro="Câte îți trebuie?" data-en="How many do you need?"></a></nav>
+          <button class="link" id="again"><svg><use href="#play"/></svg><span data-ro="Încă o tură" data-en="Play again">Încă o tură</span></button>
+          <nav class="extras"><a href="/reteta/" data-ro="Acum fă-le de-adevăratelea: rețeta Bunicii" data-en="Now make them for real: Bunica’s recipe">Acum fă-le de-adevăratelea: rețeta Bunicii</a> <span class="dot">·</span> <a href="/calculator/" data-ro="Câte îți trebuie?" data-en="How many do you need?">Câte îți trebuie?</a></nav>
         </div>
         <div class="highlights">
-          <div class="says" data-ro="Sfatul Bunicii:" data-en="Bunica’s tip:"></div>
+          <div class="says" data-ro="Sfatul Bunicii:" data-en="Bunica’s tip:">Sfatul Bunicii:</div>
           <blockquote><strong></strong><em></em></blockquote>
           <a id="ending-link"><span></span> <b></b></a>
         </div>
@@ -130,36 +130,36 @@
     </section>
   </main>
   <dialog id="award" class="paper" aria-labelledby="award-title">
-    <h2 id="award-title" data-ro="Diploma de Crăciun" data-en="Christmas diploma"></h2>
+    <h2 id="award-title" data-ro="Diploma de Crăciun" data-en="Christmas diploma">Diploma de Crăciun</h2>
     <canvas></canvas>
     <div role="group" id="ratios">
-      <button data-height="1350" aria-pressed="true" data-ro="Portret · 4:5" data-en="Portrait · 4:5"></button>
-      <button data-height="1920" aria-pressed="false" data-ro="Poveste · 9:16" data-en="Story · 9:16"></button>
+      <button data-height="1350" aria-pressed="true" data-ro="Portret · 4:5" data-en="Portrait · 4:5">Portret · 4:5</button>
+      <button data-height="1920" aria-pressed="false" data-ro="Poveste · 9:16" data-en="Story · 9:16">Poveste · 9:16</button>
     </div>
     <textarea readonly hidden aria-label="Diploma"></textarea>
-    <button class="primary" id="send-award"><svg><use href="#shareIcon"/></svg><span data-ro="Distribuie diploma" data-en="Share diploma"></span></button>
-    <button class="link" id="back" data-ro="Înapoi" data-en="Back"></button>
+    <button class="primary" id="send-award"><svg><use href="#shareIcon"/></svg><span data-ro="Distribuie diploma" data-en="Share diploma">Distribuie diploma</span></button>
+    <button class="link" id="back" data-ro="Înapoi" data-en="Back">Înapoi</button>
   </dialog>
   <dialog id="postcard" class="paper">
     <img alt="">
     <textarea readonly hidden aria-label="Bunica"></textarea>
     <button id="other-format" class="link"><svg><use href="#shareIcon"/></svg><span></span></button>
-    <button id="resume" class="primary" data-ro="Continuă" data-en="Resume"></button>
+    <button id="resume" class="primary" data-ro="Continuă" data-en="Resume">Continuă</button>
   </dialog>
   <dialog id="manual" class="paper">
-    <h2 data-ro="Cum se joacă" data-en="How to play"></h2>
+    <h2 data-ro="Cum se joacă" data-en="How to play">Cum se joacă</h2>
     <div class="instructions" tabindex="0">
-      <p data-ro="Ai 1 kg de carne și 2:30. Numărăm tot ce ajunge în oală." data-en="You have 1 kg of meat and 2:30. Every roll in the pot counts."></p>
+      <p data-ro="Ai 1 kg de carne și 2:30. Numărăm tot ce ajunge în oală." data-en="You have 1 kg of meat and 2:30. Every roll in the pot counts.">Ai 1 kg de carne și 2:30. Numărăm tot ce ajunge în oală.</p>
       <ol>
-        <li><svg><use href="#leaf"/></svg><span data-ro="Ia o foaie din teanc. Taie doar vârful cotorului când lama e între linii." data-en="Take a leaf from the pile. Trim just the tip of the rib when the blade is between the lines."></span></li>
-        <li><svg><use href="#spoon"/></svg><span data-ro="Pune umplutură din castron, lingură cu lingură, până la conturul punctat." data-en="Spoon filling from the bowl, one spoonful at a time, up to the dotted outline."></span></li>
-        <li><svg><use href="#roll"/></svg><span data-ro="Îndoaie marginile peste carne, apoi glisează drept în sus ca să rulezi sarmaua. Dacă un capăt rămâne deschis, atinge-l ca să-l împingi înăuntru." data-en="Fold the sides over the filling, then slide straight up to roll. If an end stays open, tap it to push it in."></span></li>
+        <li><svg><use href="#leaf"/></svg><span data-ro="Ia o foaie din teanc. Taie doar vârful cotorului când lama e între linii." data-en="Take a leaf from the pile. Trim just the tip of the rib when the blade is between the lines.">Ia o foaie din teanc. Taie doar vârful cotorului când lama e între linii.</span></li>
+        <li><svg><use href="#spoon"/></svg><span data-ro="Pune umplutură din castron, lingură cu lingură, până la conturul punctat." data-en="Spoon filling from the bowl, one spoonful at a time, up to the dotted outline.">Pune umplutură din castron, lingură cu lingură, până la conturul punctat.</span></li>
+        <li><svg><use href="#roll"/></svg><span data-ro="Îndoaie marginile peste carne, apoi glisează drept în sus ca să rulezi sarmaua. Dacă un capăt rămâne deschis, atinge-l ca să-l împingi înăuntru." data-en="Fold the sides over the filling, then slide straight up to roll. If an end stays open, tap it to push it in.">Îndoaie marginile peste carne, apoi glisează drept în sus ca să rulezi sarmaua. Dacă un capăt rămâne deschis, atinge-l ca să-l împingi înăuntru.</span></li>
       </ol>
-      <p class="keys" data-ro="Spațiu pentru foaie, tăiat și umplut · La îndoit, ține apăsată săgeata până când marginea ajunge la mijlocul umpluturii, apoi eliberează · ↑ pentru rulat · ← → pentru capătul deschis · Enter pentru oală" data-en="Space to take, trim and fill · To fold, hold an arrow until the edge reaches the middle of the filling, then let go · ↑ to roll · ← → for an open end · Enter for the pot"></p>
-      <small data-ro="Numărăm anonim vizitele și jocurile, fără cookie-uri." data-en="We count visits and games anonymously, without cookies."></small>
+      <p class="keys" data-ro="Spațiu pentru foaie, tăiat și umplut · La îndoit, ține apăsată săgeata până când marginea ajunge la mijlocul umpluturii, apoi eliberează · ↑ pentru rulat · ← → pentru capătul deschis · Enter pentru oală" data-en="Space to take, trim and fill · To fold, hold an arrow until the edge reaches the middle of the filling, then let go · ↑ to roll · ← → for an open end · Enter for the pot">Spațiu pentru foaie, tăiat și umplut · La îndoit, ține apăsată săgeata până când marginea ajunge la mijlocul umpluturii, apoi eliberează · ↑ pentru rulat · ← → pentru capătul deschis · Enter pentru oală</p>
+      <small data-ro="Numărăm anonim vizitele și jocurile, fără cookie-uri." data-en="We count visits and games anonymously, without cookies.">Numărăm anonim vizitele și jocurile, fără cookie-uri.</small>
     </div>
     <button id="close" class="primary"><svg><use href="#play"/></svg><span></span></button>
-    <button id="quit" class="link" hidden data-ro="Ieși din joc" data-en="Quit game"></button>
+    <button id="quit" class="link" hidden data-ro="Ieși din joc" data-en="Quit game">Ieși din joc</button>
   </dialog>
 </body>
 </html>
