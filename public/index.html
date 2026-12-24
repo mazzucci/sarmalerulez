@@ -21,7 +21,7 @@
   <meta property="og:image:alt" content="Bunica aduce un platou de sarmale în bucătăria castelului.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="style.css">
-  <script type="module" src="game.js?v=202612231844"></script>
+  <script type="module" src="game.js?v=202612241102"></script>
 </head>
 <body data-view="home">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -36,6 +36,7 @@
     <symbol id="leaf" viewBox="0 0 24 24"><path d="M5 19Q-2 5 21 3Q21 24 5 19ZM3 22 16 9m-7 7v-5m3 2h4"/></symbol>
     <symbol id="knife" viewBox="0 0 24 24"><path d="M8 14 21 2q1 8-8 15l-4-3-6 7q-2 1-1-2z"/></symbol>
     <symbol id="poke" viewBox="0 0 24 24"><path d="M9 14V5a2 2 0 0 1 4 0v6q8-1 8 4l-2 7H9l-6-8q0-3 3-2l3 3M5 7a6 6 0 0 1 12 0"/></symbol>
+    <symbol id="calc" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18.5h.01M12 18.5h.01M16 18.5h.01"/></symbol>
     <symbol id="spoon" viewBox="0 0 24 24"><path d="M12 12C8 8 15 0 20 4s-3 13-8 8Zm0 0L4 21q-2 0-1-2z"/></symbol>
     <symbol id="fold" viewBox="0 0 24 24"><path d="M1 12h8l-4-5m4 5-4 5m18-5h-8l4-5m-4 5 4 5"/></symbol>
     <symbol id="roll" viewBox="0 0 24 24"><path d="M12 14V3l-5 5m5-5 5 5M4 17q-3 2 0 5h16c3-1 3-4 0-5zM8 17q-3 2 0 5"/></symbol>
@@ -61,7 +62,7 @@
         <button id="start" class="primary" disabled><svg><use href="#play"/></svg><span data-ro="Hai la rulat!" data-en="Let’s roll!">Hai la rulat!</span></button>
         <div id="loading" hidden role="progressbar" aria-label="Se încarcă"><span data-ro="Se pregătește bucătăria…" data-en="Getting the kitchen ready…">Se pregătește bucătăria…</span> <b>0%</b><div><i></i></div></div>
         <button id="help" class="link"><svg><use href="#book"/></svg><span data-ro="Cum se joacă" data-en="How to play">Cum se joacă</span></button>
-        <nav class="extras"><a href="/reteta/" data-ro="Rețeta Bunicii" data-en="Bunica’s recipe">Rețeta Bunicii</a> · <a href="/calculator/" data-ro="Calculator" data-en="Calculator">Calculator</a></nav>
+        <nav class="extras recipes" aria-label="Rețetă și calculator"><a href="/reteta/"><svg><use href="#spoon"/></svg><span data-ro="Rețeta Bunicii" data-en="Bunica’s recipe">Rețeta Bunicii</span></a><a href="/calculator/"><svg><use href="#calc"/></svg><span><span data-ro="Calculator" data-en="Calculator">Calculator</span><span class="long" data-ro=" de sarmale" data-en=" for sarmale"> de sarmale</span></span></a></nav>
       </div>
     </section>
     <section id="game">

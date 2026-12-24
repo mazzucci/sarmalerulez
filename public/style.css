@@ -427,3 +427,12 @@ em:empty { display:none }
 #loading i { display:block; height:100%; width:0; background:linear-gradient(90deg,#f8c16d,#ffe9a8); transition:width .2s }
 #start:disabled { filter:saturate(.55) brightness(.8); cursor:progress }
 #talk { pointer-events:auto }
+/* Home: the recipe and the calculator as real buttons, for visitors who came for the cooking. */
+#home .recipes { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:1.2dvh; white-space:normal }
+#home .recipes a { white-space:nowrap; display:inline-flex; align-items:center; gap:7px; padding:8px 14px; min-height:42px; border-radius:24px; border:1.5px solid #ffd27a;
+  background:#2a0f07c7; color:#fff3d5; text-decoration:none; font:bold clamp(14px,1.9dvh,16px) Georgia,serif; box-shadow:0 2px 6px #1a0802aa }
+#home .recipes svg { width:18px; height:18px; color:var(--gold); flex:none }
+@media(hover:hover) { #home .recipes a:hover { background:#3b160acc } }
+@media(max-height:500px) { #home .recipes { margin-top:4px; gap:6px; flex-wrap:nowrap } #home .recipes a { padding:4px 10px; min-height:32px; font-size:13px } #home .recipes .long { display:none } }
+#home .recipes .long { white-space:pre }
+h1 span { white-space:nowrap }
