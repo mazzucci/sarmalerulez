@@ -1,3 +1,3 @@
 // The recipe and calculator pages count their visits like the game does.
-import { countVisit } from './visit.js?v=202612241102'
+import { countVisit } from './visit.js?v=202612241104'
 countVisit(location.pathname.startsWith('/calculator') ? 'calculator' : 'recipe')
